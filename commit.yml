@@ -1,0 +1,17 @@
+!revision
+branches: {
+  }
+fileChange:
+  /.gitignore:
+    newFile: !uuid 'a1c2a238a965f004ff76978ac1086aa6fe95caea'
+    oldFile: null
+  /README.en.md:
+    newFile: !uuid 'd05bf70b0d7f245c377bc15c07dc4c31d3b1675f'
+    oldFile: null
+  /README.md:
+    newFile: !uuid '7496632075c94a809c8bedebcbfacf90529550f0'
+    oldFile: null
+gitCommitId: !uuid '805a9b93b6b534d1a6c2dc81cf568ff9c237ffa4'
+renames: {
+  }
+revisionId: 1
