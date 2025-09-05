@@ -3,15 +3,774 @@ branches: {
   }
 fileChange:
   /.gitignore:
-    newFile: !uuid 'a1c2a238a965f004ff76978ac1086aa6fe95caea'
-    oldFile: null
-  /README.en.md:
-    newFile: !uuid 'd05bf70b0d7f245c377bc15c07dc4c31d3b1675f'
-    oldFile: null
+    newFile: !uuid '5d947ca8879f8a9072fe485c566204e3c2929e80'
+    oldFile: !uuid 'a1c2a238a965f004ff76978ac1086aa6fe95caea'
   /README.md:
-    newFile: !uuid '7496632075c94a809c8bedebcbfacf90529550f0'
+    newFile: !uuid '6af910554c10e995435ffbc93b0504cfc9085712'
+    oldFile: !uuid '7496632075c94a809c8bedebcbfacf90529550f0'
+  /pom.xml:
+    newFile: !uuid '5f8fdbee2592e1ba3eeeec1b0b9be9c64375d4b5'
     oldFile: null
-gitCommitId: !uuid '805a9b93b6b534d1a6c2dc81cf568ff9c237ffa4'
+  /src:
+    newFile: !uuid 'c90870c2229d7c497faa2b8f26571549989e9855'
+    oldFile: null
+  /src/main:
+    newFile: !uuid '8696a5401a9251c5843cb28b0cad7dd58334c644'
+    oldFile: null
+  /src/main/java:
+    newFile: !uuid '09d533e4076452aa5410063eb834a4290cfb5b3a'
+    oldFile: null
+  /src/main/java/net:
+    newFile: !uuid 'f7bc6efcc44d95c65ad0a4d3d46cd45ab6b3bab8'
+    oldFile: null
+  /src/main/java/net/qrxa:
+    newFile: !uuid 'eb0bb8a9c1443400eaa7ab5330c151d73f4164de'
+    oldFile: null
+  /src/main/java/net/qrxa/Application.java:
+    newFile: !uuid '9cdd5f6a1aedcb9518d7c3a253054d2b692f4efc'
+    oldFile: null
+  /src/main/java/net/qrxa/controller:
+    newFile: !uuid '7c6fac79753017c651e55fc30e57b84d2a0f1eb3'
+    oldFile: null
+  /src/main/java/net/qrxa/controller/AuthController.java:
+    newFile: !uuid 'a5601e7f1830982569b3e0202ecbbec920aedd09'
+    oldFile: null
+  /src/main/java/net/qrxa/controller/DataController.java:
+    newFile: !uuid 'a1df95005fadf85214dc9f620a742dee599be36c'
+    oldFile: null
+  /src/main/java/net/qrxa/controller/EmailBlacklistController.java:
+    newFile: !uuid '3e1e4e79aabe412e6e578a323499adccc04cbd5b'
+    oldFile: null
+  /src/main/java/net/qrxa/controller/EmailLimitConfigController.java:
+    newFile: !uuid 'c284712f558026899a92ccc38133db7e2f6a972c'
+    oldFile: null
+  /src/main/java/net/qrxa/controller/EmailRecordController.java:
+    newFile: !uuid '8ff1084f130fb7a3213d5bbc105f078dc248dc65'
+    oldFile: null
+  /src/main/java/net/qrxa/controller/OperationLogController.java:
+    newFile: !uuid '64be83023b9a4116f43db75b5cda5ef5d53e7618'
+    oldFile: null
+  /src/main/java/net/qrxa/controller/PermissionController.java:
+    newFile: !uuid 'ce1009d32589062c274e7e1f0096d6e884ec14c5'
+    oldFile: null
+  /src/main/java/net/qrxa/controller/RoleController.java:
+    newFile: !uuid '8d5bb7f78ea7a144c5cb825436a1862377bd8561'
+    oldFile: null
+  /src/main/java/net/qrxa/controller/UserController.java:
+    newFile: !uuid 'aa91f1cb3c6f8d68c28f549d2a58bc7b127477c9'
+    oldFile: null
+  /src/main/java/net/qrxa/controller/VerificationController.java:
+    newFile: !uuid 'cd5e7c8697892b6a018c32e7f1427af9002fb15f'
+    oldFile: null
+  /src/main/java/net/qrxa/framework:
+    newFile: !uuid 'ff3fe6284e23ebf336a284fe432f48163b6cc66e'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/aspectj:
+    newFile: !uuid 'c4d2dd94ba10d2e1ad8fb4c36e5c191eaf9e408f'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/aspectj/RateLimiterAspect.java:
+    newFile: !uuid '807eefd19469ddc1a7761f931665d512db276895'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common:
+    newFile: !uuid 'e87e9cfb40af3dc85dc7bf952e3797324ad95f19'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/annotation:
+    newFile: !uuid '2fe20e8ad56cfe682aea978ccf4bc3112f041100'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/annotation/Log.java:
+    newFile: !uuid '23bf6298b92809c0cea7e2b172f805ab1ebc546f'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/annotation/RateLimiter.java:
+    newFile: !uuid '13a2a60b6fb5d15cb3bd6eb272504075da5f89a3'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/aspect:
+    newFile: !uuid 'b23e530f45761ccbee2baa2cdd723a8d6e8a94a1'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/aspect/LogAspect.java:
+    newFile: !uuid '87fae283fd872eaaab11d563aa8422b1032bbded'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/aspect/MethodExecutionAspect.java:
+    newFile: !uuid '3f4ec42e32f816bad9afbe3c3feee8dde99b06ae'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/cache:
+    newFile: !uuid '869ce3d9ca504c4da99b26b139c0d8ebe10fbd5a'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/cache/event:
+    newFile: !uuid '79d9dcb51364ecaac69a1f627d35b1f8884bc640'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/cache/event/PermissionChangeEvent.java:
+    newFile: !uuid '56192126caa09cb942096d864b7179f4b3533011'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/cache/listener:
+    newFile: !uuid '4bc9afb7d8e4774264e4ec805ab78fc44f98d646'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/cache/listener/PermissionChangeListener.java:
+    newFile: !uuid '965b30fca1125fc8fb52c75579f308cf8b0c0c1d'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/cache/service:
+    newFile: !uuid '0212e41c4e3b2aceb5e84588eebaccec64fb6335'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/cache/service/ResourceCacheService.java:
+    newFile: !uuid '703f7a715b74b01372fe9506e1d4da3bcf403b9a'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/cache/service/ResourceVersion.java:
+    newFile: !uuid 'd19d433d14ef34adecc79f6a19a047b65a868e02'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/constants:
+    newFile: !uuid 'ee3e88fdeb35025dd7414ba47b2043423bb75fb1'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/constants/CacheConstants.java:
+    newFile: !uuid '64249e09affc7ae033e167bc30bfd99514a1a159'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/constants/SystemConstants.java:
+    newFile: !uuid 'c0d20787fe45484db6442943583e3c5434bdbc75'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/enums:
+    newFile: !uuid '2a2e1f8a0af20af1f99f9ac8fcd4b080707c03eb'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/enums/BaseErrorStatus.java:
+    newFile: !uuid '134c0a8bfa435faa29628ae397c6ae4cdb593cd2'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/enums/ErrorCode.java:
+    newFile: !uuid '641eabea59e33fedbffa638884861b83bcbaa266'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/enums/LimitType.java:
+    newFile: !uuid '96c2c59be6da42bb0cde7a5eba493d3f2cf4b002'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception:
+    newFile: !uuid 'af90e102491a356002613eb18eb9808f448184f8'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/ServiceIllegalArgumentException.java:
+    newFile: !uuid 'a60e60fdaa79e80c32913de6a129cb7b13be6f7b'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/ServiceIllegalStateException.java:
+    newFile: !uuid 'a64d216bf1680420d95472f56248f381cd71eb80'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/UploadFileException.java:
+    newFile: !uuid '90e153473e2e339fb0f637ab0b828a46c2df7ae0'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/base:
+    newFile: !uuid '903a291788309c32ad25668838fd04a5488bbaac'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/base/ServiceException.java:
+    newFile: !uuid 'f6ca2f9ab9128af937fd82b112a6f5583848f417'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/handler:
+    newFile: !uuid '1718afd06179483dbce1f583afeeaee79979e82f'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/handler/GlobalExceptionHandler.java:
+    newFile: !uuid 'af8a619172b8484af6bb69669e7929515e6e0b48'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/operation:
+    newFile: !uuid 'e43a8aacdd5485a114c50b6def6702506a419894'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/operation/OperationFailedException.java:
+    newFile: !uuid '0ad77cc0b85fcc20dd2d928d37d4c7aced84ffbc'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/operation/OperationNotAllowedException.java:
+    newFile: !uuid '0e57616f3e4b756dc137f399b5f294182f0f6302'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/resource:
+    newFile: !uuid '1895c51e6ae6fa10ffdb524bffe0b059dc995d2e'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/resource/ResourceAlreadyExistsException.java:
+    newFile: !uuid '9e725ca8043c02f6f166cfe8a66187eaa4e9922e'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/resource/ResourceNotFoundException.java:
+    newFile: !uuid '36dc620e6dead515ac5994322221b3a526df4d23'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/user:
+    newFile: !uuid 'e5340a330688f6be333b7cb572692eaac7da7323'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/user/UserAlreadyExistsException.java:
+    newFile: !uuid '8e49a2d18ab2f0a9fbb21856a276af7d4fc4d696'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/exception/user/UserNotFoundException.java:
+    newFile: !uuid '5249261dc05ff51c9a3dd1451160a955260ad24e'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/filter:
+    newFile: !uuid '2e02ad6f6ab55be92b7f52b7a355f5c9eea7dca7'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/filter/TraceIdFilter.java:
+    newFile: !uuid 'f8422b72cfb7a0b95b32657c14cb7dec303ad193'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security:
+    newFile: !uuid '53b520d1bb072d77bb57e6ae48786ad04b11eaa4'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security/component:
+    newFile: !uuid '12c6ad3b44b1f779a56efdd2e37762ccbde640d5'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security/component/RbacPermissionChecker.java:
+    newFile: !uuid '7c078f945b9ec653c7dcacb2cf7d38944513fa85'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security/config:
+    newFile: !uuid 'f83c2e6e1d4985f47d3ff8206e73d802080d3d88'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security/config/SecurityConfig.java:
+    newFile: !uuid '5456e8a9e63a395a2d4421ebc547e6d244291954'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security/entity:
+    newFile: !uuid 'f9464674d853db9cf3815684d10a268c61ea1a78'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security/entity/LoginUser.java:
+    newFile: !uuid 'fd27b084c8122dee7a12a087401b3457e3fc7dda'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security/filter:
+    newFile: !uuid '357906cca4da9ca7d45e46f9e0aac680b361d0fa'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security/filter/JwtAuthenticationFilter.java:
+    newFile: !uuid '402d7ab3a9441f9da9eda3fe85ba0766ac89600f'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security/filter/RbacSecurityFilter.java:
+    newFile: !uuid 'dbb0597b9c181e4f9d5b778c785dc8043c71cfcb'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security/service:
+    newFile: !uuid '93d3ac036f86e63cd1937941478dba2222a0164a'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security/service/JwtBlacklistService.java:
+    newFile: !uuid 'fecdb3e8895fdf8435ec984a55855618f56a9bd8'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security/service/UserDetailsServiceImpl.java:
+    newFile: !uuid 'f902675eb8e18c730c375a841e6ad96ba4f2e36b'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security/utils:
+    newFile: !uuid '7c7c33e426f0542a610356704dc8022d64b7fa56'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/security/utils/SecurityUtils.java:
+    newFile: !uuid '8b271830041ba4536a272a2e0c475c0a8aa0ffdf'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/storage:
+    newFile: !uuid '9f0c712a505067fae051d7bacafd1e1871c84897'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/storage/StorageAutoConfiguration.java:
+    newFile: !uuid '8ba12bb271e9734c69c5f8ba5f77cb2edee09bdf'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/storage/controller:
+    newFile: !uuid '81114a1cb024c1b443594f46dcc22aed09d7e3a1'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/storage/controller/StorageController.java:
+    newFile: !uuid '08e2f98da2837ce6f47dcc5c2f375eec4f63b9d8'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/storage/properties:
+    newFile: !uuid 'eeda25150313a6eeba3689827353319042d22d88'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/storage/properties/FileProperties.java:
+    newFile: !uuid 'f7fc0dfb45a8ad6037ce33ee1ae4f1e8ba4dd620'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/storage/properties/StorageProperties.java:
+    newFile: !uuid '00fc2bf7b36870433475b0f02c651521f17a3f28'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/storage/service:
+    newFile: !uuid '833a874489275fb7fac243f83b8fe43890105b5f'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/storage/service/FileStorage.java:
+    newFile: !uuid '4a8f441033ce35f9632959cbf8bedc2a1d8feb6b'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/storage/service/impl:
+    newFile: !uuid '7ae635e89f9f3a5de27ea792ba357c16c9374f06'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/storage/service/impl/LocalFileStorage.java:
+    newFile: !uuid 'd9f586bcdee776b2222ae4aaacf501facef2ec6e'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/utils:
+    newFile: !uuid 'd60a2adbbf4ee63a378b3229c2d11e0f4681e740'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/utils/IP2RegionUtils.java:
+    newFile: !uuid 'b937405bdd93af65df637464e4c57c0f10e2340f'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/utils/IpUtils.java:
+    newFile: !uuid 'c958595b24932f123cb6ace78da86d3eb5037ca1'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/utils/JwtUtil.java:
+    newFile: !uuid '6d98ed3aa01e504f57a07173c3cfee74408a3833'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/utils/RedisCache.java:
+    newFile: !uuid '2c59f60d0cb0e251043c1afb70877eeae4a26bfd'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/utils/ServiceAssert.java:
+    newFile: !uuid '97609f3c73d79d52555b9c35402bf108376777fd'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/utils/ServletUtils.java:
+    newFile: !uuid '334916494f8fc26a24ee18416c5ab51d91642217'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/utils/SpringUtils.java:
+    newFile: !uuid '976ed83abb6f98515695c91d4f19aec364f4fb8f'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/utils/SystemInfoUtils.java:
+    newFile: !uuid '2c9b00538a64c4b41ceaf15e64c33c1cff774c40'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/utils/TemplateUtils.java:
+    newFile: !uuid 'b381c5c9235dd747e1aaa39abdab1b9f96efa0b8'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/utils/TokenUtil.java:
+    newFile: !uuid 'bb5e45e32c687fa1c309be08f4f49c561d5b3e4a'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/utils/TraceIdGenerator.java:
+    newFile: !uuid '9de8824b9255843be387aacad8416c7ddbe00a53'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/validation:
+    newFile: !uuid '48f73dc621a2b56844554d12e2f31516030d72d7'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/validation/ValidatorUtils.java:
+    newFile: !uuid 'af149ac24da46cbd349f4627229cd0799fc98e6c'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification:
+    newFile: !uuid '30386fdf416125d061b5b7a6b8bf1f90a3c71689'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/CodeVerificationService.java:
+    newFile: !uuid 'a81872f2af1118d0ec3fc25112d119192741b1bb'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/VerificationAttemptService.java:
+    newFile: !uuid '4818c52e8799fec2e0bd7adc37676a69ca94fe7d'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/VerificationFactory.java:
+    newFile: !uuid 'a08efba14e03135452185f7128e7b52cd783d142'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/VerificationServiceManager.java:
+    newFile: !uuid '786069c7302dff96713521590b46ab1416979dca'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/config:
+    newFile: !uuid 'c0d35ff58622358e314ec3aba255672261a1930c'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/config/VerificationProperties.java:
+    newFile: !uuid 'e494c284a11d1d1b966e7e20b56f4c18570b72bf'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/impl:
+    newFile: !uuid 'a68a76164959042738bbeb98ab1559e6fe9a4e34'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/impl/CaptchaVerificationService.java:
+    newFile: !uuid '4992e725c7ee83f0ad7247342bf9cba1cb58397a'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/impl/EmailVerificationService.java:
+    newFile: !uuid '33b994ec7da2fc535a5b1f0830b686ce4f3ad85f'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/impl/SmsVerificationService.java:
+    newFile: !uuid '5481f8064479497e9c08e9f2f28b49fbe3f31330'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/impl/VerificationServiceManagerImpl.java:
+    newFile: !uuid '81b01f2015ae679e07bb068c46ce7a8a0268156c'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config:
+    newFile: !uuid '111e00458704414b52ac191835efe23db415b62e'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/async:
+    newFile: !uuid '7ce200ad461ad4adda4ec2804575b947313dc0af'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/async/AsyncConfig.java:
+    newFile: !uuid '3a09be7c901e2e9c1273a1be35e2c715b65b9bf4'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/email:
+    newFile: !uuid '36bee85bf6e20b415664fda0d004287df51c30a2'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/email/EmailAutoConfiguration.java:
+    newFile: !uuid '6bbaebc7fcde2459bad93e28c1ace49be39fbf05'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/email/handler:
+    newFile: !uuid '6464e380c90f4c57fd1e0e5025c99a79465b9d18'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/email/handler/EmailBlacklistHandler.java:
+    newFile: !uuid 'd4a89a69baf78174596c57840e7caed16e57edee'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/email/handler/EmailLimitHandler.java:
+    newFile: !uuid 'b23e118ecb263cf3a0dac79d49fa38fc23c73df9'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/email/handler/EmailSender.java:
+    newFile: !uuid 'ba50ebf94fff2d60327e133071c06fd6d90496f2'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/jackson:
+    newFile: !uuid '6c0ce16c0da1268ffa214bc274ffba9ac6b4e0b9'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/jackson/EnumDeserializerModifier.java:
+    newFile: !uuid '3e88da46c8b38f4d1823bd18de91e91943dcc07f'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/jackson/FlexibleEnumDeserializer.java:
+    newFile: !uuid 'd02393a91a12d055a3952074ae8c9057e121c499'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/jackson/JacksonConfig.java:
+    newFile: !uuid '285cab6bb3a890b0c8c09bb3917bade45294ce4c'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/mybatis:
+    newFile: !uuid 'a7c951d3c4772821af6737813e4d1f61cb272e75'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/mybatis/MybatisAutoConfiguration.java:
+    newFile: !uuid 'ab637a7696dce25526bd504d4072c36a0c0f7286'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/mybatis/config:
+    newFile: !uuid '198b3f5d5c8b2bb3c94b4bec255edaa0be1a6bcc'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/mybatis/config/DruidConfig.java:
+    newFile: !uuid '84aa76a40651d4325c1bc878d05f28049f549e5c'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/mybatis/constant:
+    newFile: !uuid 'a2742f6cef3b18f7d0723a94f1619c1fff686566'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/mybatis/constant/BaseEntityConstant.java:
+    newFile: !uuid '1eec67394ffe15e4ebc4f7f7b281fe7ef960f6e4'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/mybatis/entity:
+    newFile: !uuid '7144788d51c3d8af05980ad4137fba7fb150b13f'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/mybatis/entity/BaseEntity.java:
+    newFile: !uuid 'e1cf86a63b70c9605c230e37884297e0ec53181b'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/mybatis/handler:
+    newFile: !uuid '9261be49ac610c352af69a69f2a622162de031e1'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/mybatis/handler/MyMetaObjectHandler.java:
+    newFile: !uuid '5be45175785202737ed1f0c50b9be5668789fc21'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/mybatis/service:
+    newFile: !uuid '552fd8b22a738b627ceacb1fefcab6f0fa895b7f'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/mybatis/service/BaseService.java:
+    newFile: !uuid 'd3dfa3840df8c21cd25347b2ac2288e9c5c70e05'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/mybatis/service/impl:
+    newFile: !uuid '206f1398eb038e01f7808255e20ef68b6f8e2513'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/mybatis/service/impl/BaseServiceImpl.java:
+    newFile: !uuid '29faa08bff930283380cb2ef86bea90f1abbc7b8'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/redis:
+    newFile: !uuid 'b6d91923ca2a18971d9025a374abe981cde3d791'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/redis/RedisConfig.java:
+    newFile: !uuid 'adbf952c32cdcd67df1e5d3b1362b9194aff18d6'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/redis/serializer:
+    newFile: !uuid 'e72abe32087c85754e338ecf00fa224d4dca9fa3'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/redis/serializer/FastJson2JsonRedisSerializer.java:
+    newFile: !uuid 'a9f2a0d49d9ab4fede67d9e89dd2f1fc83177e69'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/web:
+    newFile: !uuid '635d9bff6eff7281f415832de6792a6c717927b1'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/web/Knife4jConfig.java:
+    newFile: !uuid '5de2693c484a4e9019baba60db106cd51d4a4c8c'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/web/WebConfig.java:
+    newFile: !uuid 'd70b616eb1c95f6b3490b5c203fece9560c74479'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/web/controller:
+    newFile: !uuid 'a32bfef51dc1523cabb4f4ff68f41bffa599deee'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/web/controller/BaseController.java:
+    newFile: !uuid '3722fd72fc65d05abfdf0a8fc4423afb7be73502'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/web/protocol:
+    newFile: !uuid 'a7528777a257ee90a7cb3a7444c80314b4244319'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/web/protocol/Result.java:
+    newFile: !uuid 'd5d8a96c50c40d19284019efdebce392dfeb695b'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/web/support:
+    newFile: !uuid '467284765f39d52b3e97bfdfe494b43c13e632d5'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/web/support/DateFormatConstants.java:
+    newFile: !uuid '52163e096a46a48ab8c4201a98291538aa9ce513'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/config/web/support/MultiDateFormat.java:
+    newFile: !uuid 'e7abb7de35cb6017c5ad1767b9ea702562c2cc4d'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/properties:
+    newFile: !uuid 'a949cf67fdb6c664c738b3a32ad7024c20f176c5'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/properties/QrxaProperties.java:
+    newFile: !uuid 'bae96010824f66f043ef267224c9163a2d4eb1cf'
+    oldFile: null
+  /src/main/java/net/qrxa/mapper:
+    newFile: !uuid '6df0e0518f2cc48826325ae9c07e611f674c06b7'
+    oldFile: null
+  /src/main/java/net/qrxa/mapper/EmailBlacklistMapper.java:
+    newFile: !uuid 'fc28c8508c9baf5b3a5119655e41a635e7a8ada5'
+    oldFile: null
+  /src/main/java/net/qrxa/mapper/EmailLimitMapper.java:
+    newFile: !uuid 'b6381e83d4ec9d82180d3bf2b4fd602f69757246'
+    oldFile: null
+  /src/main/java/net/qrxa/mapper/EmailRecordMapper.java:
+    newFile: !uuid 'ac950def7635c3e603ba1e4a9a1d136beda0a550'
+    oldFile: null
+  /src/main/java/net/qrxa/mapper/OperationLogMapper.java:
+    newFile: !uuid 'b16056a0dfb23bb8fac74e6ff15774245062a755'
+    oldFile: null
+  /src/main/java/net/qrxa/mapper/PermissionMapper.java:
+    newFile: !uuid '1c88f19a9fd9fd5e738b62394cf0f162909f7dd5'
+    oldFile: null
+  /src/main/java/net/qrxa/mapper/RoleMapper.java:
+    newFile: !uuid '4d7539a10582de896515fd4e31c385fbc2e39bcb'
+    oldFile: null
+  /src/main/java/net/qrxa/mapper/RolePermissionMapper.java:
+    newFile: !uuid '477c77fb15f142b4d0b84a8044c60d32d87721aa'
+    oldFile: null
+  /src/main/java/net/qrxa/mapper/UserMapper.java:
+    newFile: !uuid '3be76036a6967b5f9c3b20d650fb31a5cba12bc6'
+    oldFile: null
+  /src/main/java/net/qrxa/mapper/UserRoleMapper.java:
+    newFile: !uuid 'ae3ec8a880fa8702d5d457aed7df0e9c3701bce6'
+    oldFile: null
+  /src/main/java/net/qrxa/model:
+    newFile: !uuid '54636c7bbcc17e46cbc3feeeb55cf3a33530ea64'
+    oldFile: null
+  /src/main/java/net/qrxa/model/dto:
+    newFile: !uuid 'da7ce1418234e3ab56384ce6f2f269b5051e1a53'
+    oldFile: null
+  /src/main/java/net/qrxa/model/dto/EmailBlacklistDto.java:
+    newFile: !uuid '41b4a92ce3078801f6958e003afe5f76f620de11'
+    oldFile: null
+  /src/main/java/net/qrxa/model/dto/EmailLimitDto.java:
+    newFile: !uuid 'b2027b1d1966ef01946c488df351a40c38980eae'
+    oldFile: null
+  /src/main/java/net/qrxa/model/dto/EmailRecordDto.java:
+    newFile: !uuid '39b637943686f79db454baafaf13a2a7aea699f9'
+    oldFile: null
+  /src/main/java/net/qrxa/model/dto/OperationLogDto.java:
+    newFile: !uuid '6521163894d4f45c7bf80bd6f84d3fe2c648896b'
+    oldFile: null
+  /src/main/java/net/qrxa/model/dto/SystemInfoDTO.java:
+    newFile: !uuid 'c5cab9be0c9ca81c0906917ace690a34735b8d75'
+    oldFile: null
+  /src/main/java/net/qrxa/model/dto/UpdateEmailDTO.java:
+    newFile: !uuid '481fae86376f3f215650ad02dee3129ef4284eb4'
+    oldFile: null
+  /src/main/java/net/qrxa/model/dto/UpdatePasswordDto.java:
+    newFile: !uuid 'cf2766154b8f3363bfb04bc25bb659900987c7cb'
+    oldFile: null
+  /src/main/java/net/qrxa/model/dto/UpdatePhoneDTO.java:
+    newFile: !uuid '92ecd2e9691988706f18336cf95d94f9136de6ba'
+    oldFile: null
+  /src/main/java/net/qrxa/model/dto/UserDTO.java:
+    newFile: !uuid '5971d18e4e2720c5c4e6b090f3432df7abb12015'
+    oldFile: null
+  /src/main/java/net/qrxa/model/entity:
+    newFile: !uuid '248e29c04e7b3754a9efb97d3058af5ecb78fd08'
+    oldFile: null
+  /src/main/java/net/qrxa/model/entity/EmailBlacklist.java:
+    newFile: !uuid '9b603f336af3384ce6b3ebe3f4a05ba9f84e8b7d'
+    oldFile: null
+  /src/main/java/net/qrxa/model/entity/EmailLimit.java:
+    newFile: !uuid '2102b35983e74ba0265818c8b3c550beb3df45cb'
+    oldFile: null
+  /src/main/java/net/qrxa/model/entity/EmailRecord.java:
+    newFile: !uuid 'c1c357e66d07d13c70e1e80b87d3a6c3f16211bb'
+    oldFile: null
+  /src/main/java/net/qrxa/model/entity/OperationLog.java:
+    newFile: !uuid 'e91c0a2c2dd6009603c9ca840aa7cc2a37ba382a'
+    oldFile: null
+  /src/main/java/net/qrxa/model/entity/Permission.java:
+    newFile: !uuid '84415f9a74000497f0ca359a599e60df211f9d67'
+    oldFile: null
+  /src/main/java/net/qrxa/model/entity/Role.java:
+    newFile: !uuid 'a7fc6b39d3b924c30a50acbed3ae10e5dc46f601'
+    oldFile: null
+  /src/main/java/net/qrxa/model/entity/RolePermission.java:
+    newFile: !uuid '7c282f5ca166e4dd1975710f910d83637db7ba15'
+    oldFile: null
+  /src/main/java/net/qrxa/model/entity/User.java:
+    newFile: !uuid '8fb68210cd8f9dd22c738bbe03d744f22fd4b11d'
+    oldFile: null
+  /src/main/java/net/qrxa/model/entity/UserRole.java:
+    newFile: !uuid 'f44208d80f2bd4c1088fcbf0b1da8cb7ba24c0f3'
+    oldFile: null
+  /src/main/java/net/qrxa/model/enums:
+    newFile: !uuid 'b53713109cc14416662fc50599006575786da526'
+    oldFile: null
+  /src/main/java/net/qrxa/model/enums/BlacklistOperationEnum.java:
+    newFile: !uuid '253cffd46be18e83d81af996869428bc042f4152'
+    oldFile: null
+  /src/main/java/net/qrxa/model/enums/BlacklistTypeEnum.java:
+    newFile: !uuid '7c4bbfeda60dc9972151234db73f7fecdcda1a08'
+    oldFile: null
+  /src/main/java/net/qrxa/model/enums/BusinessType.java:
+    newFile: !uuid 'dc8751f4adecc73cc7f02ee6ab5601274d77ca0e'
+    oldFile: null
+  /src/main/java/net/qrxa/model/enums/CaptchaType.java:
+    newFile: !uuid '20c6954a016769142da245e7d16d6e656d057b67'
+    oldFile: null
+  /src/main/java/net/qrxa/model/enums/Gender.java:
+    newFile: !uuid '0fa2f9aaaa3304b376caff98a40eee4a9a356757'
+    oldFile: null
+  /src/main/java/net/qrxa/model/enums/OperationLogStatus.java:
+    newFile: !uuid 'f5b768dfa3a8726b0afcbf65ab84c623def59388'
+    oldFile: null
+  /src/main/java/net/qrxa/model/enums/OperatorType.java:
+    newFile: !uuid '8219f8999c91e96d57a690201b1054f3f5ff82b0'
+    oldFile: null
+  /src/main/java/net/qrxa/model/enums/PermissionType.java:
+    newFile: !uuid '91ab344089d27bc4fb22491ed502376c28dccfec'
+    oldFile: null
+  /src/main/java/net/qrxa/model/enums/SendResetCodeAction.java:
+    newFile: !uuid '8b3ed41857ac7e6977fe3b18e8284162923b2cd4'
+    oldFile: null
+  /src/main/java/net/qrxa/model/enums/Status.java:
+    newFile: !uuid 'ac9875a41527511aa8f026aac0d2d0877154fa2a'
+    oldFile: null
+  /src/main/java/net/qrxa/model/enums/VerificationCodeType.java:
+    newFile: !uuid '1c283df68ebba64582e8a758b5c6f6acac1cc7bc'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request:
+    newFile: !uuid 'f05b806dc42cc190743843381959b6192c66a953'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/AddBlacklistRequest.java:
+    newFile: !uuid '7c4771308bc20ea94cda718c79d0e8d5006de62f'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/BatchBlacklistRequest.java:
+    newFile: !uuid '3fcf42d068d426ec341cdffbdc0ced4a1f42018f'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/BlacklistOperationRequest.java:
+    newFile: !uuid 'b436f8e7be1aef9e742ac858035df5beee524524'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/BlacklistQueryRequest.java:
+    newFile: !uuid '8a1d6a7f0a4bd8090fea91cf5cf4458e5883f0ff'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/EmailRecordRequest.java:
+    newFile: !uuid '4ba6a74c894a13c1075539c26f08ddcf4671f682'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/EmailTimeRangeRequest.java:
+    newFile: !uuid '62a3e300ad31acbe45d561a239d3ab53b5f3a5df'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/ForgotPasswordRequest.java:
+    newFile: !uuid '06f37cbe48a0ee8c7f32f2bbbf3bf36e2599012f'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/LoginRequest.java:
+    newFile: !uuid 'b322b3bbf7c4e1721e96c04fe7c3122d3be4455e'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/RefreshTokenRequest.java:
+    newFile: !uuid 'e96905d7b73b50381d67f9d23fba83d34701ac3c'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/RegisterRequest.java:
+    newFile: !uuid '45deffcf7fd71bb6b6142c239cbe4e96b5dbece3'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/ResetPasswordRequest.java:
+    newFile: !uuid '41878c5ab80489f1d11190c12c76a7bf148ade9c'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/UpdateEmailLimitRequest.java:
+    newFile: !uuid '9dd9984a0bb48dd0ca368264948bb661d7a64c31'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/VerificationCodeRequest.java:
+    newFile: !uuid '99e039f8c45de2d412d3afcda733131491e220f1'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/VerifyEmailCodeRequest.java:
+    newFile: !uuid '5435d83a0614a201392a4ebb63e075e76fc5cd0a'
+    oldFile: null
+  /src/main/java/net/qrxa/model/response:
+    newFile: !uuid '2462fab3a9ccc07eaaf11de20495564a23b7d8bd'
+    oldFile: null
+  /src/main/java/net/qrxa/model/response/AuthResponse.java:
+    newFile: !uuid 'dbfabdf75e1e79d607fb4e3ab50b001f0e34a0fe'
+    oldFile: null
+  /src/main/java/net/qrxa/model/response/AutoBlockConfigResponse.java:
+    newFile: !uuid '249d6d972f784554f7c7798425ed8a82f2c6e3a6'
+    oldFile: null
+  /src/main/java/net/qrxa/model/response/VerificationCodeResponse.java:
+    newFile: !uuid 'fb8d13c2456a4f4bf03458e8805f586a93bf9b9f'
+    oldFile: null
+  /src/main/java/net/qrxa/model/vo:
+    newFile: !uuid '06cec0afa7928ce3d4fdc880a99e30b18d6ce99f'
+    oldFile: null
+  /src/main/java/net/qrxa/model/vo/RouterVo.java:
+    newFile: !uuid '18e5971b552eac9d3923511ab6ad88bb33d8cc56'
+    oldFile: null
+  /src/main/java/net/qrxa/service:
+    newFile: !uuid '4fe5dbd9735033c89f9a414466f1bc27fc5ea27d'
+    oldFile: null
+  /src/main/java/net/qrxa/service/EmailBlacklistService.java:
+    newFile: !uuid 'c6af29a6e4e2433967f3f3f3ccf0197a3fb27747'
+    oldFile: null
+  /src/main/java/net/qrxa/service/EmailLimitService.java:
+    newFile: !uuid '2b370fad114939b2cbb37f19bf5985ec5176449b'
+    oldFile: null
+  /src/main/java/net/qrxa/service/EmailRecordService.java:
+    newFile: !uuid 'e8d7c68ea2c97cf7841c2b438fe234cf4927231c'
+    oldFile: null
+  /src/main/java/net/qrxa/service/OperationLogService.java:
+    newFile: !uuid '1b2b9f01bba1f6f4e2da41486becc406987d24f5'
+    oldFile: null
+  /src/main/java/net/qrxa/service/PermissionService.java:
+    newFile: !uuid '85dad4b4ac649820ef935e2efa000b7528a67be9'
+    oldFile: null
+  /src/main/java/net/qrxa/service/RolePermissionService.java:
+    newFile: !uuid '573c565a3fb7b6f0f4cf1f2af9ada57ef7c3f9d8'
+    oldFile: null
+  /src/main/java/net/qrxa/service/RoleService.java:
+    newFile: !uuid '66320be85b1c6d85a98b248e0bddd45ab1947e80'
+    oldFile: null
+  /src/main/java/net/qrxa/service/UserRoleService.java:
+    newFile: !uuid '13c1a0cc093eb387f57a7739a2e6d4b64d97dd1f'
+    oldFile: null
+  /src/main/java/net/qrxa/service/UserService.java:
+    newFile: !uuid '94bdbc6d13337db64f04437d1ede831be5c1495d'
+    oldFile: null
+  /src/main/java/net/qrxa/service/impl:
+    newFile: !uuid 'fa59f9671d3f3502cb2ac830d14b4c6ee6b7752b'
+    oldFile: null
+  /src/main/java/net/qrxa/service/impl/EmailBlacklistServiceImpl.java:
+    newFile: !uuid '6321fc3e9ba00d4f53ed0199e4adc8f1c76f8370'
+    oldFile: null
+  /src/main/java/net/qrxa/service/impl/EmailLimitServiceImpl.java:
+    newFile: !uuid 'ea2481401842a2f6f9b013746cc6a398f8842ac8'
+    oldFile: null
+  /src/main/java/net/qrxa/service/impl/EmailRecordServiceImpl.java:
+    newFile: !uuid '52af217f86810d12306b01d5af8ec329a7656314'
+    oldFile: null
+  /src/main/java/net/qrxa/service/impl/OperationLogServiceImpl.java:
+    newFile: !uuid '22d98e34b16c27eb8ef2c47e12f0c31fb93d3f74'
+    oldFile: null
+  /src/main/java/net/qrxa/service/impl/PermissionServiceImpl.java:
+    newFile: !uuid 'b8af76f1b539f1212888dba76662c57a3cf6017b'
+    oldFile: null
+  /src/main/java/net/qrxa/service/impl/RolePermissionServiceImpl.java:
+    newFile: !uuid '8ed5eb34ad960d098f034795ac7afbaa101b5825'
+    oldFile: null
+  /src/main/java/net/qrxa/service/impl/RoleServiceImpl.java:
+    newFile: !uuid 'e45d1caf90b41c5f6bcb6666a0863ceea2c281fd'
+    oldFile: null
+  /src/main/java/net/qrxa/service/impl/UserRoleServiceImpl.java:
+    newFile: !uuid 'f1f0144e57389ec92cd58afa6bfc23279ba302f5'
+    oldFile: null
+  /src/main/java/net/qrxa/service/impl/UserServiceImpl.java:
+    newFile: !uuid 'd938e242d76af43e308456e78bcd2192492a4500'
+    oldFile: null
+  /src/main/resources:
+    newFile: !uuid '56895c38afcae53c39cbf758c6ee2518ab406c3b'
+    oldFile: null
+  /src/main/resources/application.yml:
+    newFile: !uuid '1858523abee45c3841415b963cf4a3007442f966'
+    oldFile: null
+  /src/main/resources/db:
+    newFile: !uuid '24c978fee145d906a496f31c5e53d06c0380d64c'
+    oldFile: null
+  /src/main/resources/db/migration:
+    newFile: !uuid 'a122262a1c37334defdd52f2ded29a259825cfe7'
+    oldFile: null
+  /src/main/resources/db/migration/V1.0.1__create_email_tables.sql:
+    newFile: !uuid 'ce342888b261c2260b4f001a510e2ac2de866184'
+    oldFile: null
+  /src/main/resources/ip2region.xdb:
+    newFile: !uuid '7052c057104ddd0c57f3ec9a8a457e4ec8f7139d'
+    oldFile: null
+  /src/main/resources/logback-spring.xml:
+    newFile: !uuid '94ee7d9ca7b0395ef178c51d647f97e6c20088e7'
+    oldFile: null
+  /src/main/resources/static:
+    newFile: !uuid '782de4fbd746ae542162edf576e48102572bb9d7'
+    oldFile: null
+  /src/main/resources/static/images:
+    newFile: !uuid '3d4f3618f0579e0a7af24cf322633630ad4ca47e'
+    oldFile: null
+  /src/main/resources/static/images/logo.png:
+    newFile: !uuid 'bcfb5ce4d30e7c7499b9fdeb66395891e24343ed'
+    oldFile: null
+  /src/main/resources/templates:
+    newFile: !uuid '0e54c7f19cbeb23f54468aa6fa43e98681bc083f'
+    oldFile: null
+  /src/main/resources/templates/mail:
+    newFile: !uuid 'c631de5515de59373c63f928dfffac2e896da6f8'
+    oldFile: null
+  /src/main/resources/templates/mail/verification-code.html:
+    newFile: !uuid '794edbff3c4dfb66189360c94350dd4236873bd5'
+    oldFile: null
+gitCommitId: !uuid '7e3660ac1c7127937fbc42f08800ec0e31eac245'
 renames: {
   }
-revisionId: 1
+revisionId: 2
