@@ -241,7 +241,7 @@ logging:
 
 # 项目私有化配置
 qrxa:
-  id: 0
+  id: 9
   name: qrxa
   # JWT配置
   jwt:
