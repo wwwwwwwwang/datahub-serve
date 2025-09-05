@@ -1,0 +1,356 @@
+# 服务器配置
+server:
+  port: 900${qrxa.id}  # 应用服务端口号
+  undertow:
+    # IO线程数: 设置为CPU核心数，负责非阻塞任务
+    # 优化说明: 保持默认值，对中小规模应用已足够
+    io-threads: 4
+    # 阻塞任务线程池: 处理servlet请求等阻塞操作，建议是IO线程数的8倍
+    # 优化说明: 略微降低，因为启动日志显示并未完全利用这些线程
+    worker-threads: 16
+    # 缓冲区大小: 设置较小值可提高空间利用率，减少内存消耗
+    # 优化说明: 保持1024合理值，足够大部分请求使用
+    buffer-size: 1024
+    # 直接内存分配: 使用堆外内存可提升IO性能
+    # 优化说明: 生产环境建议开启此选项
+    direct-buffers: true
+    # HTTP请求解析器缓冲池大小(新增)
+    # 优化说明: 限制HTTP请求解析器缓冲池大小，减少内存占用
+    max-http-post-size: 10MB
+    # 禁用HTTP2协议支持(新增)，不需要时禁用可减少资源消耗
+    enable-http2: false
+
+# Spring相关配置
+spring:
+  # 添加启动信息配置 - 确保显示端口号等关键信息
+  main:
+    # 显示启动信息，包括端口号、应用名称等
+    log-startup-info: true
+    # 显示Banner - CONSOLE(控制台)、LOG(日志)、OFF(关闭)
+    banner-mode: CONSOLE
+  servlet:
+    multipart:
+      max-file-size: 10MB       # 单个文件大小限制
+      max-request-size: 20MB    # 总请求大小限制
+    encoding:
+      charset: UTF-8
+      enabled: true
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher  # 兼容Swagger的URL匹配策略
+  jackson:
+    encoding: UTF-8
+    deserialization:
+      fail-on-unknown-properties: false    # 忽略未知属性，提高兼容性
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+  # 数据源配置 - 启动日志显示耗时约2.9秒，进一步优化
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    druid:
+      url: jdbc:mysql://110.42.246.76:3306/base?autoReconnect=true&useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&rewriteBatchedStatements=true&serverTimezone=Asia/Shanghai
+      username: root
+      password: ttJSR7FwtG8ttFp8
+      ########### 启用内置过滤器（第一个 stat必须，否则监控不到SQL）##########
+      filters: stat,slf4j
+      # 自己配置监控统计拦截的filter
+      filter:
+        # 开启druiddatasource的状态监控
+        stat:
+          enabled: true
+          db-type: mysql
+          # 开启慢sql监控，超过2s 就认为是慢sql，记录到日志中
+          log-slow-sql: true
+          slow-sql-millis: 2000
+        # 日志监控，使用slf4j 进行日志输出
+        slf4j:
+          enabled: true
+          statement-log-error-enabled: true
+          statement-create-after-log-enabled: false
+          statement-close-after-log-enabled: false
+          result-set-open-after-log-enabled: false
+          result-set-close-after-log-enabled: false
+      ########## 配置WebStatFilter，用于采集web关联监控的数据 ##########
+      web-stat-filter:
+        enabled: true                   # 启动 StatFilter
+        url-pattern: /*                 # 过滤所有url
+        exclusions: "*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*" # 排除一些不必要的url
+        session-stat-enable: true       # 开启session统计功能
+        session-stat-max-count: 1000    # session的最大个数,默认100
+      ########## 配置StatViewServlet（监控页面），用于展示Druid的统计信息 ##########
+      stat-view-servlet:
+        enabled: true                   # 启用StatViewServlet
+        url-pattern: /druid/*           # 访问内置监控页面的路径，内置监控页面的首页是/druid/index.html
+        reset-enable: false              # 不允许清空统计数据,重新计算
+        login-username: admin            # 配置监控页面访问密码
+        login-password: 123
+  # 邮件配置
+  mail:
+    host: smtp.qq.com  # 邮件服务器地址
+    port: 465  # SSL端口号
+    username: 1825153451@qq.com  # 邮箱账号
+    password: usyaxbxhhggsdiag  # 邮箱授权码
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          socketFactory:
+            port: 465
+            class: javax.net.ssl.SSLSocketFactory
+    default-encoding: UTF-8
+
+  # Redis配置 - 优化连接池参数
+  redis:
+    host: 110.42.246.76  # Redis服务器地址
+#    host: localhost  # Redis服务器地址
+    password: redis_AFdaD2 # Redis密码
+    port: 6379  # Redis服务器端口
+    database: ${qrxa.id}  # 使用的数据库索引
+    # 连接超时时间 - 减少不必要的等待
+    timeout: 3000
+    # 启用客户端名称，便于监控识别(新增)
+    client-name: ${qrxa.name}-client
+    lettuce:
+      # 关闭空闲连接检测(新增)
+      shutdown-timeout: 100ms
+      pool:
+        # 最大连接数 - 中小应用此配置已足够
+        max-active: 8
+        # 最大空闲连接 - 根据实际并发调整
+        max-idle: 8
+        # 最小空闲连接 - 保持少量空闲连接减少连接创建开销
+        min-idle: 2
+        # 最大等待时间 - 使用有限等待时间
+        max-wait: 1000ms
+    # 缓存键前缀，便于管理和隔离
+    key-prefix: "${qrxa.name}:"
+
+# MyBatis-Plus配置 - 优化日志和延迟加载
+mybatis-plus:
+  # XML映射文件位置
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
+  # 实体类别名包
+  type-aliases-package: net.qrxa.model.entity
+  # 配置项
+  configuration:
+    # 驼峰命名转换
+    map-underscore-to-camel-case: true
+    # 日志实现 - 通过SLF4J控制日志级别
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+    # 启用延迟加载(新增) - 仅在需要时加载关联对象
+    lazy-loading-enabled: true
+    # 积极加载(新增) - false表示按需加载
+    aggressive-lazy-loading: false
+    # 缓存启用(新增) - 开启一级缓存提升性能
+    cache-enabled: true
+  # 全局配置
+  global-config:
+    # 关闭banner输出(新增) - 减少启动输出内容
+#    banner: false
+    db-config:
+      # 逻辑删除配置
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+      # ID类型(新增) - 使用数据库自增主键
+      id-type: auto
+
+# API文档配置 - 整合Swagger和Knife4j (优化)
+# 核心API文档配置 - 由SpringDoc提供基础功能
+springdoc:
+  # API扫描范围 - 指定要生成文档的控制器包
+#  packages-to-scan: net.qrxa.controller
+  # API文档路径 - 访问JSON格式的API规范文档
+  api-docs:
+    path: /v3/api-docs
+    # 启用groups
+    groups:
+      enabled: true
+  # 媒体类型(优化) - 设置默认响应格式
+  default-produces-media-type: application/json
+  # 缓存配置(优化) - 提高文档加载速度
+  cache:
+    disabled: false
+  # 模型处理配置 - 增强泛型类型处理
+  model-and-view-allowed: true
+  # 显示返回类型 - 确保泛型类型正确显示
+  return-json-view: true
+  # 深度分析泛型类型
+  override-with-generic-response: true
+  # Swagger UI基础配置
+  swagger-ui:
+    # 保留原始路径配置
+    path: /swagger-ui.html
+    # 启用默认UI
+    enabled: true
+    # 禁用URL上的验证
+    disable-swagger-default-url: true
+    # 配置URL显示
+    url: /v3/api-docs
+    # 配置swagger-config路径
+    config-url: /v3/api-docs/swagger-config
+    # 深度模型展开
+    deep-linking: true
+    # 显示扩展属性
+    display-request-duration: true
+
+# Knife4j增强配置 - 提供美化的API文档UI和增强功能
+knife4j:
+  # 启用knife4j增强功能
+  enable: true
+  # 启用生产环境屏蔽
+  production: false
+  # 文档界面设置
+  setting:
+    # 主机配置 - 用于API测试的服务地址
+    enableHostText: false
+    host: http://localhost:9004
+    # 界面语言
+    language: zh-CN
+    # 文档增强功能
+    enable-swagger-models: true
+    enable-document-manage: true
+    swagger-model-name: 实体类列表
+    # 显示请求参数示例
+    enable-request-example: true
+    # 显示响应参数示例
+    enable-response-example: true
+    # 深度模型展示
+    enable-deep-model-display: true
+    # 显示泛型类型
+    enable-filter-multipart-apis: true
+    # 显示所有模型
+    enable-filter-multipart-api-method-type: true
+    # 显示所有模型属性
+    enable-after-script: true
+  # 访问认证配置
+  basic:
+    enable: false
+    username: admin
+    password: 20010327
+
+# 日志配置 - 优化日志级别减少启动输出
+logging:
+  # 日志级别配置
+  level:
+    # 应用包日志级别 - 开发DEBUG，生产INFO
+    net.qrxa: DEBUG
+
+# 项目私有化配置
+qrxa:
+  id: 0
+  name: qrxa
+  # JWT配置
+  jwt:
+    secret: ${qrxa.name}
+    #    expiration: 1800000         # 访问令牌过期时间：30分钟
+    #    refresh-expiration: 86400000  # 刷新令牌过期时间：1天
+    expiration: 60000         # 访问令牌过期时间：1分钟
+    refresh-expiration: 180000  # 刷新令牌过期时间：3分钟
+    token-type: Bearer          # 令牌类型，默认为Bearer
+    # JWT黑名单配置
+    blacklist:
+      enabled: true
+      key-prefix: "jwt:blacklist:"
+  # 邮件发送配置
+  email:
+    from: 清如许
+  # 验证码配置
+  verification:
+    # 图形验证码配置
+    captcha:
+      length: 4                 # 验证码长度
+      expiration: 5             # 过期时间(分钟)
+      type: math                # 类型: math(算术) / char(字符)
+      width: 160                # 图片宽度
+      height: 60                # 图片高度
+      interference-count: 20    # 干扰线数量
+      font-size: 30             # 字体大小
+
+    # 邮箱验证码配置
+    email:
+      length: 6                 # 验证码长度
+      expiration: 10            # 过期时间(分钟)
+      template: "verification-code"  # 邮件模板名
+      subject-prefix: "验证码"      # 邮件主题前缀
+
+    # 短信验证码配置
+    sms:
+      length: 6                 # 验证码长度
+      expiration: 5             # 过期时间(分钟)
+      provider: "mock"          # 提供商: mock(模拟)
+
+    # 安全配置
+    security:
+      max-attempts: 5           # 最大尝试次数
+      lock-duration: 30         # 锁定时长(分钟)
+      ip-verify: true           # 是否校验IP地址
+      progressive-delay: true   # 是否启用渐进式延迟
+
+  # 文件上传配置
+  storage:
+    location: /mnt/qrx/storage
+    url: https://qrx.qrxa.net
+    fileMaxSize: 20
+    code:
+      default: default
+      avatar: avatar
+    directorys:
+      - code: ${qrxa.storage.code.avatar}
+        directory: user/${date,'yyyyMM'}
+        cover: false
+        fileSuffix: bmp,jpg,png,tif,gif,pcx,tga,exif,fpx,svg,psd,cdr,pcd,dxf,ufo,eps,ai,raw,WMF,webp,jpeg
+      - code: ${qrxa.storage.code.default}
+        directory: user/${date,'yyyyMM'}
+        cover: false
+        fileSuffix: bmp,jpg,png,tif,gif,pcx,tga,exif,fpx,svg,psd,cdr,pcd,dxf,ufo,eps,ai,raw,WMF,webp,jpeg
+
+
+  # 安全配置 - 系统的安全相关设置，包括认证、授权、CSRF和CORS等
+  security:
+    # 不需要认证的路径 - 这些路径可以在不登录的情况下访问
+    ignore:
+      # 基础静态资源 - 浏览器自动请求的资源和错误页面
+      - /favicon.ico
+      - /error
+
+      # 认证相关接口 - 登录、注册、密码重置等需要在未登录状态下访问的接口
+      - /auth/login
+      - /auth/register
+      - /auth/refresh
+      - /auth/resetPassword
+      - /verification/sendCode
+      - /verification/captcha
+
+      # API文档路径 - Swagger和OpenAPI相关资源，仅在开发/测试环境中开放，生产环境应关闭
+      - /doc.html
+      - /v3/api-docs/**
+      - /swagger-ui/**
+      - /swagger-ui.html
+      - /webjars/**
+
+    # CSRF防护配置 - 防止跨站请求伪造攻击
+    # 对于使用JWT等基于令牌的认证机制，通常可以禁用CSRF防护
+    # 如果使用基于Cookie/Session的认证机制，应该启用CSRF防护
+    csrf:
+      # 是否启用CSRF防护 - false表示禁用，true表示启用
+      # 当前系统使用JWT认证，因此禁用CSRF防护
+      enabled: false
+
+    # CORS跨域资源共享配置 - 控制哪些外部域名可以访问本系统API
+    # 在前后端分离架构中，需要启用CORS以允许前端应用访问API
+    cors:
+      # 是否启用CORS - true表示启用，false表示禁用
+      # 当前系统使用前后端分离架构，因此启用CORS
+      enabled: true
+
+      # 允许的来源域名 - "*"表示允许所有域名
+      # 开发环境可使用"*"，生产环境应限制为特定域名，如"https://example.com,https://admin.example.com"
+      allowedOrigins: "*"
+
+      # 允许的HTTP方法 - 指定允许跨域请求使用的HTTP方法
+      # OPTIONS方法必须包含，用于浏览器的预检请求
+      allowedMethods: GET,POST,PUT,DELETE,OPTIONS

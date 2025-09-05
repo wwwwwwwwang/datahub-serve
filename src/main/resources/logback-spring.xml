@@ -1,0 +1,86 @@
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml" />
+    <springProperty scope="context" name="LOG_FILE_NAME" source="spring.application.name"/>
+    <!-- 定义属性 -->
+    <property name="LOG_PATH" value="logs"/>
+    <property name="MAX_FILE_SIZE" value="100MB"/>
+    <property name="MAX_HISTORY" value="30"/>
+    <property name="TOTAL_SIZE_CAP" value="5GB"/>
+    <property name="FILE_CHARSET" value="UTF-8"/>
+
+    <!-- 日志格式说明：
+        时间戳 日志级别 [线程] [traceId] [用户名] [角色] [IP] [请求方法] [URI] 类名 : 消息
+        示例：
+        2025-02-12 15:15:48.348 INFO [XNIO-1 task-2] [1889574106647715840] [admin] [sys_admin] [192.168.2.109] [GET] [/order/page] n.q.f.c.aspect.MethodExecutionAspect : 执行方法
+    -->
+    <!-- 定义日志格式 -->
+    <property name="CONSOLE_LOG_PATTERN"
+              value="%clr(%d{${LOG_DATEFORMAT_PATTERN:-yyyy-MM-dd HH:mm:ss.SSS}}){faint} %clr(${LOG_LEVEL_PATTERN:-%5p}) %clr([%15.15t]){faint} %clr([%X{traceId}]){magenta} %clr([%X{username}]){yellow} %clr([%X{roles}]){yellow} %clr([%X{ip}]){blue} %clr([%X{method}]){green} %clr([%X{uri}]){cyan} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}"/>
+    <property name="FILE_LOG_PATTERN"
+              value="%d{${LOG_DATEFORMAT_PATTERN:-yyyy-MM-dd HH:mm:ss.SSS}} ${LOG_LEVEL_PATTERN:-%5p} [%t] [%X{traceId}] [%X{username}] [%X{roles}] [%X{ip}] [%X{method}] [%X{uri}] %-40.40logger{39} : %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}"/>
+
+    <!-- 控制台输出追加器 -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <!-- 使用上面定义的控制台日志格式 -->
+            <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+            <!-- 设置控制台输出的字符集 -->
+            <charset>${CONSOLE_LOG_CHARSET}</charset>
+        </encoder>
+    </appender>
+
+    <!-- 定义一个名为 "FILE" 的日志追加器，使用 RollingFileAppender 类 -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!-- 指定当前日志文件的路径和名称 -->
+        <file>./${LOG_PATH}/${LOG_FILE_NAME}.log</file>
+
+        <!-- 配置滚动策略，使用 SizeAndTimeBasedRollingPolicy -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- 定义滚动后日志文件的命名模式，包括日期和索引 -->
+            <fileNamePattern>./${LOG_PATH}/${LOG_FILE_NAME}-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <!-- 设置单个日志文件的最大大小，超过此大小将触发滚动 -->
+            <maxFileSize>${MAX_FILE_SIZE}</maxFileSize>
+            <!-- 指定保留的历史日志文件的最大天数，超过此天数的日志文件将被删除 -->
+            <maxHistory>${MAX_HISTORY}</maxHistory>
+        </rollingPolicy>
+
+        <!-- 配置日志编码器 -->
+        <encoder>
+            <!-- 定义日志输出的格式模式 -->
+            <pattern>${FILE_LOG_PATTERN}</pattern>
+            <!-- 设置日志文件的字符集 -->
+            <charset>${CONSOLE_LOG_CHARSET}</charset>
+        </encoder>
+    </appender>
+
+    <!-- 定义一个名为 "ASYNC_FILE" 的异步日志追加器，使用 AsyncAppender 类 -->
+    <appender name="ASYNC_FILE" class="ch.qos.logback.classic.AsyncAppender">
+        <!-- 引用名为 "FILE" 的日志追加器，AsyncAppender 将日志事件委托给该追加器处理 -->
+        <appender-ref ref="FILE" />
+
+        <!-- 设置内部阻塞队列的最大容量为 512，默认值为 256。增大队列容量可以缓解高并发下的日志积压，但会增加内存占用 -->
+        <queueSize>512</queueSize>
+
+        <!-- 设置丢弃日志事件的阈值。默认情况下，当队列剩余容量不足 20% 时，会丢弃 TRACE、DEBUG 和 INFO 级别的日志事件。
+             将该值设置为 0 表示禁用丢弃机制，确保所有日志事件都被处理 -->
+        <discardingThreshold>0</discardingThreshold>
+
+        <!-- 指定是否包含调用者数据（如类名、方法名、行号）。提取这些数据会增加性能开销。
+             设置为 false 可以提高性能，但日志中将缺少调用者的详细信息 -->
+        <includeCallerData>false</includeCallerData>
+
+        <!-- 设置为 true 表示当队列已满时，新的日志事件将被直接丢弃，而不会阻塞应用程序线程。
+             默认值为 false，即在队列满时阻塞应用程序线程，直到有空间可用 -->
+        <neverBlock>true</neverBlock>
+    </appender>
+
+    <!-- 定义根日志记录器，设置日志级别为 INFO -->
+    <root level="INFO">
+        <!-- 引用名为 "STDOUT" 的日志追加器，通常用于将日志输出到控制台 -->
+        <appender-ref ref="STDOUT" />
+        <!-- 引用名为 "ASYNC_FILE" 的日志追加器，通常用于将日志异步写入文件 -->
+        <appender-ref ref="ASYNC_FILE" />
+    </root>
+
+</configuration>
