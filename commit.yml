@@ -3,9 +3,21 @@ branches: {
   }
 fileChange:
   /pom.xml:
-    newFile: !uuid '65580449655e47738c6eea167962462472ec4875'
-    oldFile: !uuid '5f8fdbee2592e1ba3eeeec1b0b9be9c64375d4b5'
-gitCommitId: !uuid '09c701764d7f50e9bb4d4cab320485a33025c0df'
+    newFile: !uuid '95d527fb8cd2ccb31dfb6a89aa99d830bc0ece0c'
+    oldFile: !uuid '65580449655e47738c6eea167962462472ec4875'
+  /src:
+    newFile: !uuid 'a6a895e9e7b1cacaa2c2a105a865acd5f6aa14fe'
+    oldFile: !uuid 'c90870c2229d7c497faa2b8f26571549989e9855'
+  /src/main:
+    newFile: !uuid 'b158fc233c85ea32ac2af50b4211dc3a5de163af'
+    oldFile: !uuid '8696a5401a9251c5843cb28b0cad7dd58334c644'
+  /src/main/resources:
+    newFile: !uuid '4a49ed9da584c0bee51f23b29e671d9c8f4669f4'
+    oldFile: !uuid '56895c38afcae53c39cbf758c6ee2518ab406c3b'
+  /src/main/resources/application.yml:
+    newFile: !uuid 'cf04a93ed8ecbb654dd973558f8063c7ef088b74'
+    oldFile: !uuid '1858523abee45c3841415b963cf4a3007442f966'
+gitCommitId: !uuid 'a4a6cf6170598bf9834008e8495bf74c5df152ca'
 renames: {
   }
-revisionId: 3
+revisionId: 4
