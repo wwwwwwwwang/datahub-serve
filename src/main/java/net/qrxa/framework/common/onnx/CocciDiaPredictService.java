@@ -2,8 +2,10 @@ package net.qrxa.framework.common.onnx;
 
 import ai.onnxruntime.*;
 import lombok.Data;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.exception.base.ServiceException;
+import net.qrxa.framework.common.storage.properties.StorageProperties;
 import org.bytedeco.javacpp.Loader;
 import org.bytedeco.javacpp.indexer.FloatIndexer;
 import org.bytedeco.opencv.global.opencv_core;
@@ -28,7 +30,10 @@ import java.util.*;
  **/
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class CocciDiaPredictService {
+
+    private final StorageProperties storageProperties;
 
     /** YOLOv5模型默认输入尺寸 */
     private static final int DEFAULT_INPUT_SIZE = 640;
@@ -55,6 +60,9 @@ public class CocciDiaPredictService {
      * @return
      */
     public String detect(String modelPath, String imagePath) {
+        // 拼上基础路径
+        modelPath = storageProperties.getLocation()+modelPath;
+        imagePath = storageProperties.getLocation()+imagePath;
         // 解析imagePath获取文件名和后缀 将文件名加上result构成outputPath
         String outputPath = imagePath.substring(0, imagePath.lastIndexOf(".")) + "_result" + imagePath.substring(imagePath.lastIndexOf("."));
         // 调用detect方法
@@ -331,7 +339,7 @@ public class CocciDiaPredictService {
 
     // 测试用的main方法，实际使用时应该通过依赖注入获取service实例
     public static void main(String[] args)  {
-        CocciDiaPredictService service = new CocciDiaPredictService();
+        CocciDiaPredictService service = new CocciDiaPredictService(new StorageProperties());
         service.init();
 
         String modelPath = "E:/Desktop/model/best/cocciDiaBest.onnx";
