@@ -334,8 +334,8 @@ public class CocciDiaPredictService {
         CocciDiaPredictService service = new CocciDiaPredictService();
         service.init();
 
-        String modelPath = "E:/Desktop/model/best/best.onnx";
-        String imagePath = "E:/Desktop/model/best/test.jpg";
+        String modelPath = "E:/Desktop/model/best/cocciDiaBest.onnx";
+        String imagePath = "E:/Desktop/model/best/cocciDiaTest.jpg";
         String outputPath = "E:/Desktop/model/best/result.jpg";
 
         String result = service.detect(modelPath, imagePath);
