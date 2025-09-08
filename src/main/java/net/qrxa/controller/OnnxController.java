@@ -30,7 +30,7 @@ public class OnnxController extends BaseController{
 
     @Log(title = "模型检测", businessType = BusinessType.OTHER)
     @Operation(summary = "模型检测")
-    @GetMapping("/detect")
+    @PostMapping("/detect")
     public Result<Void> detect(@RequestBody DetectRequest detectRequest) {
         String result = cocciDiaPredictService.detect(detectRequest.getModelPath(), detectRequest.getImgPath());
         return Result.buildSuccess(result);
