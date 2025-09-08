@@ -8,10 +8,9 @@ import net.qrxa.framework.common.annotation.Log;
 import net.qrxa.framework.common.onnx.CocciDiaPredictService;
 import net.qrxa.framework.config.web.controller.BaseController;
 import net.qrxa.framework.config.web.protocol.Result;
+import net.qrxa.model.dto.DetectRequest;
 import net.qrxa.model.enums.BusinessType;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 /**
  * @ClassName OnnxController
@@ -31,9 +30,9 @@ public class OnnxController extends BaseController{
 
     @Log(title = "模型检测", businessType = BusinessType.OTHER)
     @Operation(summary = "模型检测")
-    @GetMapping("/detect/{modelPath}/{imgPath}")
-    public Result<Void> detect(@PathVariable String modelPath, @PathVariable String imgPath) {
-        String result = cocciDiaPredictService.detect(modelPath, imgPath);
+    @GetMapping("/detect")
+    public Result<Void> detect(@RequestBody DetectRequest detectRequest) {
+        String result = cocciDiaPredictService.detect(detectRequest.getModelPath(), detectRequest.getImgPath());
         return Result.buildSuccess(result);
     }
 }
