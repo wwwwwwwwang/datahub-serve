@@ -23,7 +23,7 @@ import java.util.List;
 @Tag(name = "认证管理", description = "提供登录、注册等认证相关接口")
 @Slf4j
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/onnx")
 @RequiredArgsConstructor
 public class OnnxController extends BaseController{
 
