@@ -292,8 +292,8 @@ qrxa:
 
   # 文件上传配置
   storage:
-    location: /mnt/qrx/storage
-    url: https://qrx.qrxa.net
+    location: /mnt/datahub/storage
+    url: http://datahub.foolcoder.com
     fileMaxSize: 20
     code:
       default: default
