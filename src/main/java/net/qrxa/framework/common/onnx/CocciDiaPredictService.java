@@ -40,7 +40,6 @@ public class CocciDiaPredictService {
     @PostConstruct
     public void init() {
         try {
-            System.setProperty("org.bytedeco.javacpp.platform.preload", "opencv_java");
             Loader.load(opencv_core.class); // 加载 OpenCV
             log.info("OpenCV 初始化成功");
         } catch (Exception e) {
