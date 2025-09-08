@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.annotation.Log;
-//import net.qrxa.framework.common.onnx.CocciDiaPredictService;
+import net.qrxa.framework.common.onnx.CocciDiaPredictService;
 import net.qrxa.framework.config.web.controller.BaseController;
 import net.qrxa.framework.config.web.protocol.Result;
 import net.qrxa.model.enums.BusinessType;
@@ -27,14 +27,13 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OnnxController extends BaseController{
 
-//    private final CocciDiaPredictService cocciDiaPredictService;
+    private final CocciDiaPredictService cocciDiaPredictService;
 
     @Log(title = "模型检测", businessType = BusinessType.OTHER)
     @Operation(summary = "模型检测")
     @GetMapping("/detect/{modelPath}/{imgPath}")
     public Result<Void> detect(@PathVariable String modelPath, @PathVariable String imgPath) {
-//        String result = cocciDiaPredictService.detect(modelPath, imgPath);
-//        return Result.buildSuccess(result);
-        return Result.buildSuccess();
+        String result = cocciDiaPredictService.detect(modelPath, imgPath);
+        return Result.buildSuccess(result);
     }
 }
