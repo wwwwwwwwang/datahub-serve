@@ -3,33 +3,27 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid 'a195b2601f648d055a63d3916631e410f89214c8'
-    oldFile: !uuid '4171c054976bc520796693ffa5637378e3ecbcc7'
+    newFile: !uuid '0e7011eca62a7410c226a6eed61be0e218f54b06'
+    oldFile: !uuid 'a195b2601f648d055a63d3916631e410f89214c8'
   /src/main:
-    newFile: !uuid '81844641d46402e455553a81755d788d7b540f0a'
-    oldFile: !uuid '965030f218edc8ea5c01dcd11dd1943948031fb1'
+    newFile: !uuid 'cce6e14f00358981700ce2ad15d9383f448c63d0'
+    oldFile: !uuid '81844641d46402e455553a81755d788d7b540f0a'
   /src/main/java:
-    newFile: !uuid 'ff97100755ed0577283abfad20d3d99728cbb2b2'
-    oldFile: !uuid '4ab045b668fe8e9b2826ddb53eb6f23b1fd727b6'
+    newFile: !uuid 'f7b30720d53aa4f3b7ef6c213336dd6a6eee3c85'
+    oldFile: !uuid 'ff97100755ed0577283abfad20d3d99728cbb2b2'
   /src/main/java/net:
-    newFile: !uuid '48224b72bd1b4b28ebf4cca9961de869fea696dd'
-    oldFile: !uuid '63ce34ec9472269504d2b8815cc098ed74043a4b'
+    newFile: !uuid '19daac70822aba1e2165e481e8a395fd87f8f132'
+    oldFile: !uuid '48224b72bd1b4b28ebf4cca9961de869fea696dd'
   /src/main/java/net/qrxa:
-    newFile: !uuid '5a82a4c7fa62d2838564bdcf9ab7c5a39057d68e'
-    oldFile: !uuid '4222c6edaba1f51cdebc16f0933697fa7f6abf4e'
-  /src/main/java/net/qrxa/framework:
-    newFile: !uuid '0c88b4ed1bc28a8ed495175cea824e194aff3cbd'
-    oldFile: !uuid 'fc8e218d0c4455ab719497a7bcea547c6d805ffa'
-  /src/main/java/net/qrxa/framework/common:
-    newFile: !uuid '7601892371f651a50b0fb26f066d79d5c72a2fc4'
-    oldFile: !uuid '32b213747cdcec55183ffb77514992ca476b8c25'
-  /src/main/java/net/qrxa/framework/common/onnx:
-    newFile: !uuid '9eb9b451423a337611f118803a99940445cc519a'
-    oldFile: !uuid 'da137b6926e0d740b19c139a8703592cdf86949c'
-  /src/main/java/net/qrxa/framework/common/onnx/CocciDiaPredictService.java:
-    newFile: !uuid '967c98c3aacf99252b1762c49e9f8b120c7fae0e'
-    oldFile: !uuid '258ea13979a6fb2e57ec90e1f2a1222f4a03f095'
-gitCommitId: !uuid 'bddfb444635b8cc1ef039530936f4b8350dfcd7c'
+    newFile: !uuid '6bf1ea6c2436d5fc0c65f975e06c29b52ec62a13'
+    oldFile: !uuid '5a82a4c7fa62d2838564bdcf9ab7c5a39057d68e'
+  /src/main/java/net/qrxa/controller:
+    newFile: !uuid 'a8f60ef3fdd18b377fa7cdea45ace215457978f2'
+    oldFile: !uuid '7c36019acf3747405606ce87511c06366c204184'
+  /src/main/java/net/qrxa/controller/OnnxController.java:
+    newFile: !uuid 'a80314878691604774c0de0d6eaf8777b3da767e'
+    oldFile: !uuid '62e142686ce73971508a1dfc6afd0eac7e84a23b'
+gitCommitId: !uuid 'fc3a05a787f2a6a21b9f51c1c504649f171fa472'
 renames: {
   }
-revisionId: 17
+revisionId: 18
