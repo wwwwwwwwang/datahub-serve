@@ -36,6 +36,14 @@
     </properties>
 
     <dependencies>
+
+        <dependency>
+            <groupId>com.microsoft.onnxruntime</groupId>
+            <artifactId>onnxruntime</artifactId>
+            <version>1.18.0</version> <!-- 根据最新版本调整 -->
+        </dependency>
+
+
         <!--OGNL 表达式引擎-->
         <dependency>
             <groupId>ognl</groupId>

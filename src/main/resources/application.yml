@@ -248,8 +248,8 @@ qrxa:
     secret: ${qrxa.name}
     #    expiration: 1800000         # 访问令牌过期时间：30分钟
     #    refresh-expiration: 86400000  # 刷新令牌过期时间：1天
-    expiration: 60000         # 访问令牌过期时间：1分钟
-    refresh-expiration: 180000  # 刷新令牌过期时间：3分钟
+    expiration: 1800000         # 访问令牌过期时间：1分钟
+    refresh-expiration: 3600000  # 刷新令牌过期时间：3分钟
     token-type: Bearer          # 令牌类型，默认为Bearer
     # JWT黑名单配置
     blacklist:
