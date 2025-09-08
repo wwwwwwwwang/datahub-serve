@@ -47,12 +47,12 @@
         <dependency>
             <groupId>org.bytedeco</groupId>
             <artifactId>opencv</artifactId>
-            <version>4.9.0-1.5.10</version>
+            <version>4.0.1-1.5</version>
         </dependency>
         <dependency>
             <groupId>org.bytedeco</groupId>
             <artifactId>opencv-platform</artifactId>
-            <version>4.9.0-1.5.10</version>
+            <version>4.0.1-1.5</version>
         </dependency>
 
         <!--OGNL 表达式引擎-->
