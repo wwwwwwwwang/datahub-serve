@@ -3,33 +3,18 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid '1861b5eec09c52ebfa20887a8af8e1b9ced55b54'
-    oldFile: !uuid '1551d7922ac2760b3b1f4ec4f73d421e3a1814eb'
+    newFile: !uuid '021f663ed93197fe80c3e53a6a9f195ddfdcf8a1'
+    oldFile: !uuid '1861b5eec09c52ebfa20887a8af8e1b9ced55b54'
   /src/main:
-    newFile: !uuid '82e2882b561ef7141b93de2d82fcf68dcdcd4b13'
-    oldFile: !uuid '9e8852550f6c3071ba4c21f013e782a8948a2bd7'
-  /src/main/java:
-    newFile: !uuid 'c75315a6a7e5b47c030ae1fc0c18cc67f00d98c1'
-    oldFile: !uuid '3c9138c599907ee0d1d69b17d94dfddd234550d5'
-  /src/main/java/net:
-    newFile: !uuid '5acfec92a735f42fd5cfda44b9a49c4caca9ef2f'
-    oldFile: !uuid '6ed90636c16485e22205a3ac6e241cbb6fcd05ac'
-  /src/main/java/net/qrxa:
-    newFile: !uuid 'ecaa2dd200a6bc6c91edc5781c885b21f277838a'
-    oldFile: !uuid '309df40edee33ead1227b3b38b8f3fc36920fce0'
-  /src/main/java/net/qrxa/framework:
-    newFile: !uuid '12a95e1bc9c4803f50d8caf870990d077eb2ce3f'
-    oldFile: !uuid '0c88b4ed1bc28a8ed495175cea824e194aff3cbd'
-  /src/main/java/net/qrxa/framework/common:
-    newFile: !uuid 'efba2e4bca42fe282dd7e56cf3ec466ef02eeb94'
-    oldFile: !uuid '7601892371f651a50b0fb26f066d79d5c72a2fc4'
-  /src/main/java/net/qrxa/framework/common/onnx:
-    newFile: !uuid 'cfb4268e02cde8b783bbdeeb82f55306207e4909'
-    oldFile: !uuid '9eb9b451423a337611f118803a99940445cc519a'
-  /src/main/java/net/qrxa/framework/common/onnx/CocciDiaPredictService.java:
-    newFile: !uuid 'fd8b694da3f2bc83f4ad1abdc07293f15062df7e'
-    oldFile: !uuid '967c98c3aacf99252b1762c49e9f8b120c7fae0e'
-gitCommitId: !uuid 'ff181a2a2f740f72065d7a7cfa095f68f8768bc2'
+    newFile: !uuid '310b2447a9f827032b4a5533e016dd33bd4d4aa5'
+    oldFile: !uuid '82e2882b561ef7141b93de2d82fcf68dcdcd4b13'
+  /src/main/resources:
+    newFile: !uuid '9b3047a0cf654bc237d42c0b8c8510a4ccb769d5'
+    oldFile: !uuid '566664dd6eaa2cbc82344f97ed41c46eedf94fb8'
+  /src/main/resources/application.yml:
+    newFile: !uuid 'ef1bcd6632ca54b6ac4b3d4339727a2ede041cd9'
+    oldFile: !uuid '2ddc4a30cd6e2cb447f0d6db5ca9d10aff3a55b5'
+gitCommitId: !uuid '7620ae6a5531732e15043d1896c0fc3e79d790d3'
 renames: {
   }
-revisionId: 20
+revisionId: 21
