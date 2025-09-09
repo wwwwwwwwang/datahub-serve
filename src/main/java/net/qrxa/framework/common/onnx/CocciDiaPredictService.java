@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
+import java.math.BigDecimal;
 import java.nio.FloatBuffer;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -103,14 +104,18 @@ public class CocciDiaPredictService {
      * 执行目标检测 - 内存优化版本
      */
     public String detect(String modelPath, String imagePath) {
+        // 模型全路径
         modelPath = storageProperties.getLocation() + modelPath;
+        // 图片全路径
         imagePath = storageProperties.getLocation() + imagePath;
-
+        // 实际输出图片路径
         String outputPath = imagePath.substring(0, imagePath.lastIndexOf(".")) +
                 "_result" + imagePath.substring(imagePath.lastIndexOf("."));
-
-        return detectOptimized(modelPath, imagePath, outputPath,
+        // 执行目标检测
+        detectOptimized(modelPath, imagePath, outputPath,
                 DEFAULT_CONF_THRESHOLD, DEFAULT_IOU_THRESHOLD);
+        // 返回的结果需要移除storageProperties.getLocation()部分
+        return outputPath.substring(storageProperties.getLocation().length());
     }
 
     /**
@@ -400,6 +405,11 @@ public class CocciDiaPredictService {
 
     // 测试用主方法
     public static void main(String[] args) {
+        System.out.println(BigDecimal.valueOf(1));
+        System.out.println(BigDecimal.valueOf(1.0));
+        System.out.println(BigDecimal.valueOf(1.1));
+        System.out.println(BigDecimal.valueOf(0));
+        System.out.println(BigDecimal.valueOf(0.0));
         StorageProperties storageProperties = new StorageProperties();
         storageProperties.setLocation("");
 
