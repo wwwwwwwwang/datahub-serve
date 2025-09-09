@@ -18,12 +18,14 @@ import org.bytedeco.opencv.opencv_core.Size;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.PreDestroy;
 import java.nio.FloatBuffer;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @ClassName CocciDiaPredictService
- * @Desc 球虫预测
+ * @Desc 球虫预测服务 - 内存优化版本
  * @Author wangjian
  * @Date 2025/9/8 11:46
  * @Version 1.0
@@ -37,317 +39,381 @@ public class CocciDiaPredictService {
 
     /** YOLOv5模型默认输入尺寸 */
     private static final int DEFAULT_INPUT_SIZE = 640;
-    /** 默认置信度阈值，低于此值的检测框将被过滤 */
-    private static final float DEFAULT_CONF_THRESHOLD = 0.25f;
-    /** 默认IoU阈值，用于非极大值抑制(NMS)去除重叠检测框 */
+    /** 默认置信度阈值 */
+    private static final float DEFAULT_CONF_THRESHOLD = 0.4f;
+    /** 默认IoU阈值 */
     private static final float DEFAULT_IOU_THRESHOLD = 0.45f;
+
+    /** 模型会话缓存，避免重复加载 */
+    private final Map<String, OrtSession> sessionCache = new ConcurrentHashMap<>();
+    private OrtEnvironment ortEnvironment;
 
     @PostConstruct
     public void init() {
         try {
-            Loader.load(opencv_core.class); // 加载 OpenCV
-            log.info("OpenCV 初始化成功");
+            Loader.load(opencv_core.class);
+            // 创建共享的ORT环境
+            ortEnvironment = OrtEnvironment.getEnvironment();
+            log.info("OpenCV 和 ONNX Runtime 初始化成功");
         } catch (Exception e) {
-            log.error("OpenCV 初始化失败", e);
-            throw new RuntimeException("OpenCV 初始化失败", e);
+            log.error("初始化失败", e);
+            throw new RuntimeException("初始化失败", e);
+        }
+    }
+
+    @PreDestroy
+    public void cleanup() {
+        // 清理所有缓存的会话
+        sessionCache.values().forEach(session -> {
+            try {
+                session.close();
+            } catch (Exception e) {
+                log.warn("关闭会话失败", e);
+            }
+        });
+        sessionCache.clear();
+
+        if (ortEnvironment != null) {
+            try {
+                ortEnvironment.close();
+            } catch (Exception e) {
+                log.warn("关闭ORT环境失败", e);
+            }
         }
     }
 
     /**
-     * 执行目标检测
-     * @param modelPath 模型文件路径
-     * @param imagePath 输入图像路径
-     * @return
+     * 获取或创建模型会话（带缓存）
+     */
+    private OrtSession getOrCreateSession(String modelPath) throws OrtException {
+        return sessionCache.computeIfAbsent(modelPath, path -> {
+            try {
+                OrtSession.SessionOptions options = new OrtSession.SessionOptions();
+                // 优化内存使用
+                options.setMemoryPatternOptimization(false);
+                options.setCPUArenaAllocator(false);
+                return ortEnvironment.createSession(path, options);
+            } catch (OrtException e) {
+                throw new RuntimeException("创建会话失败: " + path, e);
+            }
+        });
+    }
+
+    /**
+     * 执行目标检测 - 内存优化版本
      */
     public String detect(String modelPath, String imagePath) {
-        // 拼上基础路径
-        modelPath = storageProperties.getLocation()+modelPath;
-        imagePath = storageProperties.getLocation()+imagePath;
-        // 解析imagePath获取文件名和后缀 将文件名加上result构成outputPath
-        String outputPath = imagePath.substring(0, imagePath.lastIndexOf(".")) + "_result" + imagePath.substring(imagePath.lastIndexOf("."));
-        // 调用detect方法
-        return detect(modelPath, imagePath, outputPath, DEFAULT_CONF_THRESHOLD, DEFAULT_IOU_THRESHOLD);
+        modelPath = storageProperties.getLocation() + modelPath;
+        imagePath = storageProperties.getLocation() + imagePath;
+
+        String outputPath = imagePath.substring(0, imagePath.lastIndexOf(".")) +
+                "_result" + imagePath.substring(imagePath.lastIndexOf("."));
+
+        return detectOptimized(modelPath, imagePath, outputPath,
+                DEFAULT_CONF_THRESHOLD, DEFAULT_IOU_THRESHOLD);
     }
 
     /**
-     * 执行目标检测
-     *
-     * @param modelPath 模型文件路径
-     * @param imagePath 输入图像路径
-     * @param outputPath 输出图像路径
-     * @return 检测结果列表
-     * @throws Exception 检测异常
+     * 内存优化的检测方法
      */
-    public String detect(String modelPath, String imagePath, String outputPath) throws Exception {
-        return detect(modelPath, imagePath, outputPath, DEFAULT_CONF_THRESHOLD, DEFAULT_IOU_THRESHOLD);
-    }
+    private String detectOptimized(String modelPath, String imagePath, String outputPath,
+                                   float confThreshold, float iouThreshold) {
+        log.info("开始执行目标检测 - 模型: {}, 图像: {}", modelPath, imagePath);
 
-    /**
-     * 执行目标检测
-     *
-     * @param modelPath 模型文件路径
-     * @param imagePath 输入图像路径
-     * @param outputPath 输出图像路径
-     * @param confThreshold 置信度阈值
-     * @param iouThreshold IoU阈值
-     * @return 检测结果列表
-     */
-    public String detect(String modelPath, String imagePath, String outputPath,
-                                        float confThreshold, float iouThreshold) {
-        log.info("开始执行目标检测 - 模型: {}, 图像: {}, 检测结果：{}", modelPath, imagePath, outputPath);
+        // 使用局部变量确保资源能被及时释放
+        Mat originalImg = null;
+        Mat resizedImg = null;
+        Mat floatImg = null;
+        FloatIndexer indexer = null;
+        OnnxTensor inputTensor = null;
 
-        try (OrtEnvironment env = OrtEnvironment.getEnvironment();
-             OrtSession session = env.createSession(modelPath, new OrtSession.SessionOptions())) {
+        try {
+            // 获取或创建会话
+            OrtSession session = getOrCreateSession(modelPath);
 
-            // 读取图片
-            Mat img = opencv_imgcodecs.imread(imagePath);
-            if (Objects.isNull(img) || img.empty()) {
+            // 1. 读取图片
+            originalImg = opencv_imgcodecs.imread(imagePath);
+            if (originalImg == null || originalImg.empty()) {
                 throw new ServiceException("读取图片失败: " + imagePath);
             }
-            int imgWidth = img.cols();
-            int imgHeight = img.rows();
+
+            int imgWidth = originalImg.cols();
+            int imgHeight = originalImg.rows();
             log.info("原图大小: {}x{}", imgWidth, imgHeight);
 
-            // 图像预处理
-            float[] chw = preprocessImage(img, DEFAULT_INPUT_SIZE);
+            // 2. 图像预处理 - 分步骤处理以减少内存峰值
+            resizedImg = new Mat();
+            opencv_imgproc.resize(originalImg, resizedImg, new Size(DEFAULT_INPUT_SIZE, DEFAULT_INPUT_SIZE));
 
-            // 构造输入 tensor
-            OnnxTensor inputTensor = OnnxTensor.createTensor(env,
-                    FloatBuffer.wrap(chw),
+            floatImg = new Mat();
+            resizedImg.convertTo(floatImg, opencv_core.CV_32F, 1.0 / 255.0, 0.0);
+            opencv_imgproc.cvtColor(floatImg, floatImg, opencv_imgproc.COLOR_BGR2RGB);
+
+            // 3. 转换为模型输入格式
+            float[] inputData = matToModelInput(floatImg);
+
+            // 4. 创建输入张量
+            inputTensor = OnnxTensor.createTensor(ortEnvironment,
+                    FloatBuffer.wrap(inputData),
                     new long[]{1, 3, DEFAULT_INPUT_SIZE, DEFAULT_INPUT_SIZE});
 
-            // 推理
-            OrtSession.Result result = session.run(Collections.singletonMap("images", inputTensor));
-            log.info("模型输出数量: {}", result.size());
+            // 5. 模型推理
+            try (OrtSession.Result result = session.run(Collections.singletonMap("images", inputTensor))) {
+                float[][][] output = (float[][][]) result.get(0).getValue();
+                log.info("模型输出维度: [1,{},{}]", output[0].length, output[0][0].length);
 
-            float[][][] output = (float[][][]) result.get(0).getValue(); // shape [1, N, 6]
-            log.info("输出维度: [1,{},{}]", output[0].length, output[0][0].length);
+                // 6. 后处理
+                List<float[]> detections = postprocessOptimized(output[0], imgWidth, imgHeight,
+                        DEFAULT_INPUT_SIZE, confThreshold, iouThreshold);
+                log.info("最终检测框数量: {}", detections.size());
 
-            // 后处理 + NMS
-            List<float[]> detections = postprocess(output[0], imgWidth, imgHeight,
-                    DEFAULT_INPUT_SIZE, confThreshold, iouThreshold);
-            log.info("最终检测框数量: {}", detections.size());
+                // 7. 绘制结果
+                drawDetections(originalImg, detections);
 
-            // 绘制检测框并构建结果
-            for (float[] det : detections) {
-                int x1 = Math.max(0, (int) det[0]);
-                int y1 = Math.max(0, (int) det[1]);
-                int x2 = Math.min(imgWidth - 1, (int) det[2]);
-                int y2 = Math.min(imgHeight - 1, (int) det[3]);
-                float conf = det[4];
-                int cls = (int) det[5];
+                // 8. 保存结果
+                if (outputPath != null && !outputPath.trim().isEmpty()) {
+                    opencv_imgcodecs.imwrite(outputPath, originalImg);
+                    log.info("检测完成，结果已保存到：{}", outputPath);
+                }
 
-                log.debug("绘制检测框: cls={}, conf={:.3f}, 坐标=[{},{},{},{}]", cls, conf, x1, y1, x2, y2);
-
-                // 绘制矩形框
-                opencv_imgproc.rectangle(img, new Point(x1, y1), new Point(x2, y2),
-                        new Scalar(0, 0, 255, 0), 2, 0, 0);
-
-                // 添加标签
-                opencv_imgproc.putText(img,
-                        String.format("cls:%d conf:%.2f", cls, conf),
-                        new Point(x1, Math.max(10, y1 - 5)),
-                        opencv_imgproc.FONT_HERSHEY_SIMPLEX,
-                        0.5,
-                        new Scalar(0, 255, 0, 0),
-                        1, 0, false);
+                return outputPath;
             }
 
-            // 保存结果
-            if (outputPath != null && !outputPath.trim().isEmpty()) {
-                opencv_imgcodecs.imwrite(outputPath, img);
-                log.info("检测完成，结果已保存到：{}", outputPath);
-            }
-            return outputPath;
-        } catch (OrtException e) {
-            throw new ServiceException("检测失败",e);
+        } catch (Exception e) {
+            log.error("检测过程中发生错误", e);
+            throw new ServiceException("检测失败", e);
+        } finally {
+            // 确保所有资源都被释放
+            safeRelease(indexer);
+            safeRelease(originalImg);
+            safeRelease(resizedImg);
+            safeRelease(floatImg);
+            safeRelease(inputTensor);
+
+            // 建议垃圾回收
+            System.gc();
         }
     }
 
     /**
-     * 图像预处理
+     * 将Mat转换为模型输入数据 - 内存优化版本
      */
-    private float[] preprocessImage(Mat img, int inputSize) {
-        // 调整图像尺寸
-        Mat resized = new Mat();
-        opencv_imgproc.resize(img, resized, new Size(inputSize, inputSize));
-
-        // BGR -> RGB，归一化
-        Mat floatMat = new Mat();
-        resized.convertTo(floatMat, opencv_core.CV_32F, 1.0 / 255.0, 0.0);
-        opencv_imgproc.cvtColor(floatMat, floatMat, opencv_imgproc.COLOR_BGR2RGB);
-
-        // HWC -> 数组
-        float[] hwc = new float[3 * inputSize * inputSize];
-        FloatIndexer indexer = floatMat.createIndexer();
+    private float[] matToModelInput(Mat floatMat) {
+        FloatIndexer indexer = null;
         try {
-            for (int y = 0; y < inputSize; y++) {
-                for (int x = 0; x < inputSize; x++) {
+            indexer = floatMat.createIndexer();
+            int size = DEFAULT_INPUT_SIZE;
+            float[] chw = new float[3 * size * size];
+
+            // 直接转换为CHW格式，避免中间数组
+            int cStride = size * size;
+            for (int y = 0; y < size; y++) {
+                for (int x = 0; x < size; x++) {
                     float r = indexer.get(y, x, 0);
                     float g = indexer.get(y, x, 1);
                     float b = indexer.get(y, x, 2);
-                    int base = (y * inputSize + x) * 3;
-                    hwc[base + 0] = r;
-                    hwc[base + 1] = g;
-                    hwc[base + 2] = b;
+
+                    int idx = y * size + x;
+                    chw[idx] = r;                    // R channel
+                    chw[cStride + idx] = g;          // G channel
+                    chw[2 * cStride + idx] = b;      // B channel
                 }
             }
+            return chw;
         } finally {
-            indexer.release();
+            safeRelease(indexer);
         }
-
-        // HWC -> CHW
-        return hwc2chw(hwc, inputSize, inputSize);
     }
 
     /**
-     * HWC -> CHW 格式转换
+     * 优化的后处理方法
      */
-    private float[] hwc2chw(float[] hwc, int h, int w) {
-        float[] chw = new float[hwc.length];
-        int cStride = h * w;
-        for (int i = 0; i < h; i++) {
-            for (int j = 0; j < w; j++) {
-                for (int c = 0; c < 3; c++) {
-                    chw[c * cStride + i * w + j] = hwc[i * w * 3 + j * 3 + c];
-                }
-            }
-        }
-        return chw;
-    }
-
-    /**
-     * 后处理 + NMS
-     */
-    private List<float[]> postprocess(float[][] preds, int imgW, int imgH, int inputSize,
-                                      float confThreshold, float iouThreshold) {
+    private List<float[]> postprocessOptimized(float[][] preds, int imgW, int imgH, int inputSize,
+                                               float confThreshold, float iouThreshold) {
         List<float[]> boxes = new ArrayList<>();
-
-        // 计算缩放比例
         float scaleX = (float) imgW / inputSize;
         float scaleY = (float) imgH / inputSize;
 
+        // 第一次过滤：置信度筛选
         for (float[] pred : preds) {
             float objConf = pred[4];
+            if (objConf < confThreshold) continue;
+
             int cls = argmax(Arrays.copyOfRange(pred, 5, pred.length));
             float clsConf = pred[5 + cls];
             float conf = objConf * clsConf;
             if (conf < confThreshold) continue;
 
-            // YOLOv5输出的坐标是相对于输入尺寸(640x640)的像素坐标
-            // 需要转换回原图尺寸
+            // 坐标转换
             float cx = pred[0] * scaleX;
             float cy = pred[1] * scaleY;
-            float w  = pred[2] * scaleX;
-            float h  = pred[3] * scaleY;
+            float w = pred[2] * scaleX;
+            float h = pred[3] * scaleY;
 
-            float x1 = cx - w / 2;
-            float y1 = cy - h / 2;
-            float x2 = cx + w / 2;
-            float y2 = cy + h / 2;
-
-            // 确保坐标在图像范围内
-            x1 = Math.max(0, Math.min(imgW - 1, x1));
-            y1 = Math.max(0, Math.min(imgH - 1, y1));
-            x2 = Math.max(0, Math.min(imgW - 1, x2));
-            y2 = Math.max(0, Math.min(imgH - 1, y2));
+            float x1 = Math.max(0, Math.min(imgW - 1, cx - w / 2));
+            float y1 = Math.max(0, Math.min(imgH - 1, cy - h / 2));
+            float x2 = Math.max(0, Math.min(imgW - 1, cx + w / 2));
+            float y2 = Math.max(0, Math.min(imgH - 1, cy + h / 2));
 
             boxes.add(new float[]{x1, y1, x2, y2, conf, cls});
         }
 
-        log.debug("过滤前检测框数量: {}", boxes.size());
+        log.debug("置信度过滤后检测框数量: {}", boxes.size());
 
-        // NMS
+        // NMS - 优化版本
+        return performNMS(boxes, iouThreshold);
+    }
+
+    /**
+     * 优化的NMS算法
+     */
+    private List<float[]> performNMS(List<float[]> boxes, float iouThreshold) {
+        if (boxes.isEmpty()) return boxes;
+
+        // 按置信度排序
         boxes.sort((a, b) -> Float.compare(b[4], a[4]));
+
         List<float[]> keep = new ArrayList<>();
-        boolean[] removed = new boolean[boxes.size()];
+        boolean[] suppressed = new boolean[boxes.size()];
 
         for (int i = 0; i < boxes.size(); i++) {
-            if (removed[i]) continue;
-            float[] a = boxes.get(i);
-            keep.add(a);
+            if (suppressed[i]) continue;
+
+            float[] currentBox = boxes.get(i);
+            keep.add(currentBox);
+
+            // 标记重叠的框为抑制状态
             for (int j = i + 1; j < boxes.size(); j++) {
-                if (removed[j]) continue;
-                float[] b = boxes.get(j);
-                if (iou(a, b) > iouThreshold) {
-                    removed[j] = true;
+                if (suppressed[j]) continue;
+
+                if (calculateIoU(currentBox, boxes.get(j)) > iouThreshold) {
+                    suppressed[j] = true;
                 }
             }
         }
 
-        log.debug("NMS 后检测框数量: {}", keep.size());
-        for (float[] det : keep) {
-            log.debug("检测框: cls={}, conf={:.3f}, 坐标=[{:.1f},{:.1f},{:.1f},{:.1f}]",
-                    (int) det[5], det[4], det[0], det[1], det[2], det[3]);
-        }
-
+        log.debug("NMS后检测框数量: {}", keep.size());
         return keep;
     }
 
     /**
-     * 计算IoU
+     * 绘制检测结果
      */
-    private float iou(float[] a, float[] b) {
+    private void drawDetections(Mat img, List<float[]> detections) {
+        for (float[] det : detections) {
+            int x1 = (int) det[0];
+            int y1 = (int) det[1];
+            int x2 = (int) det[2];
+            int y2 = (int) det[3];
+            float conf = det[4];
+            int cls = (int) det[5];
+
+            // 绘制矩形框
+            opencv_imgproc.rectangle(img, new Point(x1, y1), new Point(x2, y2),
+                    new Scalar(0, 0, 255, 0), 2, 0, 0);
+
+            // 添加标签
+            opencv_imgproc.putText(img,
+                    String.format("cls:%d conf:%.2f", cls, conf),
+                    new Point(x1, Math.max(10, y1 - 5)),
+                    opencv_imgproc.FONT_HERSHEY_SIMPLEX,
+                    0.5,
+                    new Scalar(0, 255, 0, 0),
+                    1, 0, false);
+        }
+    }
+
+    /**
+     * 计算IoU - 内联优化
+     */
+    private float calculateIoU(float[] a, float[] b) {
         float x1 = Math.max(a[0], b[0]);
         float y1 = Math.max(a[1], b[1]);
         float x2 = Math.min(a[2], b[2]);
         float y2 = Math.min(a[3], b[3]);
 
-        float w = Math.max(0, x2 - x1);
-        float h = Math.max(0, y2 - y1);
-        float inter = w * h;
+        if (x1 >= x2 || y1 >= y2) return 0.0f;
 
+        float intersection = (x2 - x1) * (y2 - y1);
         float areaA = (a[2] - a[0]) * (a[3] - a[1]);
         float areaB = (b[2] - b[0]) * (b[3] - b[1]);
 
-        return inter / (areaA + areaB - inter);
+        return intersection / (areaA + areaB - intersection);
     }
 
     /**
      * 获取数组最大值索引
      */
     private int argmax(float[] arr) {
-        int idx = 0;
-        float max = arr[0];
+        int maxIdx = 0;
+        float maxVal = arr[0];
         for (int i = 1; i < arr.length; i++) {
-            if (arr[i] > max) {
-                max = arr[i];
-                idx = i;
+            if (arr[i] > maxVal) {
+                maxVal = arr[i];
+                maxIdx = i;
             }
         }
-        return idx;
+        return maxIdx;
     }
 
     /**
-     * 检测结果
+     * 安全释放资源的工具方法
+     */
+    private void safeRelease(AutoCloseable resource) {
+        if (resource != null) {
+            try {
+                resource.close();
+            } catch (Exception e) {
+                log.debug("资源释放警告", e);
+            }
+        }
+    }
+
+    private void safeRelease(Mat mat) {
+        if (mat != null && !mat.isNull()) {
+            try {
+                mat.release();
+            } catch (Exception e) {
+                log.debug("Mat释放警告", e);
+            }
+        }
+    }
+
+    private void safeRelease(FloatIndexer indexer) {
+        if (indexer != null) {
+            try {
+                indexer.release();
+            } catch (Exception e) {
+                log.debug("FloatIndexer释放警告", e);
+            }
+        }
+    }
+
+    /**
+     * 检测结果数据类
      */
     @Data
     public static class DetectionItemResult {
-        /**
-         * 检测图片路径
-         */
         private String imgPath;
-        /**
-         * 检测图片结果路径
-         */
         private String resultPath;
-        /**
-         * 检测结果项
-         */
     }
 
+    // 测试用主方法
+    public static void main(String[] args) {
+        StorageProperties storageProperties = new StorageProperties();
+        storageProperties.setLocation("");
 
-    // 测试用的main方法，实际使用时应该通过依赖注入获取service实例
-    public static void main(String[] args)  {
-        CocciDiaPredictService service = new CocciDiaPredictService(new StorageProperties());
+        CocciDiaPredictService service = new CocciDiaPredictService(storageProperties);
         service.init();
 
-        String modelPath = "E:/Desktop/model/best/cocciDiaBest.onnx";
-        String imagePath = "E:/Desktop/model/best/cocciDiaTest.jpg";
-        String outputPath = "E:/Desktop/model/best/result.jpg";
+        try {
+            String modelPath = "E:/Desktop/model/best/cocciDiaBest.onnx";
+            String imagePath = "E:/Desktop/model/best/cocciDiaTest.jpg";
 
-        String result = service.detect(modelPath, imagePath);
-
-        log.info("检测完成，检测结果：{} ", result);
+            String result = service.detect(modelPath, imagePath);
+            log.info("检测完成，检测结果：{}", result);
+        } finally {
+            service.cleanup();
+        }
     }
 }
