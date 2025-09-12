@@ -347,7 +347,7 @@ qrxa:
   storage:
     location: /mnt/datahub/storage
     url: http://datahub.foolcoder.com
-    fileMaxSize: 20
+    fileMaxSize: 200
     code:
       default: default
       avatar: avatar
