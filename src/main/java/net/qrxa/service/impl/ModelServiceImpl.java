@@ -131,7 +131,7 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
         model.setId(updateRequest.getId());
         model.setName(updateRequest.getName());
         model.setPath(updateRequest.getPath());
-        model.setDesc(updateRequest.getDesc());
+        model.setDescription(updateRequest.getDescription());
         model.setInputType(updateRequest.getInputType());
         model.setOutputType(updateRequest.getOutputType());
         model.setSystemPrompt(updateRequest.getSystemPrompt());

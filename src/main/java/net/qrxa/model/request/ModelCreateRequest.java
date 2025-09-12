@@ -30,7 +30,7 @@ public class ModelCreateRequest {
 
     @Size(max = 1000, message = "模型描述长度不能超过1000个字符")
     @Schema(description = "模型描述", example = "YOLOv8目标检测模型")
-    private String desc;
+    private String description;
 
     @Schema(description = "模型输入类型", example = "2")
     private DataType inputType;

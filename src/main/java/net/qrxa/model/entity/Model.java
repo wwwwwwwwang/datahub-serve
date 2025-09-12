@@ -39,7 +39,7 @@ public class Model extends BaseEntity {
      * 模型描述
      */
     @Schema(description = "模型描述")
-    private String desc;
+    private String description;
 
     /**
      * 模型输入类型
