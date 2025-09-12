@@ -1,7 +1,6 @@
 package net.qrxa.model.enums;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
-import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -31,7 +30,6 @@ public enum DataType {
      * 类型值
      */
     @EnumValue
-    @JsonValue
     @Schema(description = "类型值")
     private final Integer value;
 

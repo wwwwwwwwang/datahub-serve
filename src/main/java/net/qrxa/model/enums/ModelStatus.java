@@ -1,7 +1,6 @@
 package net.qrxa.model.enums;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
-import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -30,7 +29,6 @@ public enum ModelStatus {
      * 状态码
      */
     @EnumValue
-    @JsonValue
     @Schema(description = "状态码")
     private final Integer code;
 
