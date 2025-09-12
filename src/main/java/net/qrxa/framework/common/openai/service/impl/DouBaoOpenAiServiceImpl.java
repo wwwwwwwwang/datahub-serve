@@ -1,5 +1,7 @@
 package net.qrxa.framework.common.openai.service.impl;
 
+import cn.hutool.json.JSON;
+import cn.hutool.json.JSONUtil;
 import com.volcengine.ark.runtime.model.completion.chat.ChatCompletionContentPart;
 import com.volcengine.ark.runtime.model.completion.chat.ChatCompletionRequest;
 import com.volcengine.ark.runtime.model.completion.chat.ChatMessage;
@@ -107,7 +109,7 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
                     .thinking(new ChatCompletionRequest.ChatCompletionRequestThinking(properties.getThinking()))
                     .build();
             log.info("豆包大模型请求 - 模型: {}, 消息数量: {}, 用户输入: {}",
-                    properties.getModelId(), chatMessages.size(), message.getContent());
+                    properties.getModelId(), chatMessages.size(), JSONUtil.toJsonStr(chatMessages));
             // 发送请求并获取响应
             StringBuilder result = new StringBuilder();
             arkService.createChatCompletion(request)
@@ -123,9 +125,8 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
                     });
 
             String response = result.toString();
-            log.info("豆包大模型请求 - 模型: {}, 消息数量: {}, 用户输入: {}",
-                    properties.getModelId(), chatMessages.size(), message.getContent());
-
+            log.info("豆包大模型响应 - 响应长度: {}, 响应内容: {}",
+                    response.length(), response);
             return StringUtils.hasText(response) ? response : "模型未返回有效响应";
 
         } catch (Exception e) {
