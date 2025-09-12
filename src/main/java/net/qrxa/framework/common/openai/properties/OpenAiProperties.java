@@ -40,4 +40,44 @@ public class OpenAiProperties {
      * 图片提示词
      */
     private String imagePrompt;
+
+    /**
+     * 连接池对象
+     */
+    private ConnectionPool connectionPool;
+
+    /**
+     * 连接池对象
+     */
+    private Dispatcher dispatcher;
+
+    /**
+     * 连接池对象
+     */
+    @Data
+    public static class ConnectionPool{
+        /**
+         * 最大空闲连接数
+         */
+        private Integer maxIdleConnections;
+        /**
+         * 保持时间
+         */
+        private Integer keepAliveDuration;
+    }
+
+    /**
+     * 控制器对象
+     */
+    @Data
+    public static class Dispatcher{
+        /**
+         * 全局最大并发请求
+         */
+        private Integer maxRequests;
+        /**
+         * 每个主机最大并发
+         */
+        private Integer maxRequestsPerHost;
+    }
 }

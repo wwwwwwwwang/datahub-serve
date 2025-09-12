@@ -263,6 +263,17 @@ qrxa:
       7. 预防与治疗方案
 
       只需列出以上信息，不要添加其他说明或闲聊。
+    # 连接池配置
+    connection-pool:
+      # 最大连接数
+      max-idle-connections: 5
+      # 保持时间 单位秒
+      keep-alive-duration: 1
+    dispatcher:
+      # 全局最大并发请求
+      max-requests: 64
+      # 每个主机最大并发
+      max-requests-per-host: 5
   # JWT配置
   jwt:
     secret: ${qrxa.name}
