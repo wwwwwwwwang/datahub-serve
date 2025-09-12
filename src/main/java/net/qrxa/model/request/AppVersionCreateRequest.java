@@ -2,6 +2,7 @@ package net.qrxa.model.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import net.qrxa.framework.common.validation.VersionFormat;
 import net.qrxa.model.enums.Platform;
 import net.qrxa.model.enums.VersionStatus;
 
@@ -26,12 +27,14 @@ public class AppVersionCreateRequest {
 
     @NotBlank(message = "版本号不能为空")
     @Size(max = 20, message = "版本号长度不能超过20个字符")
-    @Schema(description = "用户端版本号", example = "1.0.0")
+    @VersionFormat(message = "版本号格式不正确，应为x.y格式（如：1.0, 2.1）")
+    @Schema(description = "用户端版本号", example = "1.0")
     private String appVersion;
 
     @NotBlank(message = "最低支持版本号不能为空")
     @Size(max = 20, message = "最低支持版本号长度不能超过20个字符")
-    @Schema(description = "最低支持版本号", example = "1.0.0")
+    @VersionFormat(message = "最低支持版本号格式不正确，应为x.y格式（如：1.0, 2.1）")
+    @Schema(description = "最低支持版本号", example = "1.0")
     private String minSupportedVersion;
 
     @NotBlank(message = "下载地址不能为空")

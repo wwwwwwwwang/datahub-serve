@@ -214,10 +214,10 @@ public class AppVersionServiceImpl extends BaseServiceImpl<AppVersionMapper, App
             return response;
         }
 
-        // 比较版本号（这里简化处理，实际项目中可能需要更复杂的版本号比较逻辑）
-        boolean hasNewVersion = !Objects.equals(currentVersion, latestVersion.getAppVersion());
+        // 比较版本号
+        boolean hasNewVersion = compareVersions(currentVersion, latestVersion.getAppVersion()) < 0;
         boolean needForceUpdate = Objects.nonNull(latestVersion.getMinSupportedVersion()) &&
-                !Objects.equals(currentVersion, latestVersion.getMinSupportedVersion());
+                compareVersions(currentVersion, latestVersion.getMinSupportedVersion()) < 0;
 
         response.setHasNewVersion(hasNewVersion);
         response.setForceUpdate(needForceUpdate);
@@ -232,9 +232,58 @@ public class AppVersionServiceImpl extends BaseServiceImpl<AppVersionMapper, App
             response.setMessage("当前已是最新版本");
         }
 
-        log.info("版本检测 - 平台[{}], 当前版本[{}], 最新版本[{}], 需要更新[{}]",
+        log.info("版本检测 - 平台[{}], 当前版本[{}], 最新版本[{}], 需要更新[{}]", 
                 platform.getDesc(), currentVersion, latestVersion.getAppVersion(), hasNewVersion);
 
         return response;
+    }
+
+    /**
+     * 比较版本号
+     * 支持 x.y 格式的版本号比较
+     *
+     * @param version1 版本号1
+     * @param version2 版本号2
+     * @return 比较结果：负数表示version1 < version2，0表示相等，正数表示version1 > version2
+     */
+    private int compareVersions(String version1, String version2) {
+        if (Objects.equals(version1, version2)) {
+            return 0;
+        }
+
+        if (StrUtil.isBlank(version1) || StrUtil.isBlank(version2)) {
+            return StrUtil.isBlank(version1) ? -1 : 1;
+        }
+
+        try {
+            // 解析版本号 x.y 格式
+            String[] parts1 = version1.split("\\.");
+            String[] parts2 = version2.split("\\.");
+
+            // 确保两个版本号都有主版本号和次版本号
+            if (parts1.length < 2 || parts2.length < 2) {
+                log.warn("版本号格式不正确: version1={}, version2={}", version1, version2);
+                return version1.compareTo(version2);
+            }
+
+            // 比较主版本号
+            int major1 = Integer.parseInt(parts1[0]);
+            int major2 = Integer.parseInt(parts2[0]);
+
+            if (major1 != major2) {
+                return Integer.compare(major1, major2);
+            }
+
+            // 主版本号相同，比较次版本号
+            int minor1 = Integer.parseInt(parts1[1]);
+            int minor2 = Integer.parseInt(parts2[1]);
+
+            return Integer.compare(minor1, minor2);
+
+        } catch (NumberFormatException e) {
+            log.warn("版本号解析失败: version1={}, version2={}, error={}", version1, version2, e.getMessage());
+            // 解析失败时使用字符串比较
+            return version1.compareTo(version2);
+        }
     }
 }

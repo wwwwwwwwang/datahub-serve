@@ -2,6 +2,7 @@ package net.qrxa.model.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import net.qrxa.framework.common.validation.VersionFormat;
 import net.qrxa.model.enums.Platform;
 
 import javax.validation.constraints.NotBlank;
@@ -22,6 +23,7 @@ public class AppVersionCheckRequest {
     private Platform platform;
 
     @NotBlank(message = "当前版本号不能为空")
-    @Schema(description = "当前版本号", example = "1.0.0")
+    @VersionFormat(message = "当前版本号格式不正确，应为x.y格式（如：1.0, 2.1）")
+    @Schema(description = "当前版本号", example = "1.0")
     private String currentVersion;
 }
