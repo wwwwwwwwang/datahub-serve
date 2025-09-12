@@ -26,6 +26,13 @@ public class OpenAiProperties {
      */
     private String modelId;
     /**
+     * thinking 深度思考模式
+     * enabled 开启
+     * disabled 关闭
+     * auto  自动
+     */
+    private String thinking;
+    /**
      * 系统提示词
      */
     private String systemPrompt;

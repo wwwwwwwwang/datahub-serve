@@ -61,13 +61,13 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
                     .role(ChatMessageRole.USER)
                     .multiContent(multiContent)
                     .build();
-
             chatMessages.add(userMessage);
 
             // 创建聊天完成请求
             ChatCompletionRequest chatCompletionRequest = ChatCompletionRequest.builder()
                     .model(properties.getModelId())
                     .messages(chatMessages)
+                    .thinking(new ChatCompletionRequest.ChatCompletionRequestThinking(properties.getThinking()))
                     .build();
 
             // 发送请求并获取响应
