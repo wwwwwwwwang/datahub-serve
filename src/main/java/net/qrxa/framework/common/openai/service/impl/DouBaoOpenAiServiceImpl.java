@@ -106,7 +106,8 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
                     .messages(chatMessages)
                     .thinking(new ChatCompletionRequest.ChatCompletionRequestThinking(properties.getThinking()))
                     .build();
-
+            log.info("豆包大模型请求 - 模型: {}, 消息数量: {}, 用户输入: {}",
+                    properties.getModelId(), chatMessages.size(), message.getContent());
             // 发送请求并获取响应
             StringBuilder result = new StringBuilder();
             arkService.createChatCompletion(request)
@@ -122,7 +123,8 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
                     });
 
             String response = result.toString();
-            log.debug("豆包大模型响应成功，响应长度: {}", response.length());
+            log.info("豆包大模型请求 - 模型: {}, 消息数量: {}, 用户输入: {}",
+                    properties.getModelId(), chatMessages.size(), message.getContent());
 
             return StringUtils.hasText(response) ? response : "模型未返回有效响应";
 
