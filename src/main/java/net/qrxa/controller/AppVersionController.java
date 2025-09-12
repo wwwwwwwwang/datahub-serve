@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @Tag(name = "应用版本管理", description = "提供应用版本管理相关接口")
 @RestController
-@RequestMapping("/appVersions")
+@RequestMapping("/app-versions")
 @RequiredArgsConstructor
 public class AppVersionController extends BaseController {
 
