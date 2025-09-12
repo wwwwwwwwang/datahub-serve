@@ -12,6 +12,7 @@ import net.qrxa.framework.common.openai.properties.OpenAiProperties;
 import net.qrxa.framework.common.openai.service.OpenAiService;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -53,9 +54,15 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
             List<ChatCompletionContentPart> multiContent = new ArrayList<>();
             ChatCompletionContentPart imageUrl = ChatCompletionContentPart.builder()
                     .type("image_url")
-                    .imageUrl(new ChatCompletionContentPart.ChatCompletionContentPartImageURL(message.getImageUrl(), properties.getImagePrompt().replace("{parasite}", message.getContent())))
+                    .imageUrl(new ChatCompletionContentPart.ChatCompletionContentPartImageURL(message.getImageUrl(), "high"))
                     .build();
-            multiContent.addAll(Collections.singleton(imageUrl));
+            ChatCompletionContentPart text = ChatCompletionContentPart.builder()
+                    .type("text")
+                    .text(properties.getImagePrompt().replace("{parasite}", message.getContent()))
+                    .build();
+
+
+            multiContent.addAll(Arrays.asList(imageUrl,text));
             // 创建用户消息
             ChatMessage userMessage = ChatMessage.builder()
                     .role(ChatMessageRole.USER)
