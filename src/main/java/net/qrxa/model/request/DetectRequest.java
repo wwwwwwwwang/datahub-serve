@@ -1,4 +1,4 @@
-package net.qrxa.model.dto;
+package net.qrxa.model.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

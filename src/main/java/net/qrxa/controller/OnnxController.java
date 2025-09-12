@@ -8,9 +8,12 @@ import net.qrxa.framework.common.annotation.Log;
 import net.qrxa.framework.common.onnx.CocciDiaPredictService;
 import net.qrxa.framework.config.web.controller.BaseController;
 import net.qrxa.framework.config.web.protocol.Result;
-import net.qrxa.model.dto.DetectRequest;
 import net.qrxa.model.enums.BusinessType;
-import org.springframework.web.bind.annotation.*;
+import net.qrxa.model.request.DetectRequest;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * @ClassName OnnxController

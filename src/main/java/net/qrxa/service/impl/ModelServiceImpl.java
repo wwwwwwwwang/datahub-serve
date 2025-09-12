@@ -1,0 +1,192 @@
+package net.qrxa.service.impl;
+
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import net.qrxa.framework.common.enums.ErrorCode;
+import net.qrxa.framework.common.utils.ServiceAssert;
+import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
+import net.qrxa.mapper.ModelMapper;
+import net.qrxa.model.entity.Model;
+import net.qrxa.model.enums.ModelStatus;
+import net.qrxa.model.request.ModelCreateRequest;
+import net.qrxa.model.request.ModelQueryRequest;
+import net.qrxa.model.request.ModelUpdateRequest;
+import net.qrxa.model.response.ModelResponse;
+import net.qrxa.service.ModelService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Objects;
+
+/**
+ * 模型服务实现类
+ * 提供模型管理相关的业务逻辑实现
+ *
+ * @date 2024/01/01
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implements ModelService {
+
+    /**
+     * 分页查询模型列表
+     *
+     * @param page         分页对象
+     * @param queryRequest 查询条件
+     * @return 分页结果
+     */
+    @Override
+    public Page<Model> pageModels(Page<Model> page, ModelQueryRequest queryRequest) {
+        LambdaQueryWrapper<Model> wrapper = Wrappers.lambdaQuery();
+        if (Objects.nonNull(queryRequest)) {
+            wrapper.like(StrUtil.isNotBlank(queryRequest.getName()), Model::getName, queryRequest.getName())
+                    .eq(Objects.nonNull(queryRequest.getInputType()), Model::getInputType, queryRequest.getInputType())
+                    .eq(Objects.nonNull(queryRequest.getOutputType()), Model::getOutputType, queryRequest.getOutputType())
+                    .eq(Objects.nonNull(queryRequest.getStatus()), Model::getStatus, queryRequest.getStatus())
+                    .orderByDesc(Model::getId);
+        }
+        return page(page, wrapper);
+    }
+
+    /**
+     * 根据模型ID获取模型详情
+     *
+     * @param id 模型ID
+     * @return 模型详情
+     */
+    @Override
+    public ModelResponse getModelById(Long id) {
+        Model model = getById(id);
+        ServiceAssert.notNull(model, "模型不存在");
+
+        ModelResponse modelResponse = new ModelResponse();
+        BeanUtil.copyProperties(model, modelResponse);
+        return modelResponse;
+    }
+
+    /**
+     * 新增模型
+     *
+     * @param createRequest 模型创建请求
+     */
+    @Override
+    @Transactional
+    public void saveModel(ModelCreateRequest createRequest) {
+        ServiceAssert.notNull(createRequest, "模型信息不能为空");
+        ServiceAssert.notEmpty(createRequest.getName(), "模型名称不能为空");
+        ServiceAssert.notEmpty(createRequest.getPath(), "模型路径不能为空");
+        ServiceAssert.notNull(createRequest.getInputType(), "模型输入类型不能为空");
+        ServiceAssert.notNull(createRequest.getOutputType(), "模型输出类型不能为空");
+
+        // 检查模型名称是否已存在
+        Model existModel = getOne(Wrappers.<Model>lambdaQuery().eq(Model::getName, createRequest.getName()));
+        ServiceAssert.isNull(existModel, "模型名称已存在");
+
+        // 检查模型路径是否已存在
+        existModel = getOne(Wrappers.<Model>lambdaQuery().eq(Model::getPath, createRequest.getPath()));
+        ServiceAssert.isNull(existModel, "模型路径已存在");
+
+        Model model = new Model();
+        BeanUtil.copyProperties(createRequest, model);
+
+        ServiceAssert.state(save(model), ErrorCode.OPERATION_FAILURE.code(), "添加失败");
+        log.info("模型[{}]创建成功", model.getName());
+    }
+
+    /**
+     * 更新模型信息
+     *
+     * @param updateRequest 模型更新请求
+     */
+    @Override
+    @Transactional
+    public void updateModel(ModelUpdateRequest updateRequest) {
+        ServiceAssert.notNull(updateRequest, "模型信息不能为空");
+        ServiceAssert.notNull(updateRequest.getId(), "模型ID不能为空");
+
+        Model existModel = getById(updateRequest.getId());
+        ServiceAssert.notNull(existModel, "模型不存在");
+
+        // 如果更新了模型名称，检查新名称是否已存在
+        if (StrUtil.isNotBlank(updateRequest.getName()) &&
+                !Objects.equals(updateRequest.getName(), existModel.getName())) {
+            Model nameModel = getOne(Wrappers.<Model>lambdaQuery().eq(Model::getName, updateRequest.getName()));
+            ServiceAssert.isNull(nameModel, "模型名称已存在");
+        }
+
+        // 如果更新了模型路径，检查新路径是否已存在
+        if (StrUtil.isNotBlank(updateRequest.getPath()) &&
+                !Objects.equals(updateRequest.getPath(), existModel.getPath())) {
+            Model pathModel = getOne(Wrappers.<Model>lambdaQuery().eq(Model::getPath, updateRequest.getPath()));
+            ServiceAssert.isNull(pathModel, "模型路径已存在");
+        }
+
+        Model model = new Model();
+        model.setId(updateRequest.getId());
+        model.setName(updateRequest.getName());
+        model.setPath(updateRequest.getPath());
+        model.setDesc(updateRequest.getDesc());
+        model.setInputType(updateRequest.getInputType());
+        model.setOutputType(updateRequest.getOutputType());
+        model.setSystemPrompt(updateRequest.getSystemPrompt());
+        model.setImagePrompt(updateRequest.getImagePrompt());
+        model.setStatus(updateRequest.getStatus());
+        model.setVersion(existModel.getVersion());
+
+        ServiceAssert.state(updateById(model), ErrorCode.OPERATION_FAILURE.code(), "数据已被他人修改，请刷新后重试");
+        log.info("模型[{}]更新成功", model.getName());
+    }
+
+    /**
+     * 删除模型
+     *
+     * @param id 模型ID
+     */
+    @Override
+    @Transactional
+    public void deleteModel(Long id) {
+        ServiceAssert.notNull(id, "模型ID不能为空");
+
+        Model model = getById(id);
+        ServiceAssert.notNull(model, "模型不存在");
+
+        ServiceAssert.state(removeById(id), ErrorCode.OPERATION_FAILURE.code(), "删除失败");
+        log.info("模型[{}]删除成功", model.getName());
+    }
+
+    /**
+     * 更新模型状态
+     *
+     * @param id     模型ID
+     * @param status 新状态
+     */
+    @Override
+    @Transactional
+    public void updateStatus(Long id, ModelStatus status) {
+        ServiceAssert.notNull(id, "模型ID不能为空");
+        ServiceAssert.notNull(status, "模型状态不能为空");
+
+        Model model = getById(id);
+        ServiceAssert.notNull(model, "模型不存在");
+
+        // 检查状态是否发生变化
+        if (Objects.equals(model.getStatus(), status)) {
+            log.info("模型[{}]状态已经是[{}]，无需更新", model.getName(), status.getDesc());
+            return;
+        }
+
+        Model updateModel = new Model();
+        updateModel.setId(id);
+        updateModel.setStatus(status);
+        updateModel.setVersion(model.getVersion());
+
+        ServiceAssert.state(updateById(updateModel), ErrorCode.OPERATION_FAILURE.code(), "状态更新失败");
+        log.info("模型[{}]状态更新为[{}]成功", model.getName(), status.getDesc());
+    }
+}

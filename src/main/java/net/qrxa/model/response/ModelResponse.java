@@ -1,0 +1,61 @@
+package net.qrxa.model.response;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import net.qrxa.model.enums.DataType;
+import net.qrxa.model.enums.ModelStatus;
+
+import java.util.Date;
+
+/**
+ * 模型信息响应对象
+ * 用于返回模型详细信息给前端
+ *
+ * @date 2024/01/01
+ */
+@Data
+@Schema(description = "模型信息响应")
+public class ModelResponse {
+
+    @Schema(description = "模型ID")
+    private Long id;
+
+    @Schema(description = "检测模型名称", example = "yolov8n.pt")
+    private String name;
+
+    @Schema(description = "模型路径", example = "/models/yolov8n.pt")
+    private String path;
+
+    @Schema(description = "模型描述", example = "YOLOv8目标检测模型")
+    private String desc;
+
+    @Schema(description = "模型输入类型", example = "2")
+    private DataType inputType;
+
+    @Schema(description = "模型输出类型", example = "1")
+    private DataType outputType;
+
+    @Schema(description = "系统提示词", example = "你是一个专业的图像分析助手")
+    private String systemPrompt;
+
+    @Schema(description = "图片提示词", example = "请分析这张图片中的目标")
+    private String imagePrompt;
+
+    @Schema(description = "模型状态", example = "ONLINE")
+    private ModelStatus status;
+
+    @Schema(description = "创建人")
+    private Long createBy;
+
+    @Schema(description = "创建时间")
+    private Date createTime;
+
+    @Schema(description = "更新人")
+    private Long updateBy;
+
+    @Schema(description = "更新时间")
+    private Date updateTime;
+
+    @Schema(description = "版本号")
+    private Integer version;
+}

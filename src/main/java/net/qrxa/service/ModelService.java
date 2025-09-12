@@ -1,0 +1,67 @@
+package net.qrxa.service;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import net.qrxa.framework.config.mybatis.service.BaseService;
+import net.qrxa.model.entity.Model;
+import net.qrxa.model.enums.ModelStatus;
+import net.qrxa.model.request.ModelCreateRequest;
+import net.qrxa.model.request.ModelQueryRequest;
+import net.qrxa.model.request.ModelUpdateRequest;
+import net.qrxa.model.response.ModelResponse;
+
+/**
+ * 模型服务接口
+ * 提供模型管理相关的业务操作
+ * 包括基本的CRUD操作
+ *
+ * @date 2024/01/01
+ */
+public interface ModelService extends BaseService<Model> {
+
+    /**
+     * 分页查询模型列表
+     * 支持多条件查询
+     *
+     * @param page         分页对象
+     * @param queryRequest 查询条件
+     * @return 分页结果
+     */
+    Page<Model> pageModels(Page<Model> page, ModelQueryRequest queryRequest);
+
+    /**
+     * 获取模型详情
+     *
+     * @param id 模型ID
+     * @return 模型详情
+     */
+    ModelResponse getModelById(Long id);
+
+    /**
+     * 新增模型
+     *
+     * @param createRequest 模型创建请求
+     */
+    void saveModel(ModelCreateRequest createRequest);
+
+    /**
+     * 更新模型信息
+     *
+     * @param updateRequest 模型更新请求
+     */
+    void updateModel(ModelUpdateRequest updateRequest);
+
+    /**
+     * 删除模型
+     *
+     * @param id 模型ID
+     */
+    void deleteModel(Long id);
+
+    /**
+     * 更新模型状态
+     *
+     * @param id     模型ID
+     * @param status 新状态
+     */
+    void updateStatus(Long id, ModelStatus status);
+}
