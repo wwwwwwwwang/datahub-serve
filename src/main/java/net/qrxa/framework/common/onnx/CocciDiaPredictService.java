@@ -1,6 +1,9 @@
 package net.qrxa.framework.common.onnx;
 
-import ai.onnxruntime.*;
+import ai.onnxruntime.OnnxTensor;
+import ai.onnxruntime.OrtEnvironment;
+import ai.onnxruntime.OrtException;
+import ai.onnxruntime.OrtSession;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -86,7 +89,7 @@ public class CocciDiaPredictService {
     /**
      * 获取或创建模型会话（带缓存）
      */
-    private OrtSession getOrCreateSession(String modelPath) throws OrtException {
+    private OrtSession getOrCreateSession(String modelPath) {
         return sessionCache.computeIfAbsent(modelPath, path -> {
             try {
                 OrtSession.SessionOptions options = new OrtSession.SessionOptions();
