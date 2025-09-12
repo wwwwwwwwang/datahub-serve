@@ -33,26 +33,35 @@
         <fastjson2.version>2.0.45</fastjson2.version>
         <ognl.version>3.2.21</ognl.version>
         <beetl.version>3.9.3.RELEASE</beetl.version>
+        <onnxruntime.version>1.15.0</onnxruntime.version>
+        <opencv.version>4.0.1-1.5</opencv.version>
+        <volcengine-java-sdk-ark-runtime.version>0.2.31</volcengine-java-sdk-ark-runtime.version>
     </properties>
 
     <dependencies>
+
+        <dependency>
+            <groupId>com.volcengine</groupId>
+            <artifactId>volcengine-java-sdk-ark-runtime</artifactId>
+            <version>${volcengine-java-sdk-ark-runtime.version}</version>
+        </dependency>
 
         <!-- ONNX Runtime -->
         <dependency>
             <groupId>com.microsoft.onnxruntime</groupId>
             <artifactId>onnxruntime</artifactId>
-            <version>1.15.0</version>
+            <version>${onnxruntime.version}</version>
         </dependency>
 
         <dependency>
             <groupId>org.bytedeco</groupId>
             <artifactId>opencv</artifactId>
-            <version>4.0.1-1.5</version>
+            <version>${opencv.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bytedeco</groupId>
             <artifactId>opencv-platform</artifactId>
-            <version>4.0.1-1.5</version>
+            <version>${opencv.version}</version>
         </dependency>
 
         <!--OGNL 表达式引擎-->

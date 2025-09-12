@@ -243,6 +243,26 @@ logging:
 qrxa:
   id: 9
   name: datahub
+# OpenAI配置
+  openai:
+#    apikey
+    api-key: d99814d4-44b8-433d-9454-9ba615fc7045
+#    模型 ID
+    model-id: doubao-seed-1-6-250615
+#    是否开启深度思考 enabled disabled auto
+    thinking: auto
+    system-prompt: 你是一名兽医寄生虫学专家，请严格按照要求回答，不要多余说明。
+    image-prompt: >
+      这是牛羊常见寄生虫 {parasite} 的图像。请按如下顺序提供信息：
+      1. 虫卵形态
+      2. 卵壳特征
+      3. 卵内结构特征
+      4. 常见宿主
+      5. 寄生部位
+      6. 致病能力
+      7. 预防与治疗方案
+
+      只需列出以上信息，不要添加其他说明或闲聊。
   # JWT配置
   jwt:
     secret: ${qrxa.name}

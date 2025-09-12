@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
  * @Date 2025/9/8 13:57
  * @Version 1.0
  **/
-@Tag(name = "认证管理", description = "提供登录、注册等认证相关接口")
+@Tag(name = "模型检测", description = "提供模型检测等相关接口")
 @Slf4j
 @RestController
 @RequestMapping("/onnx")
