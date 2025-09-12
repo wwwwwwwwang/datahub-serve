@@ -50,12 +50,13 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
                     .build();
             chatMessages.add(systemMessage);
 
-            // 构建图片信息
+            // 图片信息 希望模型理解的图片
             List<ChatCompletionContentPart> multiContent = new ArrayList<>();
             ChatCompletionContentPart imageUrl = ChatCompletionContentPart.builder()
                     .type("image_url")
                     .imageUrl(new ChatCompletionContentPart.ChatCompletionContentPartImageURL(message.getImageUrl(), "high"))
                     .build();
+            // 文本消息 希望模型根据图片信息回答的问题
             ChatCompletionContentPart text = ChatCompletionContentPart.builder()
                     .type("text")
                     .text(properties.getImagePrompt().replace("{parasite}", message.getContent()))
