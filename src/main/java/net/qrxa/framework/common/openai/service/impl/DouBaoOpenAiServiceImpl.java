@@ -6,6 +6,7 @@ import com.volcengine.ark.runtime.model.completion.chat.ChatMessage;
 import com.volcengine.ark.runtime.model.completion.chat.ChatMessageRole;
 import com.volcengine.ark.runtime.service.ArkService;
 import lombok.extern.slf4j.Slf4j;
+import net.qrxa.framework.common.exception.base.ServiceException;
 import net.qrxa.framework.common.openai.entity.Message;
 import net.qrxa.framework.common.openai.properties.OpenAiProperties;
 import net.qrxa.framework.common.openai.service.OpenAiService;
@@ -78,7 +79,7 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
             log.info("豆包大模型服务初始化成功");
         } catch (Exception e) {
             log.error("豆包大模型服务初始化失败", e);
-            throw new RuntimeException("Failed to initialize DouBao service", e);
+            throw new ServiceException("豆包大模型服务初始化失败", e);
         }
     }
 
@@ -127,7 +128,7 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
 
         } catch (Exception e) {
             log.error("豆包大模型调用失败，错误信息: {}", e.getMessage(), e);
-            throw new RuntimeException("豆包大模型调用失败: " + e.getMessage(), e);
+            throw new ServiceException("豆包大模型调用失败: " + e.getMessage(), e);
         }
     }
 
@@ -138,16 +139,16 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
      */
     private void validateMessage(Message message) {
         if (message == null) {
-            throw new IllegalArgumentException("消息不能为空");
+            throw new ServiceException("消息不能为空");
         }
 
         if (!StringUtils.hasText(message.getContent())) {
-            throw new IllegalArgumentException("消息内容不能为空");
+            throw new ServiceException("消息内容不能为空");
         }
 
         // 如果有图片URL，验证其有效性
         if (StringUtils.hasText(message.getImageUrl()) && !isValidImageUrl(message.getImageUrl())) {
-            throw new IllegalArgumentException("图片URL格式无效");
+            throw new ServiceException("图片URL格式无效");
         }
     }
 
