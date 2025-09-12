@@ -3,48 +3,33 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid 'c42644155ac269c67eafba8346feb01921b523ca'
-    oldFile: !uuid 'c6062dc004d26adcbe5784016a29f96aee1c8414'
+    newFile: !uuid 'f80a931ddf8236c36a2d9933de593009a6177033'
+    oldFile: !uuid 'c42644155ac269c67eafba8346feb01921b523ca'
   /src/main:
-    newFile: !uuid 'd8229ec5b44865f9fbd72db742bb7f2b5325ce7d'
-    oldFile: !uuid 'd93e76e17ed45e296f1140902899641a0bf8b2b4'
+    newFile: !uuid '371d2719cb55dc7fe1e957105c36b0e97ea2647a'
+    oldFile: !uuid 'd8229ec5b44865f9fbd72db742bb7f2b5325ce7d'
   /src/main/java:
-    newFile: !uuid '5b05adffdb4eb7afd0781d2c672ffe05a046032c'
-    oldFile: !uuid 'd471c32c9eafe08047bb80b341ffcc26c4258339'
+    newFile: !uuid '72a5ad408172a162bc9ffdb86d82c42af44af36a'
+    oldFile: !uuid '5b05adffdb4eb7afd0781d2c672ffe05a046032c'
   /src/main/java/net:
-    newFile: !uuid '24da59c0ba4114b8cf4fda6116e213a35c46faaa'
-    oldFile: !uuid '23d2661efe2585f0ddec5e11aa7c6f680c9adea4'
+    newFile: !uuid '425d53e251c369fc4d42068927952c549a5fbf1f'
+    oldFile: !uuid '24da59c0ba4114b8cf4fda6116e213a35c46faaa'
   /src/main/java/net/qrxa:
-    newFile: !uuid 'f7085e015aec3ea54a222db26e8204398a7fea92'
-    oldFile: !uuid '12f2b60addf7356670c4a0201f7347b926cd74c7'
-  /src/main/java/net/qrxa/model:
-    newFile: !uuid '889a69bde187722c7993f9d1f07fbb51acf38d6f'
-    oldFile: !uuid '25a7cce60670b52b7be4bba5fa9743b0bc4db655'
-  /src/main/java/net/qrxa/model/entity:
-    newFile: !uuid '91595f888cf648721a1af0e3519f5c0871b2398e'
-    oldFile: !uuid '39e3cec1965382db54508b31bbcf09c449618c2d'
-  /src/main/java/net/qrxa/model/entity/Model.java:
-    newFile: !uuid '817b4bf310f63d8f9aa7ac06957e634097ebfa5b'
-    oldFile: !uuid '10d8ad9e86045cc45d5ce730c9f95951844c32dd'
-  /src/main/java/net/qrxa/model/request:
-    newFile: !uuid '1a719b3798cbc91c457c556c20327d4643c400e2'
-    oldFile: !uuid '96653e35f23f33e121a12a0e94287a8218c25ae3'
-  /src/main/java/net/qrxa/model/request/ModelCreateRequest.java:
-    newFile: !uuid '4f6cad56cc6d0cdb48b32b7e8392c522b47741e1'
-    oldFile: !uuid '32b5a65fd1799975dc5a82c4d05d7e66f3fa9cbf'
-  /src/main/java/net/qrxa/model/request/ModelUpdateRequest.java:
-    newFile: !uuid '66489a54ad0f8dfeef21f8207b93fb51e10a3a6a'
-    oldFile: !uuid '12e029803e87f1dbdf96d911522d38e4a7b84450'
-  /src/main/java/net/qrxa/service:
-    newFile: !uuid '92568c942a44c13f804ef658c486cff2f5fb08e9'
-    oldFile: !uuid '911c9eb40e11e77f07b3a49f134f02925eeea52a'
-  /src/main/java/net/qrxa/service/impl:
-    newFile: !uuid 'f19d56211dea0033f21d47aa2c93f5d88c415739'
-    oldFile: !uuid '06cfec3d011e7a690955ee0ff03700e294c17c50'
-  /src/main/java/net/qrxa/service/impl/ModelServiceImpl.java:
-    newFile: !uuid 'db19175c37be6545af2a0321261a75f4aa7267ab'
-    oldFile: !uuid 'efc89f80bcc09baad0e36d75b93294988423c464'
-gitCommitId: !uuid '66893cfac66fc37d8d51c6db864b68e848916014'
+    newFile: !uuid 'ac62528355bb3086ee992324e03c77017c4dcbeb'
+    oldFile: !uuid 'f7085e015aec3ea54a222db26e8204398a7fea92'
+  /src/main/java/net/qrxa/framework:
+    newFile: !uuid '4376d2698b47ed4fa44f1604a683d9971d39722b'
+    oldFile: !uuid '3519d16cc3d558336e8c514bb93784a5e4dac93c'
+  /src/main/java/net/qrxa/framework/common:
+    newFile: !uuid 'e1cfe130d781a3ae5d2f827f99b5cd5176fa92b4'
+    oldFile: !uuid '518e28d1a81ef32ca485651126000fd70eb7f156'
+  /src/main/java/net/qrxa/framework/common/onnx:
+    newFile: !uuid '96eaf14ffc2d1294fc751157ec3512dfab4465c2'
+    oldFile: !uuid '32e1c22e9f8f2173d393fd3d8eb76fc9ada42506'
+  /src/main/java/net/qrxa/framework/common/onnx/CocciDiaPredictService.java:
+    newFile: !uuid 'bfb65900a9e20538eadd6a5d2ca02ff3c7fe66dd'
+    oldFile: !uuid 'bdae9a69afc3ac2935e0d14c7525d0c37b25e852'
+gitCommitId: !uuid '03d5f054844dbd7e6b2ffe937bacdf520e067dce'
 renames: {
   }
-revisionId: 42
+revisionId: 43
