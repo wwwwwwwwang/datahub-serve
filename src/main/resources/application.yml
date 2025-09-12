@@ -384,6 +384,8 @@ qrxa:
       - /swagger-ui/**
       - /swagger-ui.html
       - /webjars/**
+      # APP版本检测
+      - /app-versions/check
 
     # CSRF防护配置 - 防止跨站请求伪造攻击
     # 对于使用JWT等基于令牌的认证机制，通常可以禁用CSRF防护
