@@ -16,7 +16,8 @@ server:
     direct-buffers: true
     # HTTP请求解析器缓冲池大小(新增)
     # 优化说明: 限制HTTP请求解析器缓冲池大小，减少内存占用
-    max-http-post-size: 10MB
+    # 修复说明: 调整为250MB以支持大文件上传(模型文件200MB + 25%安全余量)
+    max-http-post-size: 250MB
     # 禁用HTTP2协议支持(新增)，不需要时禁用可减少资源消耗
     enable-http2: false
 
@@ -30,8 +31,9 @@ spring:
     banner-mode: CONSOLE
   servlet:
     multipart:
-      max-file-size: 10MB       # 单个文件大小限制
-      max-request-size: 20MB    # 总请求大小限制
+      # 修复说明: 调整为200MB以支持模型文件上传需求
+      max-file-size: 200MB      # 单个文件大小限制
+      max-request-size: 200MB   # 总请求大小限制
     encoding:
       charset: UTF-8
       enabled: true
