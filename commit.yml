@@ -3,39 +3,39 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid 'd1fa4b3f29daeb98c9582c6bffa62451cf4da475'
-    oldFile: !uuid 'd0c543c47ccd0b78c4865d782226753508eb21fd'
+    newFile: !uuid '3c6e68c623c101fd44b0b30899cc7cc29b5d68f3'
+    oldFile: !uuid 'd1fa4b3f29daeb98c9582c6bffa62451cf4da475'
   /src/main:
-    newFile: !uuid '54bc4ebbb6b2575c419995cc723c35d3410c8003'
-    oldFile: !uuid '15b0ae16629cd076ef1f532ffd8620c8f4d5168f'
+    newFile: !uuid '8796015d5dda6a34a5a8af0e8f54b40de38c2dbb'
+    oldFile: !uuid '54bc4ebbb6b2575c419995cc723c35d3410c8003'
   /src/main/java:
-    newFile: !uuid 'd6892f1288155ee2cd1dbb7a9e1e9201dba3ffc2'
-    oldFile: !uuid 'd342a8becc805db9876c347989d42363c511b053'
+    newFile: !uuid 'd477c2523a6909f4ce50cdd15eece62de7ca06ad'
+    oldFile: !uuid 'd6892f1288155ee2cd1dbb7a9e1e9201dba3ffc2'
   /src/main/java/net:
-    newFile: !uuid '43796d6c44abbc2f3512c02b7e167e7c50d9bc8b'
-    oldFile: !uuid '7e93422557e0c7e9eaaa86a2dac4e8f50f2528dd'
+    newFile: !uuid '07870a8678f4d60c8dd55ea0b344c1ed8ddc72de'
+    oldFile: !uuid '43796d6c44abbc2f3512c02b7e167e7c50d9bc8b'
   /src/main/java/net/qrxa:
-    newFile: !uuid '01ce9019b7168f42d191aafd1093ba163716e042'
-    oldFile: !uuid 'cfcf409c2c6c83d786cb09ee3f4efcd160da5b01'
+    newFile: !uuid '522a3930fff9ea0477249423686a461eb07c7efe'
+    oldFile: !uuid '01ce9019b7168f42d191aafd1093ba163716e042'
   /src/main/java/net/qrxa/framework:
-    newFile: !uuid '6c00ae8278f072e41524cf2b7f6c81d622f6d012'
-    oldFile: !uuid '549af51f53eb992824b292e82ac3ee7905a422d5'
+    newFile: !uuid '447ed5771e6ac187071008d0870bffdc2f77df71'
+    oldFile: !uuid '6c00ae8278f072e41524cf2b7f6c81d622f6d012'
   /src/main/java/net/qrxa/framework/common:
-    newFile: !uuid '7c3d98ac189d160b0d5bfa0b222cc5e862c37766'
-    oldFile: !uuid '6e8e9f67598ab393f6a62754a047790ec2b9f76e'
+    newFile: !uuid '99fbc028cf93e10a769fd106e595d187704a7bf3'
+    oldFile: !uuid '7c3d98ac189d160b0d5bfa0b222cc5e862c37766'
   /src/main/java/net/qrxa/framework/common/openai:
-    newFile: !uuid '8d461a7a542603c9ace47f42e2df10fefccdb94d'
-    oldFile: !uuid '299c5894fa6c46c0283e2a41535e7e218e32ced9'
+    newFile: !uuid '092c2abfd509fe41d80b4bdc06e8fe0c7f089f88'
+    oldFile: !uuid '8d461a7a542603c9ace47f42e2df10fefccdb94d'
   /src/main/java/net/qrxa/framework/common/openai/service:
-    newFile: !uuid '559ed93cd02943b1dc94bd5e1227c87085c72656'
-    oldFile: !uuid '505303835c477c897e60b1f087f4faafdcb95fde'
+    newFile: !uuid '2c7886e08d7ce5546a9ed0ea571501f53a6e3420'
+    oldFile: !uuid '559ed93cd02943b1dc94bd5e1227c87085c72656'
   /src/main/java/net/qrxa/framework/common/openai/service/impl:
-    newFile: !uuid '74480b657579a8acfd36ce9c5470e7fa262339fa'
-    oldFile: !uuid 'd6ccd974f8492edc46a26c3777b4beb1ee0916f0'
+    newFile: !uuid '656bc87a732b861b9b969d76560209d98878af72'
+    oldFile: !uuid '74480b657579a8acfd36ce9c5470e7fa262339fa'
   /src/main/java/net/qrxa/framework/common/openai/service/impl/DouBaoOpenAiServiceImpl.java:
-    newFile: !uuid '52e3665ec10e2a3eac2d6c3d9b2b5ea51fe01a3d'
-    oldFile: !uuid '102567a0438f6465cfe22adbc3ee8d69d7a70ad4'
-gitCommitId: !uuid '688b0143b977c13e9b156ffe698cc8c7f5611daf'
+    newFile: !uuid '3e3850434b5b05f5c2ee7b0df9695687e0b9c3de'
+    oldFile: !uuid '52e3665ec10e2a3eac2d6c3d9b2b5ea51fe01a3d'
+gitCommitId: !uuid '47885f65a2cf168d8dde317ada334003af5f0aae'
 renames: {
   }
-revisionId: 25
+revisionId: 26
