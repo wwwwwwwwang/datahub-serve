@@ -3,84 +3,39 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid 'f6744aaa92658cd2edb0e8472880e43d934115d8'
-    oldFile: !uuid '625d7ac257e028c396334cc37c5796ad662e0413'
+    newFile: !uuid '8c2b0841b1ad68d865868775a088c12cc7a4f158'
+    oldFile: !uuid 'f6744aaa92658cd2edb0e8472880e43d934115d8'
   /src/main:
-    newFile: !uuid '21ee8e4fdd7f3d46e7804e0daf6895105ca90c2c'
-    oldFile: !uuid '9bbabfd9fdf17d4675c379e125cefe9587cdeb5d'
+    newFile: !uuid 'ea7337e33708d61e483ec398d4dc84b2f66aa25a'
+    oldFile: !uuid '21ee8e4fdd7f3d46e7804e0daf6895105ca90c2c'
   /src/main/java:
-    newFile: !uuid 'e7dc27d0484e0a01be720043646b558c5cffd9ba'
-    oldFile: !uuid 'b276307de30991f1696db31a311566b6f356623d'
+    newFile: !uuid '4ff59080ac04eefee8d60b51551695287ec6ba11'
+    oldFile: !uuid 'e7dc27d0484e0a01be720043646b558c5cffd9ba'
   /src/main/java/net:
-    newFile: !uuid '82f348a80890c067415e17326936888ca5618926'
-    oldFile: !uuid 'c4e5c7219787b2cb3b12baf7ca935b2788b289ae'
+    newFile: !uuid '9a22a89e09937ded567c5de869c1e490a1508bbd'
+    oldFile: !uuid '82f348a80890c067415e17326936888ca5618926'
   /src/main/java/net/qrxa:
-    newFile: !uuid 'a38caf49c7a1445a20151a8793e00d0d03239cc6'
-    oldFile: !uuid '7717cd6e7518bc950ea05d5b853a9fd38d0d5888'
+    newFile: !uuid 'e199e2604c23e1e122add1d3a0a9588f23e5d7dc'
+    oldFile: !uuid 'a38caf49c7a1445a20151a8793e00d0d03239cc6'
   /src/main/java/net/qrxa/controller:
-    newFile: !uuid '1fd1fd386bb39f56f995e37bd47ccb91c9cc13c0'
-    oldFile: !uuid '3f3654499708f356e90baf824f05228ed2bd323f'
+    newFile: !uuid 'dd0f39ae5c3591e9ba60587279555607febb7745'
+    oldFile: !uuid '1fd1fd386bb39f56f995e37bd47ccb91c9cc13c0'
   /src/main/java/net/qrxa/controller/ModelController.java:
-    newFile: !uuid '429def6790f0f45319ba5092eaba6bb64bbb6eb1'
-    oldFile: !uuid '3a2ec7a332b8ecb0f860397c4c989e1a35e6bbd1'
-  /src/main/java/net/qrxa/framework:
-    newFile: !uuid '5d8cde7298d8f4d316635e87dda5045d01e072b7'
-    oldFile: !uuid '1f573237a318d253371133f1432a80ee6b5848b3'
-  /src/main/java/net/qrxa/framework/common:
-    newFile: !uuid 'e4b131180a5fce93d3c98568be7451634dfe0e24'
-    oldFile: !uuid '9d6bfd0d91c783e6982ef9ff086088eb0d94c7fd'
-  /src/main/java/net/qrxa/framework/common/onnx:
-    newFile: !uuid '74836ec292a1af499aec264627efb0aeef00dbfc'
-    oldFile: !uuid '9c33ec5966c16df8457aea92f9579fed26b95c4d'
-  /src/main/java/net/qrxa/framework/common/onnx/OnnxAutoConfiguration.java:
-    newFile: !uuid 'f9fe7c4d849266c76656b272efeb94d62ea7a3fe'
-    oldFile: !uuid '83d73890df60dee5da8ab4181cb151c8471a0482'
-  /src/main/java/net/qrxa/framework/common/onnx/entity:
-    newFile: !uuid 'cb9161b41abf6817e4d4315309538030a8d61df4'
-    oldFile: !uuid 'e6993f8b865a6395366606713c464959f26cf778'
-  /src/main/java/net/qrxa/framework/common/onnx/entity/DetectResult.java:
-    newFile: null
-    oldFile: !uuid '6c073231138b2c75c7f3042be2c381a7e57acacf'
-  /src/main/java/net/qrxa/framework/common/onnx/entity/ModelResult.java:
-    newFile: !uuid 'd14b59e766179cd93aaed02b89d847b6331c48e5'
-    oldFile: null
-  /src/main/java/net/qrxa/framework/common/onnx/service:
-    newFile: !uuid '72cb5809c2ba2e7f6dac467aefb818902ef69023'
-    oldFile: !uuid '7320f64107ae192eedd94b9f0dd6c60c7235cb99'
-  /src/main/java/net/qrxa/framework/common/onnx/service/ClassificationService.java:
-    newFile: !uuid '51b5f232930dbba5e362b85f93306e25f6b78649'
-    oldFile: null
-  /src/main/java/net/qrxa/framework/common/onnx/service/DetectionService.java:
-    newFile: !uuid 'eb5ae9b8a469a13f2a642919b144a4fb561d0252'
-    oldFile: null
-  /src/main/java/net/qrxa/framework/common/onnx/service/Impl:
-    newFile: !uuid '04328b413721367e4eb2b4baa9239dc11e419ca9'
-    oldFile: !uuid '4eeb20ff7a93df1a9a95b741ef28c1c4fc5a4fd8'
-  /src/main/java/net/qrxa/framework/common/onnx/service/Impl/ClassificationServiceImpl.java:
-    newFile: !uuid '9299907b111765a9fec535d79d03c7a09724dd6c'
-    oldFile: null
-  /src/main/java/net/qrxa/framework/common/onnx/service/Impl/DetectionServiceImpl.java:
-    newFile: !uuid '92b7e4283bde3b92c0dde6b2e9066b7da6709854'
-    oldFile: null
-  /src/main/java/net/qrxa/framework/common/onnx/service/Impl/PredictServiceImpl.java:
-    newFile: null
-    oldFile: !uuid '3b820066c87c73a7cd4cdcb7cf469c5ad1194bc7'
-  /src/main/java/net/qrxa/framework/common/onnx/service/PredictService.java:
-    newFile: null
-    oldFile: !uuid '84a228ec3f8b24bc7fbd056ae090102672501b73'
+    newFile: !uuid 'c0d96111f2cf21b56430c11f02fab3126b98e30a'
+    oldFile: !uuid '429def6790f0f45319ba5092eaba6bb64bbb6eb1'
   /src/main/java/net/qrxa/service:
-    newFile: !uuid '8b5867f65ba7ec9739cd4e339228e55794ff316b'
-    oldFile: !uuid 'a079fbfed4e8c9d89482e751804095b4bd6b6cc4'
+    newFile: !uuid '933628a6884a134182fb21193e121592ece1cce2'
+    oldFile: !uuid '8b5867f65ba7ec9739cd4e339228e55794ff316b'
   /src/main/java/net/qrxa/service/ModelService.java:
-    newFile: !uuid 'ef64b12581a9a460207b9c46cede0dc1ea1b49f6'
-    oldFile: !uuid '977a7869203d9bc5e619f96b8a845216bc29622a'
+    newFile: !uuid '84af51708479a460d677d76ca3cee37342b7a0ca'
+    oldFile: !uuid 'ef64b12581a9a460207b9c46cede0dc1ea1b49f6'
   /src/main/java/net/qrxa/service/impl:
-    newFile: !uuid 'bab1213772a9c3feb18ed56f22234e030155d604'
-    oldFile: !uuid 'ddf4349131751b97a914e0dfbf98f2a77f7637d8'
+    newFile: !uuid 'cc6d8ec36914574f93d5d16ee16d7cb494557950'
+    oldFile: !uuid 'bab1213772a9c3feb18ed56f22234e030155d604'
   /src/main/java/net/qrxa/service/impl/ModelServiceImpl.java:
-    newFile: !uuid 'f886167683d04e8c260d246ee954cb1afcbed18d'
-    oldFile: !uuid '963c810b476dbe6a074027efb5cb5c0b04a1d651'
-gitCommitId: !uuid '856b641b34f9229cd0976bbf2f16ea23649ead4c'
-renames:
-  /src/main/java/net/qrxa/framework/common/onnx/service/Impl/DetectionServiceImpl.java: /src/main/java/net/qrxa/framework/common/onnx/service/Impl/PredictServiceImpl.java
-revisionId: 52
+    newFile: !uuid 'e1def8e7fc086122d07a83dbc75c5167b7fb8a18'
+    oldFile: !uuid 'f886167683d04e8c260d246ee954cb1afcbed18d'
+gitCommitId: !uuid '0304afa4f53f9be989b1f643a69b2e4941a5f5da'
+renames: {
+  }
+revisionId: 53
