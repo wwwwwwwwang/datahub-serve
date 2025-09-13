@@ -64,10 +64,10 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
         ServiceAssert.state(Objects.equals(model.getStatus(), ModelStatus.ONLINE), "模型未上线");
         // 根据模型的返回值类型决定调用哪个 服务
         ModelResult<?> result = null;
-        if (Objects.equals(model.getOutputType(), DataType.IMAGE)) {
+        if (Objects.equals(model.getOutputType(), DataType.STRING)) {
             // 执行分类检测
             result = classificationService.classify(model.getPath(), imagePath);
-        } else if (Objects.equals(model.getOutputType(), DataType.STRING)) {
+        } else if (Objects.equals(model.getOutputType(), DataType.IMAGE)) {
             result = detectionService.detect(model.getPath(), imagePath);
         }
         // 执行目标检测
