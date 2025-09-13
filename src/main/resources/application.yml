@@ -342,6 +342,7 @@ qrxa:
       avatar: avatar
       app: app
       model: model
+      detect: detect
     directorys:
       - code: ${qrxa.storage.code.avatar}
         directory: user/${date,'yyyyMM'}
@@ -360,6 +361,10 @@ qrxa:
         directory: user/${date,'yyyyMM'}
         cover: false
         fileSuffix: bin,safetensors,pt,pth,onnx,tflite,h5,pb
+      - code: ${qrxa.storage.code.detect}
+        directory: user/${date,'yyyyMM'}
+        cover: false
+        fileSuffix: bmp,jpg,png,tif,gif,pcx,tga,exif,fpx,svg,psd,cdr,pcd,dxf,ufo,eps,ai,raw,WMF,webp,jpeg
 
 
   # 安全配置 - 系统的安全相关设置，包括认证、授权、CSRF和CORS等
