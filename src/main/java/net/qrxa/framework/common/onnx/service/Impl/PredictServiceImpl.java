@@ -1,9 +1,6 @@
 package net.qrxa.framework.common.onnx.service.Impl;
 
-import ai.onnxruntime.OnnxTensor;
-import ai.onnxruntime.OrtEnvironment;
-import ai.onnxruntime.OrtException;
-import ai.onnxruntime.OrtSession;
+import ai.onnxruntime.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.exception.base.ServiceException;
@@ -70,13 +67,16 @@ public class PredictServiceImpl implements PredictService {
         System.out.println(BigDecimal.valueOf(0.0));
         StorageProperties storageProperties = new StorageProperties();
         storageProperties.setLocation("");
-
-        PredictServiceImpl service = new PredictServiceImpl(new OnnxProperties(), storageProperties);
+        OnnxProperties onnxProperties = new OnnxProperties();
+        onnxProperties.setDefaultInputSize(640);
+        onnxProperties.setDefaultIouThreshold(0.45f);
+        onnxProperties.setDefaultConfThreshold(0.4f);
+        PredictServiceImpl service = new PredictServiceImpl(onnxProperties, storageProperties);
         service.init();
 
         try {
-            String modelPath = "E:/Desktop/model/best/cocciDiaBest.onnx";
-            String imagePath = "E:/Desktop/model/best/cocciDiaTest.jpg";
+            String modelPath = "D:\\King\\Desktop\\model\\pigBest.onnx";
+            String imagePath = "D:\\King\\Desktop\\model\\pigTest.jpg";
 
             DetectResult result = service.detect(modelPath, imagePath);
             log.info("检测完成，检测结果：{}", result);
@@ -394,6 +394,10 @@ public class PredictServiceImpl implements PredictService {
 
             // 5. 模型推理
             try (OrtSession.Result result = session.run(Collections.singletonMap("images", inputTensor))) {
+                OnnxValue outputValue = result.get(0);
+                OnnxTensor outputTensor = (OnnxTensor) outputValue;
+                long[] shape = outputTensor.getInfo().getShape();
+                log.info("模型输出维度: {}", Arrays.toString(shape));
                 float[][][] output = (float[][][]) result.get(0).getValue();
                 log.info("模型输出维度: [1,{},{}]", output[0].length, output[0][0].length);
 
