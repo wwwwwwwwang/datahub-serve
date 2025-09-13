@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 
 /**
  * @ClassName DetectRequest
@@ -18,9 +19,9 @@ public class DetectRequest {
     /**
      * 模型路径
      */
-    @NotBlank(message = "模型路径不能为空")
-    @Schema(description = "模型路径")
-    private String modelPath;
+    @NotNull(message = "模型ID不能为空")
+    @Schema(description = "模型ID")
+    private Long modelId;
     /**
      * 检测图片路径
      */

@@ -1,4 +1,4 @@
-package net.qrxa.framework.common.onnx;
+package net.qrxa.framework.common.onnx.service.Impl;
 
 import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.exception.base.ServiceException;
 import net.qrxa.framework.common.onnx.entity.DetectResult;
+import net.qrxa.framework.common.onnx.properties.OnnxProperties;
+import net.qrxa.framework.common.onnx.service.PredictService;
 import net.qrxa.framework.common.storage.properties.StorageProperties;
 import org.bytedeco.javacpp.Loader;
 import org.bytedeco.javacpp.indexer.FloatIndexer;
@@ -38,24 +40,51 @@ import java.util.concurrent.ConcurrentHashMap;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class CocciDiaPredictService {
+public class PredictServiceImpl implements PredictService {
 
+    /**
+     * ONNX属性
+     */
+    private final OnnxProperties properties;
+
+    /**
+     * 存储属性
+     */
     private final StorageProperties storageProperties;
 
-    /** YOLOv5模型默认输入尺寸 */
-    private static final int DEFAULT_INPUT_SIZE = 640;
-    /** 默认置信度阈值 */
-    private static final float DEFAULT_CONF_THRESHOLD = 0.4f;
-    /** 默认IoU阈值 */
-    private static final float DEFAULT_IOU_THRESHOLD = 0.45f;
-
-    /** 模型会话缓存，避免重复加载 */
+    /**
+     * 模型会话缓存，避免重复加载
+     */
     private final Map<String, OrtSession> sessionCache = new ConcurrentHashMap<>();
-    
+
     /**
      * ONNX环境
      */
     private OrtEnvironment ortEnvironment;
+
+    // 测试用主方法
+    public static void main(String[] args) {
+        System.out.println(BigDecimal.valueOf(1));
+        System.out.println(BigDecimal.valueOf(1.0));
+        System.out.println(BigDecimal.valueOf(1.1));
+        System.out.println(BigDecimal.valueOf(0));
+        System.out.println(BigDecimal.valueOf(0.0));
+        StorageProperties storageProperties = new StorageProperties();
+        storageProperties.setLocation("");
+
+        PredictServiceImpl service = new PredictServiceImpl(new OnnxProperties(), storageProperties);
+        service.init();
+
+        try {
+            String modelPath = "E:/Desktop/model/best/cocciDiaBest.onnx";
+            String imagePath = "E:/Desktop/model/best/cocciDiaTest.jpg";
+
+            DetectResult result = service.detect(modelPath, imagePath);
+            log.info("检测完成，检测结果：{}", result);
+        } finally {
+            service.cleanup();
+        }
+    }
 
     @PostConstruct
     public void init() {
@@ -108,30 +137,6 @@ public class CocciDiaPredictService {
         });
     }
 
-    // 测试用主方法
-    public static void main(String[] args) {
-        System.out.println(BigDecimal.valueOf(1));
-        System.out.println(BigDecimal.valueOf(1.0));
-        System.out.println(BigDecimal.valueOf(1.1));
-        System.out.println(BigDecimal.valueOf(0));
-        System.out.println(BigDecimal.valueOf(0.0));
-        StorageProperties storageProperties = new StorageProperties();
-        storageProperties.setLocation("");
-
-        CocciDiaPredictService service = new CocciDiaPredictService(storageProperties);
-        service.init();
-
-        try {
-            String modelPath = "E:/Desktop/model/best/cocciDiaBest.onnx";
-            String imagePath = "E:/Desktop/model/best/cocciDiaTest.jpg";
-
-            DetectResult result = service.detect(modelPath, imagePath);
-            log.info("检测完成，检测结果：{}", result);
-        } finally {
-            service.cleanup();
-        }
-    }
-
     /**
      * 执行目标检测 - 内存优化版本
      */
@@ -145,7 +150,7 @@ public class CocciDiaPredictService {
                 "_result" + imagePath.substring(imagePath.lastIndexOf("."));
         // 执行目标检测
         List<float[]> detections = detectOptimized(modelPath, imagePath, outputPath,
-                DEFAULT_CONF_THRESHOLD, DEFAULT_IOU_THRESHOLD);
+                properties.getDefaultConfThreshold(), properties.getDefaultIouThreshold());
         // 返回的结果需要移除storageProperties.getLocation()部分
         return DetectResult.builder().imgPath(outputPath.substring(storageProperties.getLocation().length())).detections(detections).build();
     }
@@ -157,7 +162,7 @@ public class CocciDiaPredictService {
         FloatIndexer indexer = null;
         try {
             indexer = floatMat.createIndexer();
-            int size = DEFAULT_INPUT_SIZE;
+            int size = properties.getDefaultInputSize();
             float[] chw = new float[3 * size * size];
 
             // 直接转换为CHW格式，避免中间数组
@@ -345,19 +350,10 @@ public class CocciDiaPredictService {
     }
 
     /**
-     * 检测结果数据类
-     */
-    @Data
-    public static class DetectionItemResult {
-        private String imgPath;
-        private String resultPath;
-    }
-
-    /**
      * 内存优化的检测方法
      */
     private List<float[]> detectOptimized(String modelPath, String imagePath, String outputPath,
-                                   float confThreshold, float iouThreshold) {
+                                          float confThreshold, float iouThreshold) {
         log.info("开始执行目标检测 - 模型: {}, 图像: {}", modelPath, imagePath);
 
         // 使用局部变量确保资源能被及时释放
@@ -383,7 +379,7 @@ public class CocciDiaPredictService {
 
             // 2. 图像预处理 - 分步骤处理以减少内存峰值
             resizedImg = new Mat();
-            opencv_imgproc.resize(originalImg, resizedImg, new Size(DEFAULT_INPUT_SIZE, DEFAULT_INPUT_SIZE));
+            opencv_imgproc.resize(originalImg, resizedImg, new Size(properties.getDefaultInputSize(), properties.getDefaultInputSize()));
 
             floatImg = new Mat();
             resizedImg.convertTo(floatImg, opencv_core.CV_32F, 1.0 / 255.0, 0.0);
@@ -395,7 +391,7 @@ public class CocciDiaPredictService {
             // 4. 创建输入张量
             inputTensor = OnnxTensor.createTensor(ortEnvironment,
                     FloatBuffer.wrap(inputData),
-                    new long[]{1, 3, DEFAULT_INPUT_SIZE, DEFAULT_INPUT_SIZE});
+                    new long[]{1, 3, properties.getDefaultInputSize(), properties.getDefaultInputSize()});
 
             // 5. 模型推理
             try (OrtSession.Result result = session.run(Collections.singletonMap("images", inputTensor))) {
@@ -404,7 +400,7 @@ public class CocciDiaPredictService {
 
                 // 6. 后处理
                 List<float[]> detections = postprocessOptimized(output[0], imgWidth, imgHeight,
-                        DEFAULT_INPUT_SIZE, confThreshold, iouThreshold);
+                        properties.getDefaultInputSize(), confThreshold, iouThreshold);
                 log.info("最终检测框数量: {}", detections.size());
 
                 // 7. 绘制结果
@@ -433,5 +429,14 @@ public class CocciDiaPredictService {
             // 建议垃圾回收
             System.gc();
         }
+    }
+
+    /**
+     * 检测结果数据类
+     */
+    @Data
+    public static class DetectionItemResult {
+        private String imgPath;
+        private String resultPath;
     }
 }

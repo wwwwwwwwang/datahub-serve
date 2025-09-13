@@ -1,12 +1,12 @@
 package net.qrxa.framework.common.openai.service.impl;
 
-import cn.hutool.json.JSON;
 import cn.hutool.json.JSONUtil;
 import com.volcengine.ark.runtime.model.completion.chat.ChatCompletionContentPart;
 import com.volcengine.ark.runtime.model.completion.chat.ChatCompletionRequest;
 import com.volcengine.ark.runtime.model.completion.chat.ChatMessage;
 import com.volcengine.ark.runtime.model.completion.chat.ChatMessageRole;
 import com.volcengine.ark.runtime.service.ArkService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.exception.base.ServiceException;
 import net.qrxa.framework.common.openai.entity.Message;
@@ -32,16 +32,13 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class DouBaoOpenAiServiceImpl implements OpenAiService {
 
     private final OpenAiProperties properties;
     private ArkService arkService;
     private ConnectionPool connectionPool;
     private Dispatcher dispatcher;
-
-    public DouBaoOpenAiServiceImpl(OpenAiProperties properties) {
-        this.properties = properties;
-    }
 
     /**
      * 初始化ArkService连接

@@ -6,17 +6,18 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import net.qrxa.framework.common.annotation.Log;
+import net.qrxa.framework.common.onnx.entity.DetectResult;
 import net.qrxa.framework.config.web.controller.BaseController;
 import net.qrxa.framework.config.web.protocol.Result;
 import net.qrxa.model.entity.Model;
-import net.qrxa.model.request.ModelCreateRequest;
-import net.qrxa.model.request.ModelQueryRequest;
-import net.qrxa.model.request.ModelStatusUpdateRequest;
-import net.qrxa.model.request.ModelUpdateRequest;
+import net.qrxa.model.enums.BusinessType;
+import net.qrxa.model.request.*;
 import net.qrxa.model.response.ModelResponse;
 import net.qrxa.service.ModelService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
 
 /**
  * 模型管理控制器
@@ -32,6 +33,14 @@ import org.springframework.web.bind.annotation.*;
 public class ModelController extends BaseController {
 
     private final ModelService modelService;
+
+    @Log(title = "模型检测", businessType = BusinessType.OTHER)
+    @Operation(summary = "模型检测")
+    @PostMapping("/detect")
+    public Result<DetectResult> detect(@Valid @RequestBody DetectRequest detectRequest) {
+        DetectResult result = modelService.detect(detectRequest.getModelId(), detectRequest.getImgPath());
+        return success(result);
+    }
 
     /**
      * 分页查询模型列表

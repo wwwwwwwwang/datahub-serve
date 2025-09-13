@@ -8,6 +8,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.enums.ErrorCode;
+import net.qrxa.framework.common.onnx.entity.DetectResult;
+import net.qrxa.framework.common.onnx.service.PredictService;
 import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.mapper.ModelMapper;
@@ -33,6 +35,29 @@ import java.util.Objects;
 @Service
 @RequiredArgsConstructor
 public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implements ModelService {
+
+    /**
+     * 检测服务
+     */
+    private final PredictService predictService;
+
+    /**
+     * 模型检测
+     *
+     * @param modelId   模型ID
+     * @param imagePath 图片路径
+     * @return
+     */
+    @Override
+    public DetectResult detect(Long modelId, String imagePath) {
+        // 校验模型是否存在
+        Model model = getById(modelId);
+        ServiceAssert.notNull(model, "模型不存在");
+        ServiceAssert.state(Objects.equals(model.getStatus(), ModelStatus.ONLINE), "模型未上线");
+        // 执行目标检测
+        DetectResult result = predictService.detect(model.getPath(), imagePath);
+        return result;
+    }
 
     /**
      * 分页查询模型列表

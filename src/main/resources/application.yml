@@ -245,6 +245,13 @@ logging:
 qrxa:
   id: 9
   name: datahub
+  onnx:
+    # YOLOv5模型默认输入尺寸
+    default-input-size: 640
+    # 默认置信度阈值
+    default-conf-threshold: 0.4
+    #默认IoU阈值
+    default-iou-threshold: 0.45
 # OpenAI配置
   openai:
 #    apikey

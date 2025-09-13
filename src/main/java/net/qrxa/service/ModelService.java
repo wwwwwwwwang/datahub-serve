@@ -1,6 +1,7 @@
 package net.qrxa.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import net.qrxa.framework.common.onnx.entity.DetectResult;
 import net.qrxa.framework.config.mybatis.service.BaseService;
 import net.qrxa.model.entity.Model;
 import net.qrxa.model.enums.ModelStatus;
@@ -17,6 +18,16 @@ import net.qrxa.model.response.ModelResponse;
  * @date 2024/01/01
  */
 public interface ModelService extends BaseService<Model> {
+
+
+    /**
+     * 模型检测
+     *
+     * @param modelId   模型ID
+     * @param imagePath 图片路径
+     * @return 检测结果
+     */
+    DetectResult detect(Long modelId, String imagePath);
 
     /**
      * 分页查询模型列表
