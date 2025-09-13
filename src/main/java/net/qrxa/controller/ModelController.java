@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import net.qrxa.framework.common.annotation.Log;
-import net.qrxa.framework.common.onnx.entity.DetectResult;
+import net.qrxa.framework.common.onnx.entity.ModelResult;
 import net.qrxa.framework.config.web.controller.BaseController;
 import net.qrxa.framework.config.web.protocol.Result;
 import net.qrxa.model.entity.Model;
@@ -37,8 +37,8 @@ public class ModelController extends BaseController {
     @Log(title = "模型检测", businessType = BusinessType.OTHER)
     @Operation(summary = "模型检测")
     @PostMapping("/detect")
-    public Result<DetectResult> detect(@Valid @RequestBody DetectRequest detectRequest) {
-        DetectResult result = modelService.detect(detectRequest.getModelId(), detectRequest.getImgPath());
+    public Result<ModelResult<?>> detect(@Valid @RequestBody DetectRequest detectRequest) {
+        ModelResult<?> result = modelService.detect(detectRequest.getModelId(), detectRequest.getImgPath());
         return success(result);
     }
 

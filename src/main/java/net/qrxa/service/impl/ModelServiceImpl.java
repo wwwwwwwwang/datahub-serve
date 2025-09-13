@@ -8,12 +8,14 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.enums.ErrorCode;
-import net.qrxa.framework.common.onnx.entity.DetectResult;
-import net.qrxa.framework.common.onnx.service.PredictService;
+import net.qrxa.framework.common.onnx.entity.ModelResult;
+import net.qrxa.framework.common.onnx.service.ClassificationService;
+import net.qrxa.framework.common.onnx.service.DetectionService;
 import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.mapper.ModelMapper;
 import net.qrxa.model.entity.Model;
+import net.qrxa.model.enums.DataType;
 import net.qrxa.model.enums.ModelStatus;
 import net.qrxa.model.request.ModelCreateRequest;
 import net.qrxa.model.request.ModelQueryRequest;
@@ -37,9 +39,14 @@ import java.util.Objects;
 public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implements ModelService {
 
     /**
-     * 检测服务
+     * 目标检测服务
      */
-    private final PredictService predictService;
+    private final DetectionService detectionService;
+
+    /**
+     * 分类检测服务
+     */
+    private final ClassificationService classificationService;
 
     /**
      * 模型检测
@@ -49,13 +56,20 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
      * @return
      */
     @Override
-    public DetectResult detect(Long modelId, String imagePath) {
+    public ModelResult<?> detect(Long modelId, String imagePath) {
         // 校验模型是否存在
         Model model = getById(modelId);
         ServiceAssert.notNull(model, "模型不存在");
         ServiceAssert.state(Objects.equals(model.getStatus(), ModelStatus.ONLINE), "模型未上线");
+        // 根据模型的返回值类型决定调用哪个 服务
+        ModelResult<?> result = null;
+        if (Objects.equals(model.getOutputType(), DataType.IMAGE)) {
+            // 执行分类检测
+            result = classificationService.classify(model.getPath(), imagePath);
+        } else if (Objects.equals(model.getOutputType(), DataType.STRING)) {
+            result = detectionService.detect(model.getPath(), imagePath);
+        }
         // 执行目标检测
-        DetectResult result = predictService.detect(model.getPath(), imagePath);
         return result;
     }
 
