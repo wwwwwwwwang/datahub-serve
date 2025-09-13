@@ -4,7 +4,6 @@ import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
-import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.exception.base.ServiceException;
@@ -429,14 +428,5 @@ public class PredictServiceImpl implements PredictService {
             // 建议垃圾回收
             System.gc();
         }
-    }
-
-    /**
-     * 检测结果数据类
-     */
-    @Data
-    public static class DetectionItemResult {
-        private String imgPath;
-        private String resultPath;
     }
 }
