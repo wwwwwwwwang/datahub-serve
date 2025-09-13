@@ -51,6 +51,10 @@ public class CocciDiaPredictService {
 
     /** 模型会话缓存，避免重复加载 */
     private final Map<String, OrtSession> sessionCache = new ConcurrentHashMap<>();
+    
+    /**
+     * ONNX环境
+     */
     private OrtEnvironment ortEnvironment;
 
     @PostConstruct
