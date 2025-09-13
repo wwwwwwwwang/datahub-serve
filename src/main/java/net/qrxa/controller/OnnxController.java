@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.annotation.Log;
 import net.qrxa.framework.common.onnx.CocciDiaPredictService;
+import net.qrxa.framework.common.onnx.entity.DetectResult;
 import net.qrxa.framework.config.web.controller.BaseController;
 import net.qrxa.framework.config.web.protocol.Result;
 import net.qrxa.model.enums.BusinessType;
@@ -34,8 +35,8 @@ public class OnnxController extends BaseController{
     @Log(title = "模型检测", businessType = BusinessType.OTHER)
     @Operation(summary = "模型检测")
     @PostMapping("/detect")
-    public Result<String> detect(@RequestBody DetectRequest detectRequest) {
-        String result = cocciDiaPredictService.detect(detectRequest.getModelPath(), detectRequest.getImgPath());
-        return success(null,result);
+    public Result<DetectResult> detect(@RequestBody DetectRequest detectRequest) {
+        DetectResult result = cocciDiaPredictService.detect(detectRequest.getModelPath(), detectRequest.getImgPath());
+        return success(result);
     }
 }

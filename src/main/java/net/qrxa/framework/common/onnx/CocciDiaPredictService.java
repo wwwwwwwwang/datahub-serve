@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.exception.base.ServiceException;
+import net.qrxa.framework.common.onnx.entity.DetectResult;
 import net.qrxa.framework.common.storage.properties.StorageProperties;
 import org.bytedeco.javacpp.Loader;
 import org.bytedeco.javacpp.indexer.FloatIndexer;
@@ -103,10 +104,34 @@ public class CocciDiaPredictService {
         });
     }
 
+    // 测试用主方法
+    public static void main(String[] args) {
+        System.out.println(BigDecimal.valueOf(1));
+        System.out.println(BigDecimal.valueOf(1.0));
+        System.out.println(BigDecimal.valueOf(1.1));
+        System.out.println(BigDecimal.valueOf(0));
+        System.out.println(BigDecimal.valueOf(0.0));
+        StorageProperties storageProperties = new StorageProperties();
+        storageProperties.setLocation("");
+
+        CocciDiaPredictService service = new CocciDiaPredictService(storageProperties);
+        service.init();
+
+        try {
+            String modelPath = "E:/Desktop/model/best/cocciDiaBest.onnx";
+            String imagePath = "E:/Desktop/model/best/cocciDiaTest.jpg";
+
+            DetectResult result = service.detect(modelPath, imagePath);
+            log.info("检测完成，检测结果：{}", result);
+        } finally {
+            service.cleanup();
+        }
+    }
+
     /**
      * 执行目标检测 - 内存优化版本
      */
-    public String detect(String modelPath, String imagePath) {
+    public DetectResult detect(String modelPath, String imagePath) {
         // 模型全路径
         modelPath = storageProperties.getLocation() + modelPath;
         // 图片全路径
@@ -115,92 +140,10 @@ public class CocciDiaPredictService {
         String outputPath = imagePath.substring(0, imagePath.lastIndexOf(".")) +
                 "_result" + imagePath.substring(imagePath.lastIndexOf("."));
         // 执行目标检测
-        detectOptimized(modelPath, imagePath, outputPath,
+        List<float[]> detections = detectOptimized(modelPath, imagePath, outputPath,
                 DEFAULT_CONF_THRESHOLD, DEFAULT_IOU_THRESHOLD);
         // 返回的结果需要移除storageProperties.getLocation()部分
-        return outputPath.substring(storageProperties.getLocation().length());
-    }
-
-    /**
-     * 内存优化的检测方法
-     */
-    private String detectOptimized(String modelPath, String imagePath, String outputPath,
-                                   float confThreshold, float iouThreshold) {
-        log.info("开始执行目标检测 - 模型: {}, 图像: {}", modelPath, imagePath);
-
-        // 使用局部变量确保资源能被及时释放
-        Mat originalImg = null;
-        Mat resizedImg = null;
-        Mat floatImg = null;
-        FloatIndexer indexer = null;
-        OnnxTensor inputTensor = null;
-
-        try {
-            // 获取或创建会话
-            OrtSession session = getOrCreateSession(modelPath);
-
-            // 1. 读取图片
-            originalImg = opencv_imgcodecs.imread(imagePath);
-            if (originalImg == null || originalImg.empty()) {
-                throw new ServiceException("读取图片失败: " + imagePath);
-            }
-
-            int imgWidth = originalImg.cols();
-            int imgHeight = originalImg.rows();
-            log.info("原图大小: {}x{}", imgWidth, imgHeight);
-
-            // 2. 图像预处理 - 分步骤处理以减少内存峰值
-            resizedImg = new Mat();
-            opencv_imgproc.resize(originalImg, resizedImg, new Size(DEFAULT_INPUT_SIZE, DEFAULT_INPUT_SIZE));
-
-            floatImg = new Mat();
-            resizedImg.convertTo(floatImg, opencv_core.CV_32F, 1.0 / 255.0, 0.0);
-            opencv_imgproc.cvtColor(floatImg, floatImg, opencv_imgproc.COLOR_BGR2RGB);
-
-            // 3. 转换为模型输入格式
-            float[] inputData = matToModelInput(floatImg);
-
-            // 4. 创建输入张量
-            inputTensor = OnnxTensor.createTensor(ortEnvironment,
-                    FloatBuffer.wrap(inputData),
-                    new long[]{1, 3, DEFAULT_INPUT_SIZE, DEFAULT_INPUT_SIZE});
-
-            // 5. 模型推理
-            try (OrtSession.Result result = session.run(Collections.singletonMap("images", inputTensor))) {
-                float[][][] output = (float[][][]) result.get(0).getValue();
-                log.info("模型输出维度: [1,{},{}]", output[0].length, output[0][0].length);
-
-                // 6. 后处理
-                List<float[]> detections = postprocessOptimized(output[0], imgWidth, imgHeight,
-                        DEFAULT_INPUT_SIZE, confThreshold, iouThreshold);
-                log.info("最终检测框数量: {}", detections.size());
-
-                // 7. 绘制结果
-                drawDetections(originalImg, detections);
-
-                // 8. 保存结果
-                if (outputPath != null && !outputPath.trim().isEmpty()) {
-                    opencv_imgcodecs.imwrite(outputPath, originalImg);
-                    log.info("检测完成，结果已保存到：{}", outputPath);
-                }
-
-                return outputPath;
-            }
-
-        } catch (Exception e) {
-            log.error("检测过程中发生错误", e);
-            throw new ServiceException("检测失败", e);
-        } finally {
-            // 确保所有资源都被释放
-            safeRelease(indexer);
-            safeRelease(originalImg);
-            safeRelease(resizedImg);
-            safeRelease(floatImg);
-            safeRelease(inputTensor);
-
-            // 建议垃圾回收
-            System.gc();
-        }
+        return DetectResult.builder().imgPath(outputPath.substring(storageProperties.getLocation().length())).detections(detections).build();
     }
 
     /**
@@ -406,27 +349,85 @@ public class CocciDiaPredictService {
         private String resultPath;
     }
 
-    // 测试用主方法
-    public static void main(String[] args) {
-        System.out.println(BigDecimal.valueOf(1));
-        System.out.println(BigDecimal.valueOf(1.0));
-        System.out.println(BigDecimal.valueOf(1.1));
-        System.out.println(BigDecimal.valueOf(0));
-        System.out.println(BigDecimal.valueOf(0.0));
-        StorageProperties storageProperties = new StorageProperties();
-        storageProperties.setLocation("");
+    /**
+     * 内存优化的检测方法
+     */
+    private List<float[]> detectOptimized(String modelPath, String imagePath, String outputPath,
+                                   float confThreshold, float iouThreshold) {
+        log.info("开始执行目标检测 - 模型: {}, 图像: {}", modelPath, imagePath);
 
-        CocciDiaPredictService service = new CocciDiaPredictService(storageProperties);
-        service.init();
+        // 使用局部变量确保资源能被及时释放
+        Mat originalImg = null;
+        Mat resizedImg = null;
+        Mat floatImg = null;
+        FloatIndexer indexer = null;
+        OnnxTensor inputTensor = null;
 
         try {
-            String modelPath = "E:/Desktop/model/best/cocciDiaBest.onnx";
-            String imagePath = "E:/Desktop/model/best/cocciDiaTest.jpg";
+            // 获取或创建会话
+            OrtSession session = getOrCreateSession(modelPath);
 
-            String result = service.detect(modelPath, imagePath);
-            log.info("检测完成，检测结果：{}", result);
+            // 1. 读取图片
+            originalImg = opencv_imgcodecs.imread(imagePath);
+            if (originalImg == null || originalImg.empty()) {
+                throw new ServiceException("读取图片失败: " + imagePath);
+            }
+
+            int imgWidth = originalImg.cols();
+            int imgHeight = originalImg.rows();
+            log.info("原图大小: {}x{}", imgWidth, imgHeight);
+
+            // 2. 图像预处理 - 分步骤处理以减少内存峰值
+            resizedImg = new Mat();
+            opencv_imgproc.resize(originalImg, resizedImg, new Size(DEFAULT_INPUT_SIZE, DEFAULT_INPUT_SIZE));
+
+            floatImg = new Mat();
+            resizedImg.convertTo(floatImg, opencv_core.CV_32F, 1.0 / 255.0, 0.0);
+            opencv_imgproc.cvtColor(floatImg, floatImg, opencv_imgproc.COLOR_BGR2RGB);
+
+            // 3. 转换为模型输入格式
+            float[] inputData = matToModelInput(floatImg);
+
+            // 4. 创建输入张量
+            inputTensor = OnnxTensor.createTensor(ortEnvironment,
+                    FloatBuffer.wrap(inputData),
+                    new long[]{1, 3, DEFAULT_INPUT_SIZE, DEFAULT_INPUT_SIZE});
+
+            // 5. 模型推理
+            try (OrtSession.Result result = session.run(Collections.singletonMap("images", inputTensor))) {
+                float[][][] output = (float[][][]) result.get(0).getValue();
+                log.info("模型输出维度: [1,{},{}]", output[0].length, output[0][0].length);
+
+                // 6. 后处理
+                List<float[]> detections = postprocessOptimized(output[0], imgWidth, imgHeight,
+                        DEFAULT_INPUT_SIZE, confThreshold, iouThreshold);
+                log.info("最终检测框数量: {}", detections.size());
+
+                // 7. 绘制结果
+                drawDetections(originalImg, detections);
+
+                // 8. 保存结果
+                if (outputPath != null && !outputPath.trim().isEmpty()) {
+                    opencv_imgcodecs.imwrite(outputPath, originalImg);
+                    log.info("检测完成，结果已保存到：{}", outputPath);
+                }
+
+                return detections;
+            }
+
+        } catch (Exception e) {
+            log.error("检测过程中发生错误", e);
+            throw new ServiceException("检测失败", e);
         } finally {
-            service.cleanup();
+            // 确保所有资源都被释放
+            safeRelease(indexer);
+            safeRelease(originalImg);
+            safeRelease(resizedImg);
+            safeRelease(floatImg);
+            safeRelease(inputTensor);
+
+            // 建议垃圾回收
+            System.gc();
         }
     }
 }
