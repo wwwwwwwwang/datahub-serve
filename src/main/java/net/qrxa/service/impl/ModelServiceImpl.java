@@ -92,8 +92,6 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
                         outputJson,
                         result.getImgPath()
                 );
-
-                log.info("模型检测记录已保存 - 模型[{}], 图片[{}]", model.getName(), imagePath);
             } catch (Exception e) {
                 log.error("保存模型检测记录失败", e);
                 // 不抛出异常，避免影响检测结果返回

@@ -89,6 +89,6 @@ public class ModelCheckLogServiceImpl extends BaseServiceImpl<ModelCheckLogMappe
         checkLog.setResultImage(resultImage);
 
         save(checkLog);
-        log.info("模型检测记录已保存 - 模型[{}], 路径[{}]", modelName, modelPath);
+        log.info("模型检测记录已保存 - 模型[{}], 路径[{}], 检测图片[{}]", modelName, modelPath, input);
     }
 }
