@@ -25,6 +25,7 @@ import net.qrxa.service.ModelService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -227,5 +228,22 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
 
         ServiceAssert.state(updateById(updateModel), ErrorCode.OPERATION_FAILURE.code(), "状态更新失败");
         log.info("模型[{}]状态更新为[{}]成功", model.getName(), status.getDesc());
+    }
+
+    /**
+     * 获取所有上线模型列表
+     * 用于检测页面选择模型
+     *
+     * @return 上线模型列表
+     */
+    @Override
+    public List<Model> getOnlineModels() {
+        LambdaQueryWrapper<Model> wrapper = Wrappers.lambdaQuery();
+        wrapper.eq(Model::getStatus, ModelStatus.ONLINE)
+                .orderByDesc(Model::getId);
+
+        List<Model> models = list(wrapper);
+        log.info("获取上线模型列表，共{}个模型", models.size());
+        return models;
     }
 }

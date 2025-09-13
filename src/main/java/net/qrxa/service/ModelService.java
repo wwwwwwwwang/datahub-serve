@@ -10,6 +10,8 @@ import net.qrxa.model.request.ModelQueryRequest;
 import net.qrxa.model.request.ModelUpdateRequest;
 import net.qrxa.model.response.ModelResponse;
 
+import java.util.List;
+
 /**
  * 模型服务接口
  * 提供模型管理相关的业务操作
@@ -75,4 +77,12 @@ public interface ModelService extends BaseService<Model> {
      * @param status 新状态
      */
     void updateStatus(Long id, ModelStatus status);
+
+    /**
+     * 获取所有上线模型列表
+     * 用于检测页面选择模型
+     *
+     * @return 上线模型列表
+     */
+    List<Model> getOnlineModels();
 }

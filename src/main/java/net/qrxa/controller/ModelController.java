@@ -18,6 +18,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.List;
 
 /**
  * 模型管理控制器
@@ -109,5 +110,16 @@ public class ModelController extends BaseController {
             @Parameter(description = "模型状态更新请求") @Validated @RequestBody ModelStatusUpdateRequest request) {
         modelService.updateStatus(request.getId(), request.getStatus());
         return success(String.format("模型%s成功", request.getStatus().getDesc()));
+    }
+
+    /**
+     * 获取所有上线模型列表
+     * 用于检测页面选择模型
+     */
+    @Operation(summary = "获取上线模型列表", description = "获取所有状态为上线的模型，供检测页面选择使用")
+    @GetMapping("/online")
+    public Result<List<Model>> getOnlineModels() {
+        List<Model> models = modelService.getOnlineModels();
+        return success(models);
     }
 }
