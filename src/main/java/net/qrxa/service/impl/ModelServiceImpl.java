@@ -2,6 +2,7 @@ package net.qrxa.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -21,6 +22,7 @@ import net.qrxa.model.request.ModelCreateRequest;
 import net.qrxa.model.request.ModelQueryRequest;
 import net.qrxa.model.request.ModelUpdateRequest;
 import net.qrxa.model.response.ModelResponse;
+import net.qrxa.service.ModelCheckLogService;
 import net.qrxa.service.ModelService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,6 +52,11 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
     private final ClassificationService classificationService;
 
     /**
+     * 模型检测记录服务
+     */
+    private final ModelCheckLogService modelCheckLogService;
+
+    /**
      * 模型检测
      *
      * @param modelId   模型ID
@@ -62,15 +69,37 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
         Model model = getById(modelId);
         ServiceAssert.notNull(model, "模型不存在");
         ServiceAssert.state(Objects.equals(model.getStatus(), ModelStatus.ONLINE), "模型未上线");
-        // 根据模型的返回值类型决定调用哪个 服务
+
+        // 根据模型的返回值类型决定调用哪个服务
         ModelResult<?> result = null;
         if (Objects.equals(model.getOutputType(), DataType.STRING)) {
             // 执行分类检测
             result = classificationService.classify(model.getPath(), imagePath);
         } else if (Objects.equals(model.getOutputType(), DataType.IMAGE)) {
+            // 执行目标检测
             result = detectionService.detect(model.getPath(), imagePath);
         }
-        // 执行目标检测
+
+        // 保存检测记录
+        if (Objects.nonNull(result)) {
+            try {
+                String outputJson = JSONUtil.toJsonStr(result);
+
+                modelCheckLogService.recordModelCheckLog(
+                        model.getName(),
+                        model.getPath(),
+                        imagePath,
+                        outputJson,
+                        result.getImgPath()
+                );
+
+                log.info("模型检测记录已保存 - 模型[{}], 图片[{}]", model.getName(), imagePath);
+            } catch (Exception e) {
+                log.error("保存模型检测记录失败", e);
+                // 不抛出异常，避免影响检测结果返回
+            }
+        }
+        
         return result;
     }
 
