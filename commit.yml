@@ -3,33 +3,18 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid '1fa3ea9e32250f42c290e359e315dd1deb074b80'
-    oldFile: !uuid 'dfec7d4acd83cd109743c0ea5fb7261dba74691f'
+    newFile: !uuid '4c6c15d7120bb2477ce067c2a95e2623f54bdf3c'
+    oldFile: !uuid '1fa3ea9e32250f42c290e359e315dd1deb074b80'
   /src/main:
-    newFile: !uuid '4d6bf9124d9335ac31191c991bdc5f324a454091'
-    oldFile: !uuid 'feca708258c6ea1b0747d28feeb35e5475e41ffe'
-  /src/main/java:
-    newFile: !uuid '21ec4c7d402f7be4be48a0821f9e290f0aadc9ed'
-    oldFile: !uuid '684a19a39eb9994eecefbae2b73fa68c277d9e24'
-  /src/main/java/net:
-    newFile: !uuid 'bf883d69b0a56601c8d7ebb2a0813eaa7fa33976'
-    oldFile: !uuid '91593b52aa11189bb552b80d4162f8401a5f3f2e'
-  /src/main/java/net/qrxa:
-    newFile: !uuid '74615142c875627a4e8e54b7e732796b44c4d6f6'
-    oldFile: !uuid 'c8f37fd84f34a69303a34aad7741ce4456ecc3ec'
-  /src/main/java/net/qrxa/service:
-    newFile: !uuid '207ed02371246478cc083e1dade35dea1b57f202'
-    oldFile: !uuid 'f14f98ff35267bc3d3a6d7234aac97caedffc4db'
-  /src/main/java/net/qrxa/service/impl:
-    newFile: !uuid '4a0a127f32151d9c07b5bd12a3c1be01cab0ee37'
-    oldFile: !uuid '97805c76e9052b86fb7945060a9416fd1eac02ae'
-  /src/main/java/net/qrxa/service/impl/ModelCheckLogServiceImpl.java:
-    newFile: !uuid '44fec41d4bcfe193970b2416d3cfdbb7f6a56106'
-    oldFile: !uuid '9d6d3c3293d0ab1c7c94099e9ed1936a9106db9b'
-  /src/main/java/net/qrxa/service/impl/ModelServiceImpl.java:
-    newFile: !uuid 'd3a6af58531fbe5c4558b9224d136c006567bfa9'
-    oldFile: !uuid 'fd740e7067d434b52b6d948f68371ef17be2775a'
-gitCommitId: !uuid 'b3b89c3d3e71e076ec140da88cc2bc9a3739b818'
+    newFile: !uuid 'e3febd38ca3091628f205cde2931e46c51b705f9'
+    oldFile: !uuid '4d6bf9124d9335ac31191c991bdc5f324a454091'
+  /src/main/resources:
+    newFile: !uuid 'a2a2dcccacfc1efac362fdbf25f9bf3ecbe8e096'
+    oldFile: !uuid '2fbbcc9fdb1491c1637e8b49a0ce57a4811b453d'
+  /src/main/resources/application.yml:
+    newFile: !uuid '34c7f63b1e9eeb4eaf3927d271b73cb36ab997d2'
+    oldFile: !uuid '8ccf141679005bfb3bb1bb3c7dae242b7e7fde02'
+gitCommitId: !uuid 'adc2526b435309cdc4ded59c845f3cb9c9744d4a'
 renames: {
   }
-revisionId: 58
+revisionId: 59
