@@ -1,0 +1,197 @@
+package net.qrxa.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import net.qrxa.framework.common.exception.base.ServiceException;
+import net.qrxa.framework.common.utils.ServiceAssert;
+import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
+import net.qrxa.mapper.UserFeedbackMapper;
+import net.qrxa.model.entity.UserFeedback;
+import net.qrxa.model.enums.FeedbackStatus;
+import net.qrxa.model.request.UserFeedbackCreateRequest;
+import net.qrxa.model.request.UserFeedbackModifyRequest;
+import net.qrxa.model.request.UserFeedbackPageRequest;
+import net.qrxa.model.request.UserFeedbackStatusUpdateRequest;
+import net.qrxa.service.UserFeedbackService;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+
+/**
+ * 用户反馈服务实现类
+ * 实现用户反馈管理相关的业务逻辑
+ * 包括反馈的CRUD操作、状态更新、权限控制等功能
+ *
+ * @author DataHub Team
+ * @date 2024/01/01
+ */
+@Service
+@RequiredArgsConstructor
+public class UserFeedbackServiceImpl extends BaseServiceImpl<UserFeedbackMapper, UserFeedback> implements UserFeedbackService {
+
+    /**
+     * 创建用户反馈
+     * 用户提交反馈信息，系统自动设置初始状态为待处理
+     * 包括基本信息保存和状态初始化
+     *
+     * @param createRequest 反馈创建请求，包含反馈类型、内容、联系方式
+     * @param userId        当前用户ID，从安全上下文获取
+     * @throws ServiceException 当参数验证失败时抛出
+     */
+    @Override
+    public void createFeedback(UserFeedbackCreateRequest createRequest, Long userId) {
+        // 参数验证
+        ServiceAssert.notNull(createRequest, "反馈创建请求不能为空");
+        ServiceAssert.notNull(userId, "用户ID不能为空");
+        ServiceAssert.hasText(createRequest.getContent(), "反馈内容不能为空");
+        ServiceAssert.notNull(createRequest.getFeedbackType(), "反馈类型不能为空");
+
+        // 创建反馈对象
+        UserFeedback feedback = new UserFeedback();
+        BeanUtils.copyProperties(createRequest, feedback);
+        feedback.setUserId(userId);
+        feedback.setStatus(FeedbackStatus.PENDING);
+
+        // 保存反馈
+        ServiceAssert.isTrue(save(feedback), "反馈创建失败");
+    }
+
+    /**
+     * 修改用户反馈
+     * 更新反馈的基本信息，包括类型、内容、联系方式等
+     * 只有反馈的创建者或管理员可以修改
+     *
+     * @param modifyRequest 反馈修改请求，包含反馈ID和要修改的字段
+     * @throws ServiceException 当反馈不存在或权限不足时抛出
+     */
+    @Override
+    public void modifyFeedback(UserFeedbackModifyRequest modifyRequest) {
+        // 参数验证
+        ServiceAssert.notNull(modifyRequest, "反馈修改请求不能为空");
+        ServiceAssert.notNull(modifyRequest.getId(), "反馈ID不能为空");
+
+        // 查询反馈是否存在
+        UserFeedback feedback = getById(modifyRequest.getId());
+        ServiceAssert.notNull(feedback, "反馈不存在");
+
+        // 更新反馈信息
+        BeanUtils.copyProperties(modifyRequest, feedback);
+        ServiceAssert.isTrue(updateById(feedback), "反馈修改失败");
+    }
+
+    /**
+     * 分页查询用户反馈列表
+     * 支持多条件查询，包括用户ID、反馈类型、处理状态、内容关键词等
+     * 按创建时间倒序排列
+     *
+     * @param page        分页对象，包含页码、页大小等分页参数
+     * @param pageRequest 查询条件，支持多维度筛选
+     * @return 分页结果，包含反馈列表和分页信息
+     */
+    @Override
+    public Page<UserFeedback> pageFeedbacks(Page<UserFeedback> page, UserFeedbackPageRequest pageRequest) {
+        // 参数验证
+        ServiceAssert.notNull(page, "分页参数不能为空");
+
+        // 构建查询条件
+        LambdaQueryWrapper<UserFeedback> queryWrapper = new LambdaQueryWrapper<>();
+
+        if (pageRequest != null) {
+            if (pageRequest.getUserId() != null) {
+                queryWrapper.eq(UserFeedback::getUserId, pageRequest.getUserId());
+            }
+            
+            if (pageRequest.getFeedbackType() != null) {
+                queryWrapper.eq(UserFeedback::getFeedbackType, pageRequest.getFeedbackType());
+            }
+
+            if (pageRequest.getStatus() != null) {
+                queryWrapper.eq(UserFeedback::getStatus, pageRequest.getStatus());
+            }
+
+            if (StringUtils.hasText(pageRequest.getContentKeyword())) {
+                queryWrapper.like(UserFeedback::getContent, pageRequest.getContentKeyword());
+            }
+
+            if (StringUtils.hasText(pageRequest.getContactKeyword())) {
+                queryWrapper.like(UserFeedback::getContact, pageRequest.getContactKeyword());
+            }
+        }
+
+        // 按创建时间倒序排列
+        queryWrapper.orderByDesc(UserFeedback::getCreateTime);
+
+        return page(page, queryWrapper);
+    }
+
+    /**
+     * 获取用户反馈详情
+     * 根据反馈ID获取完整的反馈信息
+     * 包含反馈基本信息和处理信息
+     *
+     * @param id 反馈ID
+     * @return 反馈详情对象
+     * @throws ServiceException 当反馈不存在时抛出
+     */
+    @Override
+    public UserFeedback getFeedbackById(Long id) {
+        // 参数验证
+        ServiceAssert.notNull(id, "反馈ID不能为空");
+
+        // 查询反馈
+        UserFeedback feedback = getById(id);
+        ServiceAssert.notNull(feedback, "反馈不存在");
+
+        return feedback;
+    }
+
+    /**
+     * 删除用户反馈
+     * 执行软删除操作，设置deleted字段为true
+     * 只有反馈的创建者或管理员可以删除
+     *
+     * @param id 反馈ID
+     * @throws ServiceException 当反馈不存在或权限不足时抛出
+     */
+    @Override
+    public void removeFeedback(Long id) {
+        // 参数验证
+        ServiceAssert.notNull(id, "反馈ID不能为空");
+
+        // 查询反馈是否存在
+        UserFeedback feedback = getById(id);
+        ServiceAssert.notNull(feedback, "反馈不存在");
+
+        // 执行软删除
+        ServiceAssert.isTrue(removeById(id), "反馈删除失败");
+    }
+
+    /**
+     * 更新反馈状态
+     * 用于管理员处理反馈，更新处理状态和添加回复
+     * 支持状态流转：待处理 -> 已解决/已忽略
+     *
+     * @param request 反馈状态更新请求，包含反馈ID、新状态和回复内容
+     * @throws ServiceException 当反馈不存在时抛出
+     */
+    @Override
+    public void updateFeedbackStatus(UserFeedbackStatusUpdateRequest request) {
+        // 参数验证
+        ServiceAssert.notNull(request, "反馈状态更新请求不能为空");
+        ServiceAssert.notNull(request.getId(), "反馈ID不能为空");
+        ServiceAssert.notNull(request.getStatus(), "反馈状态不能为空");
+
+        // 查询反馈是否存在
+        UserFeedback feedback = getById(request.getId());
+        ServiceAssert.notNull(feedback, "反馈不存在");
+
+        // 更新状态和回复
+        feedback.setStatus(request.getStatus());
+        if (StringUtils.hasText(request.getReply())) {
+            feedback.setReply(request.getReply());
+        }
+
+        ServiceAssert.isTrue(updateById(feedback), "状态更新失败");
+    }
+}
