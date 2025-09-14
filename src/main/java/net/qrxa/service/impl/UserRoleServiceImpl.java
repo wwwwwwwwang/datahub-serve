@@ -7,7 +7,6 @@ import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.mapper.UserRoleMapper;
 import net.qrxa.model.entity.UserRole;
-import net.qrxa.service.RoleService;
 import net.qrxa.service.UserRoleService;
 import org.springframework.stereotype.Service;
 
@@ -18,9 +17,6 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class UserRoleServiceImpl extends BaseServiceImpl<UserRoleMapper, UserRole> implements UserRoleService {
-
-    private final RoleService roleService;
-
 
     @Override
     public List<Long> getUserRolesByUserId(Long userId) {
