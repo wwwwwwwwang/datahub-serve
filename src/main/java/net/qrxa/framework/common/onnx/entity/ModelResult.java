@@ -154,18 +154,15 @@ public class ModelResult<T> implements Serializable {
      * 
      * <p>提供便捷的方式创建图像分类结果，自动设置resultType为CLASSIFICATION。</p>
      * 
-     * @param imgPath 结果图片路径
      * @param results 分类结果列表
      * @return 分类结果对象
      * @throws IllegalArgumentException 如果参数为null
      */
-    public static ModelResult<List<ClassScore>> forClassification(String imgPath, List<ClassScore> results) {
-        ServiceAssert.notNull(imgPath, "图片路径不能为null");
+    public static ModelResult<List<ClassScore>> forClassification(List<ClassScore> results) {
         ServiceAssert.notNull(results, "分类结果不能为null");
         
         return ModelResult.<List<ClassScore>>builder()
                 .resultType(ResultType.CLASSIFICATION)
-                .imgPath(imgPath)
                 .results(results)
                 .build();
     }

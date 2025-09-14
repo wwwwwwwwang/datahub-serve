@@ -345,7 +345,7 @@ public class ClassificationServiceImpl implements ClassificationService {
                 log.info("分类完成 - 预测类别: {}, 置信度: {:.4f}", predictedClass, maxProb);
 
                 // 9. 构建结果
-                return ModelResult.forClassification(imagePath, topKResults);
+                return ModelResult.forClassification(topKResults);
             }
 
         } catch (Exception e) {
