@@ -65,8 +65,8 @@ public class ModelController extends BaseController {
      * 获取模型详情
      */
     @Operation(summary = "获取模型详情", description = "根据模型ID获取详细信息")
-    @GetMapping("/{id}")
-    public Result<ModelResponse> getById(
+    @GetMapping("/detail/{id}")
+    public Result<ModelResponse> detail(
             @Parameter(description = "模型ID") @PathVariable Long id) {
         return success(modelService.getModelById(id));
     }
