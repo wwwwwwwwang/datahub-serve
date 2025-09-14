@@ -116,6 +116,7 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
                     .eq(Objects.nonNull(queryRequest.getInputType()), Model::getInputType, queryRequest.getInputType())
                     .eq(Objects.nonNull(queryRequest.getOutputType()), Model::getOutputType, queryRequest.getOutputType())
                     .eq(Objects.nonNull(queryRequest.getStatus()), Model::getStatus, queryRequest.getStatus())
+                    .like(StrUtil.isNotBlank(queryRequest.getFeatures()), Model::getFeatures, queryRequest.getFeatures())
                     .orderByDesc(Model::getId);
         }
         return page(page, wrapper);
@@ -204,6 +205,7 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
         model.setSystemPrompt(updateRequest.getSystemPrompt());
         model.setImagePrompt(updateRequest.getImagePrompt());
         model.setStatus(updateRequest.getStatus());
+        model.setFeatures(updateRequest.getFeatures());
         model.setVersion(existModel.getVersion());
 
         ServiceAssert.state(updateById(model), ErrorCode.OPERATION_FAILURE.code(), "数据已被他人修改，请刷新后重试");

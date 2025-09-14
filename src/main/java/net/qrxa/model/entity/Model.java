@@ -70,4 +70,11 @@ public class Model extends BaseEntity {
      */
     @Schema(description = "模型状态")
     private ModelStatus status;
+
+    /**
+     * 模型标签特征
+     * 多个标签用逗号分隔，如：aaa,bbb,ccc
+     */
+    @Schema(description = "模型标签特征", example = "目标检测,YOLOv8,高精度")
+    private String features;
 }

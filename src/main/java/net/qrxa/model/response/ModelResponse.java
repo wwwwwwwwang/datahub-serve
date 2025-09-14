@@ -27,7 +27,7 @@ public class ModelResponse {
     private String path;
 
     @Schema(description = "模型描述", example = "YOLOv8目标检测模型")
-    private String desc;
+    private String description;
 
     @Schema(description = "模型输入类型", example = "2")
     private DataType inputType;
@@ -58,4 +58,7 @@ public class ModelResponse {
 
     @Schema(description = "版本号")
     private Integer version;
+
+    @Schema(description = "模型标签特征", example = "目标检测,YOLOv8,高精度")
+    private String features;
 }

@@ -26,4 +26,7 @@ public class ModelQueryRequest {
 
     @Schema(description = "模型状态", example = "ONLINE")
     private ModelStatus status;
+
+    @Schema(description = "模型标签特征，支持模糊查询", example = "目标检测")
+    private String features;
 }

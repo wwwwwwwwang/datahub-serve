@@ -50,4 +50,8 @@ public class ModelUpdateRequest {
 
     @Schema(description = "模型状态", example = "ONLINE")
     private ModelStatus status;
+
+    @Size(max = 500, message = "模型标签长度不能超过500个字符")
+    @Schema(description = "模型标签特征", example = "目标检测,YOLOv8,高精度")
+    private String features;
 }
