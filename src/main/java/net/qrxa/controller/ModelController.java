@@ -129,4 +129,16 @@ public class ModelController extends BaseController {
         List<Model> models = modelService.getOnlineModels();
         return success(models);
     }
+
+    /**
+     * 手动保存检测记录
+     * 由前端触发保存检测记录
+     */
+    @Log(title = "保存检测记录", businessType = BusinessType.OTHER)
+    @Operation(summary = "保存检测记录", description = "手动保存模型检测记录")
+    @PostMapping("/save-detect-log")
+    public Result<Void> saveDetectLog(@Valid @RequestBody SaveDetectLogRequest saveRequest) {
+        modelService.saveDetectLog(saveRequest);
+        return success("检测记录保存成功");
+    }
 }
