@@ -21,7 +21,7 @@ import javax.validation.constraints.NotNull;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
-@TableName("user_feedback")
+@TableName("sys_user_feedback")
 @Schema(description = "用户反馈信息")
 public class UserFeedback extends BaseEntity {
 
