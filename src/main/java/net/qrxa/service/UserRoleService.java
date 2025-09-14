@@ -18,13 +18,4 @@ public interface UserRoleService extends BaseService<UserRole> {
      * 当前用户是否拥有指定角色
      */
     boolean hasRole(Long userId, Long roleId);
-
-    /**
-     * 根据角色编码为用户分配角色
-     *
-     * @param userId   用户ID
-     * @param roleCode 角色编码
-     * @return 是否分配成功
-     */
-    boolean assignRoleByCode(Long userId, String roleCode);
 }

@@ -71,4 +71,14 @@ public interface RoleService extends BaseService<Role> {
      * @return 是否已分配
      */
     boolean hasUsers(Long roleId);
+
+
+    /**
+     * 根据角色编码为用户分配角色
+     *
+     * @param userId   用户ID
+     * @param roleCode 角色编码
+     * @return 是否分配成功
+     */
+    boolean assignRoleByCode(Long userId, String roleCode);
 }

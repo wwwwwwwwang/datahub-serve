@@ -274,6 +274,51 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role> implement
         if (StrUtil.isBlank(code)) {
             return null;
         }
-        return getOne(Wrappers.<Role>lambdaQuery().eq(Role::getCode, code));
+        return getOne(Wrappers.lambdaQuery(Role.class).eq(Role::getCode, code));
+    }
+
+    /**
+     * 根据角色编码为用户分配角色
+     *
+     * @param userId   用户ID
+     * @param roleCode 角色编码
+     * @return 是否分配成功
+     */
+    @Override
+    public boolean assignRoleByCode(Long userId, String roleCode) {
+        if (userId == null || roleCode == null || roleCode.trim().isEmpty()) {
+            log.warn("用户ID或角色编码为空，无法分配角色");
+            return false;
+        }
+
+        try {
+            // 根据角色编码查找角色
+            Role role = getByCode(roleCode);
+            if (role == null) {
+                log.warn("角色编码[{}]对应的角色不存在，用户[{}]未分配角色", roleCode, userId);
+                return false;
+            }
+
+            // 检查用户是否已经拥有该角色
+            if (userRoleService.hasRole(userId, role.getId())) {
+                log.info("用户[{}]已拥有角色[{}]，无需重复分配", userId, roleCode);
+                return true;
+            }
+
+            // 创建用户角色关联
+            UserRole userRole = new UserRole(userId, role.getId());
+            boolean saved = userRoleService.save(userRole);
+
+            if (saved) {
+                log.info("用户[{}]已成功分配角色[{}]", userId, roleCode);
+                return true;
+            } else {
+                log.error("用户[{}]分配角色[{}]失败", userId, roleCode);
+                return false;
+            }
+        } catch (Exception e) {
+            log.error("为用户[{}]分配角色[{}]时发生异常", userId, roleCode, e);
+            return false;
+        }
     }
 }
