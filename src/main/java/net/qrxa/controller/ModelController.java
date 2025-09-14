@@ -37,7 +37,7 @@ public class ModelController extends BaseController {
 
     @Log(title = "与大模型对话", businessType = BusinessType.OTHER)
     @Operation(summary = "与大模型对话")
-    @PostMapping
+    @PostMapping("/chat")
     public Result<String> chat(@RequestBody DetectRequest request) {
         return Result.buildSuccess(modelService.chat(request.getModelId(), request.getImgPath()));
     }
