@@ -2,7 +2,6 @@ package net.qrxa.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -24,6 +23,7 @@ import net.qrxa.model.enums.ModelStatus;
 import net.qrxa.model.request.ModelCreateRequest;
 import net.qrxa.model.request.ModelQueryRequest;
 import net.qrxa.model.request.ModelUpdateRequest;
+import net.qrxa.model.request.SaveDetectLogRequest;
 import net.qrxa.model.response.ModelResponse;
 import net.qrxa.service.ModelCheckLogService;
 import net.qrxa.service.ModelService;
@@ -118,23 +118,7 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
             result = detectionService.detect(model.getPath(), imagePath);
         }
 
-        // 保存检测记录
-        if (Objects.nonNull(result)) {
-            try {
-                String outputJson = JSONUtil.toJsonStr(result);
-
-                modelCheckLogService.recordModelCheckLog(
-                        model.getName(),
-                        model.getPath(),
-                        imagePath,
-                        outputJson,
-                        result.getImgPath()
-                );
-            } catch (Exception e) {
-                log.error("保存模型检测记录失败", e);
-                // 不抛出异常，避免影响检测结果返回
-            }
-        }
+        // 检测记录保存已改为前端手动触发，此处不再自动保存
         
         return result;
     }
@@ -312,5 +296,39 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
         List<Model> models = list(wrapper);
         log.info("获取上线模型列表，共{}个模型", models.size());
         return models;
+    }
+
+    /**
+     * 手动保存检测记录
+     * 由前端触发保存检测记录
+     *
+     * @param saveRequest 保存检测记录请求
+     */
+    @Override
+    @Transactional
+    public void saveDetectLog(SaveDetectLogRequest saveRequest) {
+        ServiceAssert.notNull(saveRequest, "保存请求不能为空");
+        ServiceAssert.notNull(saveRequest.getModelId(), "模型ID不能为空");
+        ServiceAssert.notEmpty(saveRequest.getImgPath(), "检测图片路径不能为空");
+        ServiceAssert.notEmpty(saveRequest.getDetectResult(), "检测结果不能为空");
+
+        // 校验模型是否存在
+        Model model = getById(saveRequest.getModelId());
+        ServiceAssert.notNull(model, "模型不存在");
+
+        try {
+            // 保存检测记录
+            modelCheckLogService.recordModelCheckLog(
+                    model.getName(),
+                    model.getPath(),
+                    saveRequest.getImgPath(),
+                    saveRequest.getDetectResult(),
+                    saveRequest.getResultImagePath()
+            );
+            log.info("检测记录保存成功 - 模型[{}], 图片[{}]", model.getName(), saveRequest.getImgPath());
+        } catch (Exception e) {
+            log.error("保存检测记录失败 - 模型[{}], 图片[{}]", model.getName(), saveRequest.getImgPath(), e);
+            throw new RuntimeException("保存检测记录失败", e);
+        }
     }
 }

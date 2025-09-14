@@ -12,6 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.cache.service.ResourceCacheService;
 import net.qrxa.framework.common.constants.SystemConstants;
 import net.qrxa.framework.common.enums.ErrorCode;
+import net.qrxa.framework.common.security.entity.LoginUser;
+import net.qrxa.framework.common.security.utils.SecurityUtils;
 import net.qrxa.framework.common.utils.IP2RegionUtils;
 import net.qrxa.framework.common.utils.IpUtils;
 import net.qrxa.framework.common.utils.ServiceAssert;
@@ -26,8 +28,6 @@ import net.qrxa.model.entity.User;
 import net.qrxa.model.entity.UserRole;
 import net.qrxa.model.enums.Status;
 import net.qrxa.model.request.RegisterRequest;
-import net.qrxa.framework.common.security.entity.LoginUser;
-import net.qrxa.framework.common.security.utils.SecurityUtils;
 import net.qrxa.service.RoleService;
 import net.qrxa.service.UserRoleService;
 import net.qrxa.service.UserService;
@@ -179,10 +179,17 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
         user.setUsername(registerRequest.getUsername());
         user.setPassword(SecurityUtils.getPasswordEncoder().encode(registerRequest.getPassword()));
         user.setEmail(registerRequest.getEmail());
-        // 设置默认值
-        user.setStatus(Status.LOCKED);
+        // 设置默认值 - 注册后默认为启用状态
+        user.setStatus(Status.ENABLED);
         // 保存用户
         ServiceAssert.state(save(user), "用户注册失败");
+
+        // 分配默认角色ROLE_COMMON
+        boolean roleAssigned = userRoleService.assignRoleByCode(user.getId(), SystemConstants.ROLE_COMMON);
+        if (!roleAssigned) {
+            log.warn("用户[{}]分配默认角色[{}]失败", user.getUsername(), SystemConstants.ROLE_COMMON);
+        }
+        
         // 记录注册日志
         log.info("用户[{}]注册成功，IP: {}", user.getUsername(), IpUtils.getIpAddr());
     }

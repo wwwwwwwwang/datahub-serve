@@ -39,6 +39,11 @@ public interface SystemConstants {
      * 超级管理员角色编码
      */
     String ROLE_ADMIN = "sys_admin";
+
+    /**
+     * 普通角色编码
+     */
+    String ROLE_COMMON = "common";
     /**
      * 超级管理员角色ID
      */

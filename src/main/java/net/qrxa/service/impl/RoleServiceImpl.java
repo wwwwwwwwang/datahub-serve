@@ -1,10 +1,13 @@
 package net.qrxa.service.impl;
 
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import net.qrxa.framework.common.constants.SystemConstants;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.cache.service.ResourceCacheService;
+import net.qrxa.framework.common.constants.SystemConstants;
 import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.mapper.RoleMapper;
@@ -13,17 +16,14 @@ import net.qrxa.model.entity.RolePermission;
 import net.qrxa.model.entity.UserRole;
 import net.qrxa.model.enums.Status;
 import net.qrxa.service.RolePermissionService;
-import net.qrxa.service.UserRoleService;
 import net.qrxa.service.RoleService;
+import net.qrxa.service.UserRoleService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import lombok.RequiredArgsConstructor;
-import cn.hutool.core.util.StrUtil;
 
-import java.util.*;
 import java.io.Serializable;
+import java.util.List;
 import java.util.stream.Collectors;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * 角色服务实现类
@@ -261,5 +261,19 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role> implement
         return userRoleService.lambdaQuery()
                 .eq(UserRole::getRoleId, roleId)
                 .exists();
+    }
+
+    /**
+     * 根据角色编码查找角色
+     *
+     * @param code 角色编码
+     * @return 角色信息
+     */
+    @Override
+    public Role getByCode(String code) {
+        if (StrUtil.isBlank(code)) {
+            return null;
+        }
+        return getOne(Wrappers.<Role>lambdaQuery().eq(Role::getCode, code));
     }
 }

@@ -57,6 +57,14 @@ public interface RoleService extends BaseService<Role> {
     boolean updateStatus(Long id, Status status);
 
     /**
+     * 根据角色编码获取角色
+     *
+     * @param code 角色编码
+     * @return 角色
+     */
+    Role getByCode(String code);
+
+    /**
      * 检查角色是否已分配给用户
      *
      * @param roleId 角色ID
