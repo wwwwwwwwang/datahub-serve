@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.qrxa.framework.common.security.utils.SecurityUtils;
 import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.mapper.ModelCheckLogMapper;
@@ -41,6 +42,10 @@ public class ModelCheckLogServiceImpl extends BaseServiceImpl<ModelCheckLogMappe
     public Page<ModelCheckLog> pageModelCheckLogs(Page<ModelCheckLog> page, ModelCheckLogQueryRequest queryRequest) {
         LambdaQueryWrapper<ModelCheckLog> wrapper = Wrappers.lambdaQuery();
         if (Objects.nonNull(queryRequest)) {
+            // 如果角色非管理员，则只能查看自己创建的记录
+            if (!SecurityUtils.isAdmin()) {
+                wrapper.eq(ModelCheckLog::getCreateBy, SecurityUtils.getCurrentUserId());
+            }
             wrapper.like(StrUtil.isNotBlank(queryRequest.getModelName()), ModelCheckLog::getModelName, queryRequest.getModelName())
                     .like(StrUtil.isNotBlank(queryRequest.getModelPath()), ModelCheckLog::getModelPath, queryRequest.getModelPath())
                     .ge(Objects.nonNull(queryRequest.getStartTime()), ModelCheckLog::getCreateTime, queryRequest.getStartTime())
