@@ -168,17 +168,17 @@ public class UserFeedbackServiceImpl extends BaseServiceImpl<UserFeedbackMapper,
     }
 
     /**
-     * 更新反馈状态
-     * 用于管理员处理反馈，更新处理状态和添加回复
+     * 处理反馈
+     * 管理员处理用户反馈，设置处理状态并添加处理回复
      * 支持状态流转：待处理 -> 已解决/已忽略
      *
-     * @param request 反馈状态更新请求，包含反馈ID、新状态和回复内容
+     * @param request 反馈处理请求，包含反馈ID、处理结果状态和管理员回复
      * @throws ServiceException 当反馈不存在时抛出
      */
     @Override
-    public void updateFeedbackStatus(UserFeedbackStatusUpdateRequest request) {
+    public void processFeedback(UserFeedbackStatusUpdateRequest request) {
         // 参数验证
-        ServiceAssert.notNull(request, "反馈状态更新请求不能为空");
+        ServiceAssert.notNull(request, "反馈处理请求不能为空");
         ServiceAssert.notNull(request.getId(), "反馈ID不能为空");
         ServiceAssert.notNull(request.getStatus(), "反馈状态不能为空");
 
@@ -192,6 +192,6 @@ public class UserFeedbackServiceImpl extends BaseServiceImpl<UserFeedbackMapper,
             feedback.setReply(request.getReply());
         }
 
-        ServiceAssert.isTrue(updateById(feedback), "状态更新失败");
+        ServiceAssert.isTrue(updateById(feedback), "反馈处理失败");
     }
 }

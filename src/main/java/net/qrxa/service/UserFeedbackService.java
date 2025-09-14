@@ -72,12 +72,12 @@ public interface UserFeedbackService extends BaseService<UserFeedback> {
     void removeFeedback(Long id);
 
     /**
-     * 更新反馈状态
-     * 用于管理员处理反馈，更新处理状态和添加回复
+     * 处理反馈
+     * 管理员处理用户反馈，设置处理状态并添加处理回复
      * 支持状态流转：待处理 -> 已解决/已忽略
      *
-     * @param request 反馈状态更新请求，包含反馈ID、新状态和回复内容
+     * @param request 反馈处理请求，包含反馈ID、处理结果状态和管理员回复
      * @throws net.qrxa.framework.common.exception.base.ServiceException 当反馈不存在时抛出
      */
-    void updateFeedbackStatus(UserFeedbackStatusUpdateRequest request);
+    void processFeedback(UserFeedbackStatusUpdateRequest request);
 }

@@ -94,14 +94,14 @@ public class UserFeedbackController extends BaseController {
     }
 
     /**
-     * 更新反馈状态
+     * 处理反馈
      */
-    @Operation(summary = "更新反馈状态", description = "管理员处理反馈，更新状态和回复")
-    @PutMapping("/status")
-    @Log(title = "更新反馈状态")
-    public Result<Void> updateStatus(
-            @Parameter(description = "反馈状态更新请求") @Validated @RequestBody UserFeedbackStatusUpdateRequest request) {
-        userFeedbackService.updateFeedbackStatus(request);
-        return success(String.format("反馈%s成功", request.getStatus().getDesc()));
+    @Operation(summary = "处理反馈", description = "管理员处理用户反馈，设置处理状态并添加处理回复")
+    @PutMapping("/process-feedback")
+    @Log(title = "处理反馈")
+    public Result<Void> processFeedback(
+            @Parameter(description = "反馈处理请求") @Validated @RequestBody UserFeedbackStatusUpdateRequest request) {
+        userFeedbackService.processFeedback(request);
+        return success("反馈处理成功");
     }
 }
