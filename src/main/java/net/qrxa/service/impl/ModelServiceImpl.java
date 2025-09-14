@@ -12,6 +12,9 @@ import net.qrxa.framework.common.enums.ErrorCode;
 import net.qrxa.framework.common.onnx.entity.ModelResult;
 import net.qrxa.framework.common.onnx.service.ClassificationService;
 import net.qrxa.framework.common.onnx.service.DetectionService;
+import net.qrxa.framework.common.openai.entity.Message;
+import net.qrxa.framework.common.openai.service.OpenAiService;
+import net.qrxa.framework.common.storage.properties.StorageProperties;
 import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.mapper.ModelMapper;
@@ -55,6 +58,41 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
      * 模型检测记录服务
      */
     private final ModelCheckLogService modelCheckLogService;
+
+    /**
+     * OpenAI服务
+     */
+    private final OpenAiService openAiService;
+
+    /**
+     * 存储配置
+     */
+    private final StorageProperties storageProperties;
+
+    /**
+     * AI检测
+     *
+     * @param modelId   模型ID
+     * @param imagePath 图片路径
+     * @return 检测结果
+     */
+    @Override
+    public String chat(Long modelId, String imagePath) {
+        // 校验模型是否存在
+        Model model = getById(modelId);
+        ServiceAssert.notNull(model, "模型不存在");
+        ServiceAssert.state(Objects.equals(model.getStatus(), ModelStatus.ONLINE), "模型未上线");
+        // AI检测参数
+        Message message = new Message();
+        // 补全图片路径
+        message.setImageUrl(storageProperties.getFileUrl(imagePath));
+        // 补全系统提示词
+        message.setSystemPrompt(model.getSystemPrompt());
+        // 补全图片提示词
+        message.setImagePrompt(model.getImagePrompt());
+        // AI检测
+        return openAiService.chat(message);
+    }
 
     /**
      * 模型检测

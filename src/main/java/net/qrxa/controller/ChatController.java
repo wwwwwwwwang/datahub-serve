@@ -1,17 +1,8 @@
 package net.qrxa.controller;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import net.qrxa.framework.common.annotation.Log;
-import net.qrxa.framework.common.openai.entity.Message;
-import net.qrxa.framework.common.openai.service.OpenAiService;
-import net.qrxa.framework.common.storage.properties.StorageProperties;
-import net.qrxa.framework.config.web.protocol.Result;
-import net.qrxa.model.enums.BusinessType;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,14 +20,5 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class ChatController {
 
-    private final OpenAiService openAiService;
-    private final StorageProperties storageProperties;
 
-    @Log(title = "与大模型对话", businessType = BusinessType.OTHER)
-    @Operation(summary = "与大模型对话")
-    @PostMapping
-    public Result<String> detect(@RequestBody Message message) {
-        message.setImageUrl(storageProperties.getFileUrl(message.getImageUrl()));
-        return Result.buildSuccess(openAiService.chat(message));
-    }
 }

@@ -23,6 +23,15 @@ public interface ModelService extends BaseService<Model> {
 
 
     /**
+     * AI检测
+     *
+     * @param modelId   模型ID
+     * @param imagePath 图片路径
+     * @return 检测结果
+     */
+    String chat(Long modelId, String imagePath);
+
+    /**
      * 模型检测
      *
      * @param modelId   模型ID

@@ -142,8 +142,12 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
             throw new ServiceException("消息不能为空");
         }
 
-        if (!StringUtils.hasText(message.getContent())) {
-            throw new ServiceException("消息内容不能为空");
+        if (!StringUtils.hasText(message.getSystemPrompt())) {
+            throw new ServiceException("系统提示词不能为空");
+        }
+
+        if (!StringUtils.hasText(message.getImagePrompt())) {
+            throw new ServiceException("图片提示词不能为空");
         }
 
         // 如果有图片URL，验证其有效性
@@ -175,10 +179,10 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
         List<ChatMessage> chatMessages = new ArrayList<>();
 
         // 添加系统提示词
-        if (StringUtils.hasText(properties.getSystemPrompt())) {
+        if (StringUtils.hasText(message.getSystemPrompt())) {
             ChatMessage systemMessage = ChatMessage.builder()
                     .role(ChatMessageRole.SYSTEM)
-                    .content(properties.getSystemPrompt())
+                    .content(message.getSystemPrompt())
                     .build();
             chatMessages.add(systemMessage);
         }
@@ -204,7 +208,7 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
             // 纯文本消息
             return ChatMessage.builder()
                     .role(ChatMessageRole.USER)
-                    .content(message.getContent())
+                    .content(message.getImagePrompt())
                     .build();
         }
     }
@@ -227,9 +231,7 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
         multiContent.add(imageContent);
 
         // 添加文本内容
-        String textContent = StringUtils.hasText(properties.getImagePrompt()) ?
-                properties.getImagePrompt().replace("{parasite}", message.getContent()) :
-                message.getContent();
+        String textContent = message.getImagePrompt();
 
         ChatCompletionContentPart textPart = ChatCompletionContentPart.builder()
                 .type("text")

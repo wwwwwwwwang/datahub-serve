@@ -35,11 +35,18 @@ public class ModelController extends BaseController {
 
     private final ModelService modelService;
 
+    @Log(title = "与大模型对话", businessType = BusinessType.OTHER)
+    @Operation(summary = "与大模型对话")
+    @PostMapping
+    public Result<String> chat(@RequestBody DetectRequest request) {
+        return Result.buildSuccess(modelService.chat(request.getModelId(), request.getImgPath()));
+    }
+
     @Log(title = "模型检测", businessType = BusinessType.OTHER)
     @Operation(summary = "模型检测")
     @PostMapping("/detect")
-    public Result<ModelResult<?>> detect(@Valid @RequestBody DetectRequest detectRequest) {
-        ModelResult<?> result = modelService.detect(detectRequest.getModelId(), detectRequest.getImgPath());
+    public Result<ModelResult<?>> detect(@Valid @RequestBody DetectRequest request) {
+        ModelResult<?> result = modelService.detect(request.getModelId(), request.getImgPath());
         return success(result);
     }
 

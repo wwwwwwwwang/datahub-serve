@@ -13,14 +13,22 @@ import lombok.Data;
 @Data
 @Schema(description = "聊天内容")
 public class Message {
+
+    /**
+     * 系统提示词
+     */
+    @Schema(description = "系统提示词")
+    private String systemPrompt;
+
+    /**
+     * 图片提示词
+     */
+    @Schema(description = "图片提示词")
+    private String imagePrompt;
+
     /**
      * 图片地址
      */
     @Schema(description = "图片地址")
     private String imageUrl;
-    /**
-     * 寄生虫
-     */
-    @Schema(description = "寄生虫")
-    private String content;
 }

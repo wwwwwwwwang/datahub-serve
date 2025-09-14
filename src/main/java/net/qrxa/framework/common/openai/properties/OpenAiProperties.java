@@ -4,6 +4,8 @@ import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.io.Serializable;
+
 /**
  * 本地存储属性配置
  *
@@ -16,15 +18,20 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "qrxa.openai")
 @Data
 @Slf4j
-public class OpenAiProperties {
+public class OpenAiProperties implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
     /**
      * apiKey
      */
     private String apiKey;
+
     /**
      * modelID
      */
     private String modelId;
+
     /**
      * thinking 深度思考模式
      * enabled 开启
@@ -32,14 +39,6 @@ public class OpenAiProperties {
      * auto  自动
      */
     private String thinking;
-    /**
-     * 系统提示词
-     */
-    private String systemPrompt;
-    /**
-     * 图片提示词
-     */
-    private String imagePrompt;
 
     /**
      * 连接池对象
