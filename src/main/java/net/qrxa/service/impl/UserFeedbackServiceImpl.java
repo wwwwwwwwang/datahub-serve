@@ -170,10 +170,13 @@ public class UserFeedbackServiceImpl extends BaseServiceImpl<UserFeedbackMapper,
     /**
      * 处理反馈
      * 管理员处理用户反馈，设置处理状态并添加处理回复
+     * 业务规则：
+     * 1. 只有待处理状态的反馈才能被处理
+     * 2. 处理时状态只能设置为已解决或已忽略
      * 支持状态流转：待处理 -> 已解决/已忽略
      *
-     * @param request 反馈处理请求，包含反馈ID、处理结果状态和管理员回复
-     * @throws ServiceException 当反馈不存在时抛出
+     * @param request 反馈处理请求，包含反馈ID、处理结果状态(RESOLVED/IGNORED)和管理员回复
+     * @throws ServiceException 当反馈不存在、状态不允许处理或传入状态无效时抛出
      */
     @Override
     public void processFeedback(UserFeedbackStatusUpdateRequest request) {
@@ -182,10 +185,19 @@ public class UserFeedbackServiceImpl extends BaseServiceImpl<UserFeedbackMapper,
         ServiceAssert.notNull(request.getId(), "反馈ID不能为空");
         ServiceAssert.notNull(request.getStatus(), "反馈状态不能为空");
 
+        // 校验传入的状态只能是已解决或已忽略
+        ServiceAssert.isTrue(FeedbackStatus.RESOLVED.equals(request.getStatus()) ||
+                        FeedbackStatus.IGNORED.equals(request.getStatus()),
+                "处理反馈时状态只能设置为已解决或已忽略，当前传入状态为：" + request.getStatus().getDesc());
+
         // 查询反馈是否存在
         UserFeedback feedback = getById(request.getId());
         ServiceAssert.notNull(feedback, "反馈不存在");
 
+        // 校验反馈状态，只有待处理的反馈才能被处理
+        ServiceAssert.isTrue(FeedbackStatus.PENDING.equals(feedback.getStatus()),
+                "只有待处理状态的反馈才能被处理，当前状态为：" + feedback.getStatus().getDesc());
+        
         // 更新状态和回复
         feedback.setStatus(request.getStatus());
         if (StringUtils.hasText(request.getReply())) {

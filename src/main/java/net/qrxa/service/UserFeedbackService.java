@@ -74,10 +74,13 @@ public interface UserFeedbackService extends BaseService<UserFeedback> {
     /**
      * 处理反馈
      * 管理员处理用户反馈，设置处理状态并添加处理回复
+     * 业务规则：
+     * 1. 只有待处理状态的反馈才能被处理
+     * 2. 处理时状态只能设置为已解决或已忽略
      * 支持状态流转：待处理 -> 已解决/已忽略
      *
-     * @param request 反馈处理请求，包含反馈ID、处理结果状态和管理员回复
-     * @throws net.qrxa.framework.common.exception.base.ServiceException 当反馈不存在时抛出
+     * @param request 反馈处理请求，包含反馈ID、处理结果状态(RESOLVED/IGNORED)和管理员回复
+     * @throws net.qrxa.framework.common.exception.base.ServiceException 当反馈不存在、状态不允许处理或传入状态无效时抛出
      */
     void processFeedback(UserFeedbackStatusUpdateRequest request);
 }
