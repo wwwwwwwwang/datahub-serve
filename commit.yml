@@ -3,30 +3,33 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid 'ebb35390c0e4baff241fff26e172004b7a10cf9c'
-    oldFile: !uuid 'f7c4a3fc9b77d0c7e2dcaf47c93365faa570d63a'
+    newFile: !uuid '01bcbd154a427b72f9c47a695c1bea3f85d741f0'
+    oldFile: !uuid 'ebb35390c0e4baff241fff26e172004b7a10cf9c'
   /src/main:
-    newFile: !uuid 'd2cfd6226cbe577e9a34f5dc535edefcdbd5d601'
-    oldFile: !uuid '79021f3a43f882c5ff865787285ba4cedf47ccb9'
+    newFile: !uuid 'ce485982425ec58af5ff51d853839cb6c0998111'
+    oldFile: !uuid 'd2cfd6226cbe577e9a34f5dc535edefcdbd5d601'
   /src/main/java:
-    newFile: !uuid '9173ab4d53661412e1a58067282c3fbace091b74'
-    oldFile: !uuid 'd93043f46f5d3ac6eada6365ee6c6b019c7b8770'
+    newFile: !uuid 'dfd094147de2a1c0cdeebb6495f8efef30cc674e'
+    oldFile: !uuid '9173ab4d53661412e1a58067282c3fbace091b74'
   /src/main/java/net:
-    newFile: !uuid '59e0519459c0ae74a9aab57ced4ced67e63d7556'
-    oldFile: !uuid '9c6c520f1df3b0a134dcfc335bf1418f3d132065'
+    newFile: !uuid '1ac63237dbfa3e48f08fbb876035aef5e71940b3'
+    oldFile: !uuid '59e0519459c0ae74a9aab57ced4ced67e63d7556'
   /src/main/java/net/qrxa:
-    newFile: !uuid '8cb078d8141e4636994db58dbad78bdaaea3a8bd'
-    oldFile: !uuid 'c41932652f48b9f816f5f5f0fceb05501d141dc3'
-  /src/main/java/net/qrxa/model:
-    newFile: !uuid 'ae490db5438c9a1a7071175ec45d5ea70240b12b'
-    oldFile: !uuid 'd412bce011bfe953836cce8d0e3e6d33b232427a'
-  /src/main/java/net/qrxa/model/request:
-    newFile: !uuid '2232d3d4b17e2d61f8e086618d38d9d1d60646b5'
-    oldFile: !uuid 'dec8848333c9007251cc67d72bee68e02643bd1e'
-  /src/main/java/net/qrxa/model/request/AddBlacklistRequest.java:
+    newFile: !uuid '515409ec48275bbcf016c234007c2ef70e65a901'
+    oldFile: !uuid '8cb078d8141e4636994db58dbad78bdaaea3a8bd'
+  /src/main/java/net/qrxa/mapper:
+    newFile: !uuid 'a6e334cc18aa48349252c3fa0d28b43cab847b07'
+    oldFile: !uuid 'dfd3dac4fcb1a43e145f08f12b2cb874d0df12c9'
+  /src/main/java/net/qrxa/mapper/EmailBlacklistMapper.java:
     newFile: null
-    oldFile: !uuid '7c4771308bc20ea94cda718c79d0e8d5006de62f'
-gitCommitId: !uuid '3d7e22e90a3f2364ad5d6a639e86fdc9c4dbdb1c'
+    oldFile: !uuid 'fc28c8508c9baf5b3a5119655e41a635e7a8ada5'
+  /src/main/java/net/qrxa/mapper/EmailLimitMapper.java:
+    newFile: null
+    oldFile: !uuid 'b6381e83d4ec9d82180d3bf2b4fd602f69757246'
+  /src/main/java/net/qrxa/mapper/EmailRecordMapper.java:
+    newFile: null
+    oldFile: !uuid 'ac950def7635c3e603ba1e4a9a1d136beda0a550'
+gitCommitId: !uuid '8a3953bf62d3f81162604506b30f2e9361c7070b'
 renames: {
   }
-revisionId: 85
+revisionId: 86
