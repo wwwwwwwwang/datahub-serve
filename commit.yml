@@ -3,36 +3,30 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid 'f7c4a3fc9b77d0c7e2dcaf47c93365faa570d63a'
-    oldFile: !uuid 'a0173f80804d9b2280c370258089bf47bc384c99'
+    newFile: !uuid 'ebb35390c0e4baff241fff26e172004b7a10cf9c'
+    oldFile: !uuid 'f7c4a3fc9b77d0c7e2dcaf47c93365faa570d63a'
   /src/main:
-    newFile: !uuid '79021f3a43f882c5ff865787285ba4cedf47ccb9'
-    oldFile: !uuid '2982dbf514a2b581b09d4b568b17c609c0921ba2'
+    newFile: !uuid 'd2cfd6226cbe577e9a34f5dc535edefcdbd5d601'
+    oldFile: !uuid '79021f3a43f882c5ff865787285ba4cedf47ccb9'
   /src/main/java:
-    newFile: !uuid 'd93043f46f5d3ac6eada6365ee6c6b019c7b8770'
-    oldFile: !uuid '37d775494ad4a287e6070bb6f66a2d7d99417ce5'
+    newFile: !uuid '9173ab4d53661412e1a58067282c3fbace091b74'
+    oldFile: !uuid 'd93043f46f5d3ac6eada6365ee6c6b019c7b8770'
   /src/main/java/net:
-    newFile: !uuid '9c6c520f1df3b0a134dcfc335bf1418f3d132065'
-    oldFile: !uuid 'e28e16997a4cf9ee472e6d8dacdf15ca6349f781'
+    newFile: !uuid '59e0519459c0ae74a9aab57ced4ced67e63d7556'
+    oldFile: !uuid '9c6c520f1df3b0a134dcfc335bf1418f3d132065'
   /src/main/java/net/qrxa:
-    newFile: !uuid 'c41932652f48b9f816f5f5f0fceb05501d141dc3'
-    oldFile: !uuid '44a3235e0a5becc157555df9a5657640a0ca6f3a'
+    newFile: !uuid '8cb078d8141e4636994db58dbad78bdaaea3a8bd'
+    oldFile: !uuid 'c41932652f48b9f816f5f5f0fceb05501d141dc3'
   /src/main/java/net/qrxa/model:
-    newFile: !uuid 'd412bce011bfe953836cce8d0e3e6d33b232427a'
-    oldFile: !uuid '68a6f2399c030a718d769ea404ac311bf821ac2a'
-  /src/main/java/net/qrxa/model/dto:
-    newFile: !uuid '78c4955059f4a36b62c4d8bcd5792890b2bdc936'
-    oldFile: !uuid '188868eda279cf94f20558218f5888ecf97ba641'
-  /src/main/java/net/qrxa/model/dto/EmailBlacklistDto.java:
+    newFile: !uuid 'ae490db5438c9a1a7071175ec45d5ea70240b12b'
+    oldFile: !uuid 'd412bce011bfe953836cce8d0e3e6d33b232427a'
+  /src/main/java/net/qrxa/model/request:
+    newFile: !uuid '2232d3d4b17e2d61f8e086618d38d9d1d60646b5'
+    oldFile: !uuid 'dec8848333c9007251cc67d72bee68e02643bd1e'
+  /src/main/java/net/qrxa/model/request/AddBlacklistRequest.java:
     newFile: null
-    oldFile: !uuid '41b4a92ce3078801f6958e003afe5f76f620de11'
-  /src/main/java/net/qrxa/model/dto/EmailLimitDto.java:
-    newFile: null
-    oldFile: !uuid 'b2027b1d1966ef01946c488df351a40c38980eae'
-  /src/main/java/net/qrxa/model/dto/EmailRecordDto.java:
-    newFile: null
-    oldFile: !uuid '39b637943686f79db454baafaf13a2a7aea699f9'
-gitCommitId: !uuid '7599ae47bb4960d440c4696cfbf7f344057299d7'
+    oldFile: !uuid '7c4771308bc20ea94cda718c79d0e8d5006de62f'
+gitCommitId: !uuid '3d7e22e90a3f2364ad5d6a639e86fdc9c4dbdb1c'
 renames: {
   }
-revisionId: 84
+revisionId: 85
