@@ -32,9 +32,9 @@ import java.util.concurrent.TimeUnit;
 @Component
 @RequiredArgsConstructor
 public class CaptchaVerificationService implements CodeVerificationService {
-    
-    private final VerificationProperties verificationProperties;
+
     private final RedisCache redisCache;
+    private final VerificationProperties verificationProperties;
 
     private static final Random RANDOM = new Random();
     

@@ -27,8 +27,8 @@ import org.springframework.context.annotation.EnableAspectJAutoProxy;
 @RequiredArgsConstructor
 public class VerificationAutoConfiguration {
 
-    private final VerificationProperties properties;
     private final RedisCache redisCache;
+    private final VerificationProperties properties;
 
     /**
      * 验证码安全切面
@@ -56,7 +56,7 @@ public class VerificationAutoConfiguration {
      */
     @Bean
     public CaptchaVerificationService captchaVerificationService() {
-        return new CaptchaVerificationService(properties, redisCache);
+        return new CaptchaVerificationService(redisCache, properties);
     }
 
     /**
