@@ -2,8 +2,6 @@ package net.qrxa.framework.common.verification;
 
 import lombok.RequiredArgsConstructor;
 import net.qrxa.framework.common.utils.RedisCache;
-import net.qrxa.framework.common.verification.aspect.VerificationSecurityAspect;
-import net.qrxa.framework.common.verification.aspect.VerifyCodeAspect;
 import net.qrxa.framework.common.verification.properties.VerificationProperties;
 import net.qrxa.framework.common.verification.service.impl.CaptchaVerificationService;
 import net.qrxa.framework.common.verification.service.impl.EmailVerificationService;
@@ -29,27 +27,6 @@ public class VerificationAutoConfiguration {
 
     private final RedisCache redisCache;
     private final VerificationProperties properties;
-
-    /**
-     * 验证码安全切面
-     * 统一处理黑名单检查和频率限制
-     */
-    @Bean
-    public VerificationSecurityAspect verificationSecurityAspect() {
-        return new VerificationSecurityAspect(redisCache, properties);
-    }
-
-    /**
-     * 验证码校验切面
-     * 处理@VerifyCode注解的自动校验
-     */
-    @Bean
-    public VerifyCodeAspect verifyCodeAspect(
-            CaptchaVerificationService captchaService,
-            EmailVerificationService emailService,
-            SmsVerificationService smsService) {
-        return new VerifyCodeAspect(captchaService, emailService, smsService);
-    }
 
     /**
      * 图形验证码服务
