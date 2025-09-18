@@ -17,7 +17,6 @@ import org.bytedeco.opencv.opencv_core.Mat;
 import org.bytedeco.opencv.opencv_core.Point;
 import org.bytedeco.opencv.opencv_core.Scalar;
 import org.bytedeco.opencv.opencv_core.Size;
-import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
@@ -34,7 +33,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * @Version 1.0
  **/
 @Slf4j
-@Service
 @RequiredArgsConstructor
 public class DetectionServiceImpl implements DetectionService {
 

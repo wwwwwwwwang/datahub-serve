@@ -14,7 +14,6 @@ import net.qrxa.framework.common.openai.properties.OpenAiProperties;
 import net.qrxa.framework.common.openai.service.OpenAiService;
 import okhttp3.ConnectionPool;
 import okhttp3.Dispatcher;
-import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import javax.annotation.PostConstruct;
@@ -31,7 +30,6 @@ import java.util.concurrent.TimeUnit;
  * @since 2025/9/11
  */
 @Slf4j
-@Service
 @RequiredArgsConstructor
 public class DouBaoOpenAiServiceImpl implements OpenAiService {
 

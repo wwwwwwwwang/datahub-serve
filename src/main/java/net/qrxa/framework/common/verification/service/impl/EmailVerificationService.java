@@ -11,7 +11,6 @@ import net.qrxa.framework.config.email.handler.EmailSender;
 import net.qrxa.model.enums.VerificationCodeType;
 import net.qrxa.model.request.VerificationCodeRequest;
 import net.qrxa.model.response.VerificationCodeResponse;
-import org.springframework.stereotype.Service;
 
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
@@ -26,7 +25,6 @@ import java.util.concurrent.TimeUnit;
  * @date 2024/01/01
  */
 @Slf4j
-@Service("emailVerificationService")
 @RequiredArgsConstructor
 public class EmailVerificationService implements CodeVerificationService {
 
