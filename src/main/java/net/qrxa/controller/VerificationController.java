@@ -80,11 +80,11 @@ public class VerificationController extends BaseController {
         switch (request.getAction()) {
             case LOGIN:
             case RESET_PASSWORD:
-            case CHANGE_EMAIL_OR_PHONE:
-                ServiceAssert.state(user != null, 
+                ServiceAssert.state(user != null,
                     ErrorCode.USER_NOT_FIND.code(), 
                     String.format("账号：%s 未找到关联账户", request.getAccount()));
                 break;
+            case CHANGE_EMAIL_OR_PHONE:
             case REGISTER:
                 ServiceAssert.state(user == null, 
                     ErrorCode.DUPLICATE_ERROR.code(), 
