@@ -3,33 +3,138 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid '146bcfc3089681019d271864da6e4281162befda'
-    oldFile: !uuid 'ce2e5cc670d1a3e9fb005161b5f2ea946aabc033'
+    newFile: !uuid '3dc7efb79fbaedcb814f14774bb54b560e2832db'
+    oldFile: !uuid '146bcfc3089681019d271864da6e4281162befda'
   /src/main:
-    newFile: !uuid '6ca45ebb1918c682fabf1682ff361d4353f048ad'
-    oldFile: !uuid '633079313c9f8e7ac68fd1bf0df1905fe584d5f9'
+    newFile: !uuid '42afb0352f921dd05c4d1f224661c516a1978eba'
+    oldFile: !uuid '6ca45ebb1918c682fabf1682ff361d4353f048ad'
   /src/main/java:
-    newFile: !uuid 'a09ee621b4e146e6f5758bd5ea0ad1d771486880'
-    oldFile: !uuid 'c263fa192d04cdad4726dfd00f21e9aea8669acb'
+    newFile: !uuid 'e7e1cbf5bb7a635e0b4fd3c20f46e03ecd49252f'
+    oldFile: !uuid 'a09ee621b4e146e6f5758bd5ea0ad1d771486880'
   /src/main/java/net:
-    newFile: !uuid '400ac6d15b2a83f91dc3535658c5707079bfd80b'
-    oldFile: !uuid '76d072f04009df6aad1fb22b1feb8092ad86c450'
+    newFile: !uuid 'e8d21eda163fd25ebe439c1672fddf2b8edc5f1b'
+    oldFile: !uuid '400ac6d15b2a83f91dc3535658c5707079bfd80b'
   /src/main/java/net/qrxa:
-    newFile: !uuid '6e51147cc6eebef257120d3ccfa84c2eb9805a31'
-    oldFile: !uuid '78e179c34a456e5a646424432609546206384ab1'
+    newFile: !uuid '4b26bbd3d439a9a00d501b4e92389eb713b39a22'
+    oldFile: !uuid '6e51147cc6eebef257120d3ccfa84c2eb9805a31'
+  /src/main/java/net/qrxa/controller:
+    newFile: !uuid 'b8faa251989ddddf2db4fafcf48c52fa31d7cd93'
+    oldFile: !uuid 'c1f12444309e775204fed0be28eedf75bcd99d8b'
+  /src/main/java/net/qrxa/controller/AuthController.java:
+    newFile: !uuid 'ff0c81e4285e595c8efae866ee8ae5d42f0d144e'
+    oldFile: !uuid 'a5601e7f1830982569b3e0202ecbbec920aedd09'
+  /src/main/java/net/qrxa/controller/UserController.java:
+    newFile: !uuid 'b24d34ad4013d96a79d54d83fa620c5b54cd5c20'
+    oldFile: !uuid 'aa91f1cb3c6f8d68c28f549d2a58bc7b127477c9'
+  /src/main/java/net/qrxa/controller/VerificationController.java:
+    newFile: !uuid 'd5cfecb92d3f5467ad217bc5f95d12c74d43f828'
+    oldFile: !uuid 'cd5e7c8697892b6a018c32e7f1427af9002fb15f'
   /src/main/java/net/qrxa/framework:
-    newFile: !uuid '56dcd05766ef3964770c98af8a98729a6b941f7a'
-    oldFile: !uuid 'dc998aafeba5b3c295d7d65eeca363f7b95be2d3'
+    newFile: !uuid '5fa79ee8f659cafbcefa94a61a2c316e7fab8e8c'
+    oldFile: !uuid '56dcd05766ef3964770c98af8a98729a6b941f7a'
   /src/main/java/net/qrxa/framework/common:
-    newFile: !uuid '6169dae5d874146e29cb1ab61a588cd18542057f'
-    oldFile: !uuid 'a85750bfabe7a92e185413f0644b5a5aa5aeafed'
-  /src/main/java/net/qrxa/framework/common/openai:
-    newFile: !uuid 'e12268f3c90f4dc0f054556d6c23b3ff107e504d'
-    oldFile: !uuid '8e969bf5fb40e0aa55bdbe9ad17398308fcf43ee'
-  /src/main/java/net/qrxa/framework/common/openai/OpenAiAutoConfiguration.java:
-    newFile: !uuid 'ea07544deee40df94a002eb3d365c824692b969f'
-    oldFile: !uuid 'f07b1116d04b4bcac84593960b2e21c7947e2282'
-gitCommitId: !uuid '340d7efe0d9d41dcbfafa26704633cd3a61ecfa5'
-renames: {
-  }
-revisionId: 76
+    newFile: !uuid 'a4cd1dd8e547dc05e6b6f366de8f5c6cbda017f0'
+    oldFile: !uuid '6169dae5d874146e29cb1ab61a588cd18542057f'
+  /src/main/java/net/qrxa/framework/common/constants:
+    newFile: !uuid '94c56e368e2ae7d98eda606d3d3cdefa5ee98159'
+    oldFile: !uuid '63cdbe5d986a3a4abfc755295d30fe258854540c'
+  /src/main/java/net/qrxa/framework/common/constants/SystemConstants.java:
+    newFile: !uuid '50e0d08e1110c74a5906ced060fa0fc5f9b669ab'
+    oldFile: !uuid 'a1d1629cf4de396430d73bf4da886ef191c5fc18'
+  /src/main/java/net/qrxa/framework/common/enums:
+    newFile: !uuid '7adaa9b9c7a3719a7ee2fdf300eb93c7e2b02916'
+    oldFile: !uuid '2a2e1f8a0af20af1f99f9ac8fcd4b080707c03eb'
+  /src/main/java/net/qrxa/framework/common/enums/ErrorCode.java:
+    newFile: !uuid '2f2078591f9a22685c800cc38178d0460eb85124'
+    oldFile: !uuid '641eabea59e33fedbffa638884861b83bcbaa266'
+  /src/main/java/net/qrxa/framework/common/verification:
+    newFile: !uuid '7725c50b0c90dc6a997ffc8a31e23ddd7436e1f0'
+    oldFile: !uuid '30386fdf416125d061b5b7a6b8bf1f90a3c71689'
+  /src/main/java/net/qrxa/framework/common/verification/CodeVerificationService.java:
+    newFile: null
+    oldFile: !uuid 'a81872f2af1118d0ec3fc25112d119192741b1bb'
+  /src/main/java/net/qrxa/framework/common/verification/VerificationAttemptService.java:
+    newFile: null
+    oldFile: !uuid '4818c52e8799fec2e0bd7adc37676a69ca94fe7d'
+  /src/main/java/net/qrxa/framework/common/verification/VerificationAutoConfiguration.java:
+    newFile: !uuid 'ea0abc3270b543e5d8664d00e795c8231e4f1984'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/VerificationFactory.java:
+    newFile: null
+    oldFile: !uuid 'a08efba14e03135452185f7128e7b52cd783d142'
+  /src/main/java/net/qrxa/framework/common/verification/VerificationServiceManager.java:
+    newFile: null
+    oldFile: !uuid '786069c7302dff96713521590b46ab1416979dca'
+  /src/main/java/net/qrxa/framework/common/verification/annotation:
+    newFile: !uuid 'a3e84d7184d2ea49d26ea48ebcbc165ac70c4b18'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/annotation/VerifyCode.java:
+    newFile: !uuid 'b3e0e2346c220e5869cf25e92602dce2b152c503'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/aspect:
+    newFile: !uuid 'a06edd9fd84ce480920ebb28460342601de49ecf'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/aspect/VerificationSecurityAspect.java:
+    newFile: !uuid '87bb2ec7b2c6e6d077a1b338316eef9e817cb72f'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/aspect/VerifyCodeAspect.java:
+    newFile: !uuid '78915571e4e0a516649ea4dae81fbfabbf312da4'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/config:
+    newFile: null
+    oldFile: !uuid 'c0d35ff58622358e314ec3aba255672261a1930c'
+  /src/main/java/net/qrxa/framework/common/verification/config/VerificationProperties.java:
+    newFile: null
+    oldFile: !uuid 'e494c284a11d1d1b966e7e20b56f4c18570b72bf'
+  /src/main/java/net/qrxa/framework/common/verification/impl:
+    newFile: null
+    oldFile: !uuid 'a68a76164959042738bbeb98ab1559e6fe9a4e34'
+  /src/main/java/net/qrxa/framework/common/verification/impl/CaptchaVerificationService.java:
+    newFile: null
+    oldFile: !uuid '4992e725c7ee83f0ad7247342bf9cba1cb58397a'
+  /src/main/java/net/qrxa/framework/common/verification/impl/EmailVerificationService.java:
+    newFile: null
+    oldFile: !uuid '33b994ec7da2fc535a5b1f0830b686ce4f3ad85f'
+  /src/main/java/net/qrxa/framework/common/verification/impl/SmsVerificationService.java:
+    newFile: null
+    oldFile: !uuid '5481f8064479497e9c08e9f2f28b49fbe3f31330'
+  /src/main/java/net/qrxa/framework/common/verification/impl/VerificationServiceManagerImpl.java:
+    newFile: null
+    oldFile: !uuid '81b01f2015ae679e07bb068c46ce7a8a0268156c'
+  /src/main/java/net/qrxa/framework/common/verification/properties:
+    newFile: !uuid 'a14f10089e6d3a9302833b9b1f3a8355c8b0eefe'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/properties/VerificationProperties.java:
+    newFile: !uuid '1de52a94232200fc031c416c7db9e7496a1ac3d4'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/service:
+    newFile: !uuid '12ac6e110ace8b006fab0a4f510f29ee2d429aad'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/service/CodeVerificationService.java:
+    newFile: !uuid '0ba42a3b0e1c98d88f78d18b2816fcf941821e59'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/service/impl:
+    newFile: !uuid '71024c88dc2366a1c78abcff75eecd795727e8c2'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/service/impl/CaptchaVerificationService.java:
+    newFile: !uuid '6f2bada5f865ef302bbe7a32c691908c13d74c1b'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/service/impl/EmailVerificationService.java:
+    newFile: !uuid 'eacd6e87c04953a67a4e932da5870e6790705dea'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/verification/service/impl/SmsVerificationService.java:
+    newFile: !uuid '94534cd7243445ad836b3363cead0baa0d1e20db'
+    oldFile: null
+  /src/main/resources:
+    newFile: !uuid '05cbecc9ee3cf29319e47c737998e5643ff46482'
+    oldFile: !uuid 'ec703c928b7a18e394108bff56525f9296ea28f4'
+  /src/main/resources/application.yml:
+    newFile: !uuid '9583ab7b39a73ac9425941e0183f09d3c8a3cf8d'
+    oldFile: !uuid 'd579ab5e7547aae27fcf46a8e8b8ebd68e5dde90'
+gitCommitId: !uuid '9839a8eda47684d7954c8ffbc9c9c5c9ccc5dc40'
+renames:
+  /src/main/java/net/qrxa/framework/common/verification/properties/VerificationProperties.java: /src/main/java/net/qrxa/framework/common/verification/config/VerificationProperties.java
+  /src/main/java/net/qrxa/framework/common/verification/service/CodeVerificationService.java: /src/main/java/net/qrxa/framework/common/verification/CodeVerificationService.java
+  /src/main/java/net/qrxa/framework/common/verification/service/impl/CaptchaVerificationService.java: /src/main/java/net/qrxa/framework/common/verification/impl/CaptchaVerificationService.java
+  /src/main/java/net/qrxa/framework/common/verification/service/impl/SmsVerificationService.java: /src/main/java/net/qrxa/framework/common/verification/impl/SmsVerificationService.java
+revisionId: 77
