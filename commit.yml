@@ -3,27 +3,99 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid '258d4ebcc52d7f99cc193bca41f47c49d7da8bd6'
-    oldFile: !uuid '6779393b15f1c25441b871b00b94c6ffeb83faf7'
+    newFile: !uuid 'a0173f80804d9b2280c370258089bf47bc384c99'
+    oldFile: !uuid '258d4ebcc52d7f99cc193bca41f47c49d7da8bd6'
   /src/main:
-    newFile: !uuid '955bb2e4182a3acdb1a8c9189843841d119e331d'
-    oldFile: !uuid 'a366dd6132a106869413f5e95fb9c3823e538d18'
+    newFile: !uuid '2982dbf514a2b581b09d4b568b17c609c0921ba2'
+    oldFile: !uuid '955bb2e4182a3acdb1a8c9189843841d119e331d'
   /src/main/java:
-    newFile: !uuid 'aa920987b73c9e1581e3e9ef5197f245ed63b980'
-    oldFile: !uuid 'bc42393df395872cb279993c9848297d5fbee91e'
+    newFile: !uuid '37d775494ad4a287e6070bb6f66a2d7d99417ce5'
+    oldFile: !uuid 'aa920987b73c9e1581e3e9ef5197f245ed63b980'
   /src/main/java/net:
-    newFile: !uuid 'ae4d2a59c898f5f4797f63fac5f7a94fde8dfbfa'
-    oldFile: !uuid '558642ac21a34fad44d815db4aca296f5bd4a398'
+    newFile: !uuid 'e28e16997a4cf9ee472e6d8dacdf15ca6349f781'
+    oldFile: !uuid 'ae4d2a59c898f5f4797f63fac5f7a94fde8dfbfa'
   /src/main/java/net/qrxa:
-    newFile: !uuid '165388b0c5cf876eb4b81c751855b77782595155'
-    oldFile: !uuid '0ac97dc0d00804f5875a60a8b8fd264586361a5e'
+    newFile: !uuid '44a3235e0a5becc157555df9a5657640a0ca6f3a'
+    oldFile: !uuid '165388b0c5cf876eb4b81c751855b77782595155'
   /src/main/java/net/qrxa/controller:
-    newFile: !uuid '188289cd21aef6b4cf92498e1c3e77e466666daa'
-    oldFile: !uuid 'b8faa251989ddddf2db4fafcf48c52fa31d7cd93'
-  /src/main/java/net/qrxa/controller/VerificationController.java:
-    newFile: !uuid '580f423bc062cc3e964f44cebc9883f5b37ac320'
-    oldFile: !uuid 'd5cfecb92d3f5467ad217bc5f95d12c74d43f828'
-gitCommitId: !uuid '2228edacff66ac96df50f7787a6ab8a8570a6bbc'
+    newFile: !uuid 'a4ea3248acb08e75d09050063ddc50a64304b81a'
+    oldFile: !uuid '188289cd21aef6b4cf92498e1c3e77e466666daa'
+  /src/main/java/net/qrxa/controller/EmailBlacklistController.java:
+    newFile: null
+    oldFile: !uuid '3e1e4e79aabe412e6e578a323499adccc04cbd5b'
+  /src/main/java/net/qrxa/controller/EmailLimitConfigController.java:
+    newFile: null
+    oldFile: !uuid 'c284712f558026899a92ccc38133db7e2f6a972c'
+  /src/main/java/net/qrxa/controller/EmailRecordController.java:
+    newFile: null
+    oldFile: !uuid '8ff1084f130fb7a3213d5bbc105f078dc248dc65'
+  /src/main/java/net/qrxa/model:
+    newFile: !uuid '68a6f2399c030a718d769ea404ac311bf821ac2a'
+    oldFile: !uuid '2bffe2f5b7920035fcf1b85d5fab55df6c618fe1'
+  /src/main/java/net/qrxa/model/entity:
+    newFile: !uuid 'b2f4ba07c6e8c706cfa32cc252d6c125412b7bc9'
+    oldFile: !uuid '0370c1c2a89c239f6f48cf005c42a7b2979f8b26'
+  /src/main/java/net/qrxa/model/entity/EmailBlacklist.java:
+    newFile: null
+    oldFile: !uuid '9b603f336af3384ce6b3ebe3f4a05ba9f84e8b7d'
+  /src/main/java/net/qrxa/model/entity/EmailLimit.java:
+    newFile: null
+    oldFile: !uuid '2102b35983e74ba0265818c8b3c550beb3df45cb'
+  /src/main/java/net/qrxa/model/entity/EmailRecord.java:
+    newFile: null
+    oldFile: !uuid 'c1c357e66d07d13c70e1e80b87d3a6c3f16211bb'
+  /src/main/java/net/qrxa/model/enums:
+    newFile: !uuid 'caa9ef916d1fab4d312af477754f8556a1e5de5f'
+    oldFile: !uuid 'c6799d5f418170e5aff76ab9208aec09d60dd951'
+  /src/main/java/net/qrxa/model/enums/BlacklistOperationEnum.java:
+    newFile: null
+    oldFile: !uuid '253cffd46be18e83d81af996869428bc042f4152'
+  /src/main/java/net/qrxa/model/enums/BlacklistTypeEnum.java:
+    newFile: null
+    oldFile: !uuid '7c4bbfeda60dc9972151234db73f7fecdcda1a08'
+  /src/main/java/net/qrxa/model/request:
+    newFile: !uuid 'dec8848333c9007251cc67d72bee68e02643bd1e'
+    oldFile: !uuid 'b269dd2dcbff671e3cc72f483cdd105c207139ed'
+  /src/main/java/net/qrxa/model/request/BatchBlacklistRequest.java:
+    newFile: null
+    oldFile: !uuid '3fcf42d068d426ec341cdffbdc0ced4a1f42018f'
+  /src/main/java/net/qrxa/model/request/BlacklistOperationRequest.java:
+    newFile: null
+    oldFile: !uuid 'b436f8e7be1aef9e742ac858035df5beee524524'
+  /src/main/java/net/qrxa/model/request/BlacklistQueryRequest.java:
+    newFile: null
+    oldFile: !uuid '8a1d6a7f0a4bd8090fea91cf5cf4458e5883f0ff'
+  /src/main/java/net/qrxa/model/request/EmailRecordRequest.java:
+    newFile: null
+    oldFile: !uuid '4ba6a74c894a13c1075539c26f08ddcf4671f682'
+  /src/main/java/net/qrxa/model/request/EmailTimeRangeRequest.java:
+    newFile: null
+    oldFile: !uuid '62a3e300ad31acbe45d561a239d3ab53b5f3a5df'
+  /src/main/java/net/qrxa/service:
+    newFile: !uuid 'a722029a4920d605f598bda8a3c28ed87ec978fc'
+    oldFile: !uuid '30059050bd18688333e0ad7fc479f706a82d02f4'
+  /src/main/java/net/qrxa/service/EmailBlacklistService.java:
+    newFile: null
+    oldFile: !uuid 'c6af29a6e4e2433967f3f3f3ccf0197a3fb27747'
+  /src/main/java/net/qrxa/service/EmailLimitService.java:
+    newFile: null
+    oldFile: !uuid '2b370fad114939b2cbb37f19bf5985ec5176449b'
+  /src/main/java/net/qrxa/service/EmailRecordService.java:
+    newFile: null
+    oldFile: !uuid 'e8d7c68ea2c97cf7841c2b438fe234cf4927231c'
+  /src/main/java/net/qrxa/service/impl:
+    newFile: !uuid '28eb6a6ce98b1b1266be202bd458ebf0bfea5a9a'
+    oldFile: !uuid '97260ee61b48efacce9f27bdf4054697de5f909d'
+  /src/main/java/net/qrxa/service/impl/EmailBlacklistServiceImpl.java:
+    newFile: null
+    oldFile: !uuid '6321fc3e9ba00d4f53ed0199e4adc8f1c76f8370'
+  /src/main/java/net/qrxa/service/impl/EmailLimitServiceImpl.java:
+    newFile: null
+    oldFile: !uuid 'ea2481401842a2f6f9b013746cc6a398f8842ac8'
+  /src/main/java/net/qrxa/service/impl/EmailRecordServiceImpl.java:
+    newFile: null
+    oldFile: !uuid '52af217f86810d12306b01d5af8ec329a7656314'
+gitCommitId: !uuid 'cd9c6fe77aafd0ad8d3d190a8eb724bd703720ac'
 renames: {
   }
-revisionId: 82
+revisionId: 83
