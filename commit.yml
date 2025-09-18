@@ -3,72 +3,27 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid '6779393b15f1c25441b871b00b94c6ffeb83faf7'
-    oldFile: !uuid 'a5b12c5c1e57b01d663d03c6b75340c7f096515d'
+    newFile: !uuid '258d4ebcc52d7f99cc193bca41f47c49d7da8bd6'
+    oldFile: !uuid '6779393b15f1c25441b871b00b94c6ffeb83faf7'
   /src/main:
-    newFile: !uuid 'a366dd6132a106869413f5e95fb9c3823e538d18'
-    oldFile: !uuid '24c7ddc181ea3d1ea498bbe426bb01739629ef5c'
+    newFile: !uuid '955bb2e4182a3acdb1a8c9189843841d119e331d'
+    oldFile: !uuid 'a366dd6132a106869413f5e95fb9c3823e538d18'
   /src/main/java:
-    newFile: !uuid 'bc42393df395872cb279993c9848297d5fbee91e'
-    oldFile: !uuid '42765bfdf316d0532dc2df25bbd824cbbc03b955'
+    newFile: !uuid 'aa920987b73c9e1581e3e9ef5197f245ed63b980'
+    oldFile: !uuid 'bc42393df395872cb279993c9848297d5fbee91e'
   /src/main/java/net:
-    newFile: !uuid '558642ac21a34fad44d815db4aca296f5bd4a398'
-    oldFile: !uuid 'b40b336ff1e2595f7de41515ffa5a281b0dab0cc'
+    newFile: !uuid 'ae4d2a59c898f5f4797f63fac5f7a94fde8dfbfa'
+    oldFile: !uuid '558642ac21a34fad44d815db4aca296f5bd4a398'
   /src/main/java/net/qrxa:
-    newFile: !uuid '0ac97dc0d00804f5875a60a8b8fd264586361a5e'
-    oldFile: !uuid '1ad5d1245c7b5dfebe93132d5d1a5fe33d795ae5'
-  /src/main/java/net/qrxa/framework:
-    newFile: !uuid '250205b787b9cc4f106501b030e4225a24c4b187'
-    oldFile: !uuid '511494c1fbf31caeea623c6256f36f9e27ab5c3e'
-  /src/main/java/net/qrxa/framework/common:
-    newFile: !uuid 'cee9da47f58d0aa3390ead38d494559f47928802'
-    oldFile: !uuid '69a135bc179e483137b70d8aafcf41bf0120b06a'
-  /src/main/java/net/qrxa/framework/common/onnx:
-    newFile: !uuid 'a1dcc8820d4199b63c267cb0cc21f1aebb12e468'
-    oldFile: !uuid 'bf12127ceea651b6d0acf384cd9e6914e3a2e611'
-  /src/main/java/net/qrxa/framework/common/onnx/service:
-    newFile: !uuid '23f7284db1cf8423501af2e5ac3d551ce65e55d7'
-    oldFile: !uuid '2645844f0dd7925fd68402dbecafa68f255fb9d9'
-  /src/main/java/net/qrxa/framework/common/onnx/service/Impl:
-    newFile: !uuid 'efcc3585e6e4d92ccbdae3d454bd8445b6237c1f'
-    oldFile: !uuid '067e0fc06e16831967fe1aea1de25b41d0bdad22'
-  /src/main/java/net/qrxa/framework/common/onnx/service/Impl/ClassificationServiceImpl.java:
-    newFile: !uuid '142bf45d94651d3eb48b6d053ffedc70adc4442e'
-    oldFile: !uuid '3cb6ae544956ae17e1f5b1652ef5b16786ab9820'
-  /src/main/java/net/qrxa/framework/common/onnx/service/Impl/DetectionServiceImpl.java:
-    newFile: !uuid '42f9fbc2d8af44beb18bfcab8dca6056a54c7a9f'
-    oldFile: !uuid '92b7e4283bde3b92c0dde6b2e9066b7da6709854'
-  /src/main/java/net/qrxa/framework/common/openai:
-    newFile: !uuid '3b548117e87f437b4c9e94eb23e4cae68277c096'
-    oldFile: !uuid 'e12268f3c90f4dc0f054556d6c23b3ff107e504d'
-  /src/main/java/net/qrxa/framework/common/openai/service:
-    newFile: !uuid '6aa66c84c35574dc89cbe72c1e3db5031388b690'
-    oldFile: !uuid '2c62be2240507f6b329102020b680256101894df'
-  /src/main/java/net/qrxa/framework/common/openai/service/impl:
-    newFile: !uuid '112da6e5b3b2ea3b34ed52b3a779d754ad9dbf95'
-    oldFile: !uuid '84ed5563a7f795c50ade8cdb4cea1a53333d942e'
-  /src/main/java/net/qrxa/framework/common/openai/service/impl/DouBaoOpenAiServiceImpl.java:
-    newFile: !uuid '79aacfd4b21c32bcb3eb9845ae6537074d91e9fe'
-    oldFile: !uuid 'f3842439d81b1c2feb761f89e10daa853120cf55'
-  /src/main/java/net/qrxa/framework/common/verification:
-    newFile: !uuid 'f4629fc20f828668e1f0de68218ac8d43feb774a'
-    oldFile: !uuid '0dea37ee1e892a753177708981c75c3963e3dc9a'
-  /src/main/java/net/qrxa/framework/common/verification/service:
-    newFile: !uuid '6335756faddc0e2d865ac1320140516c02bb8580'
-    oldFile: !uuid '34142605fe6170bc04d6db8de3a7c11fa54fdc8c'
-  /src/main/java/net/qrxa/framework/common/verification/service/impl:
-    newFile: !uuid 'd5044a191a6ea11b17186878ee0fd276d7f66f07'
-    oldFile: !uuid '3581559f93c711f07822610a5655ae76bc4d8e97'
-  /src/main/java/net/qrxa/framework/common/verification/service/impl/CaptchaVerificationService.java:
-    newFile: !uuid '284d1000f05dc115087dd1e27bb9f486f077191b'
-    oldFile: !uuid 'e08f32a3dc8aaf1e3228a3347188eac43ffd2ef3'
-  /src/main/java/net/qrxa/framework/common/verification/service/impl/EmailVerificationService.java:
-    newFile: !uuid 'dc19a9b0049668675b02f656da0a711b392f99c6'
-    oldFile: !uuid 'eacd6e87c04953a67a4e932da5870e6790705dea'
-  /src/main/java/net/qrxa/framework/common/verification/service/impl/SmsVerificationService.java:
-    newFile: !uuid '8b0913dd2740c80d27bbb60001c42882216e3992'
-    oldFile: !uuid '94534cd7243445ad836b3363cead0baa0d1e20db'
-gitCommitId: !uuid '609c735b96d2db359447b653799b476d09e95c93'
+    newFile: !uuid '165388b0c5cf876eb4b81c751855b77782595155'
+    oldFile: !uuid '0ac97dc0d00804f5875a60a8b8fd264586361a5e'
+  /src/main/java/net/qrxa/controller:
+    newFile: !uuid '188289cd21aef6b4cf92498e1c3e77e466666daa'
+    oldFile: !uuid 'b8faa251989ddddf2db4fafcf48c52fa31d7cd93'
+  /src/main/java/net/qrxa/controller/VerificationController.java:
+    newFile: !uuid '580f423bc062cc3e964f44cebc9883f5b37ac320'
+    oldFile: !uuid 'd5cfecb92d3f5467ad217bc5f95d12c74d43f828'
+gitCommitId: !uuid '2228edacff66ac96df50f7787a6ab8a8570a6bbc'
 renames: {
   }
-revisionId: 81
+revisionId: 82
