@@ -7,9 +7,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.annotation.Log;
 import net.qrxa.framework.common.enums.ErrorCode;
-import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.common.utils.TokenUtil;
-import net.qrxa.framework.common.verification.VerificationServiceManager;
+import net.qrxa.framework.common.verification.annotation.VerifyCode;
 import net.qrxa.framework.config.web.controller.BaseController;
 import net.qrxa.framework.config.web.protocol.Result;
 import net.qrxa.model.enums.BusinessType;
@@ -27,7 +26,10 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -46,7 +48,6 @@ public class AuthController extends BaseController {
     private final AuthenticationManager authenticationManager;
     private final UserService userService;
     private final TokenUtil tokenUtil;
-    private final VerificationServiceManager verificationServiceManager;
 
     /**
      * 用户登录
@@ -59,11 +60,10 @@ public class AuthController extends BaseController {
     @Log(title = "用户登录", businessType = BusinessType.OTHER)
     @Operation(summary = "用户登录", description = "验证用户名密码并生成JWT令牌")
     @PostMapping("/login")
+    @VerifyCode(type = VerificationCodeType.CAPTCHA, accountField = "captchaKey", codeField = "captcha")
     public Result<AuthResponse> login(
             @Parameter(description = "登录参数") @Validated @RequestBody LoginRequest loginRequest,
             HttpServletRequest request) {
-        // 验证验证码
-        validateCaptcha(loginRequest.getCaptchaKey(), loginRequest.getCaptcha());
 
         try {
             // 进行身份认证
@@ -181,10 +181,9 @@ public class AuthController extends BaseController {
     @Log(title = "用户注册", businessType = BusinessType.INSERT)
     @Operation(summary = "用户注册", description = "注册新用户")
     @PostMapping("/register")
+    @VerifyCode(type = VerificationCodeType.EMAIL, accountField = "email", codeField = "code")
     public Result<Void> register(
             @Parameter(description = "用户信息") @Validated @RequestBody RegisterRequest registerRequest) {
-        // 验证验证码
-        validateAndRemoveCode(registerRequest.getEmail(), registerRequest.getCode(), VerificationCodeType.EMAIL);
 
         // 注册新用户
         userService.register(registerRequest);
@@ -203,9 +202,8 @@ public class AuthController extends BaseController {
     @Log(title = "重置密码", businessType = BusinessType.UPDATE)
     @Operation(summary = "重置密码")
     @PostMapping("/resetPassword")
+    @VerifyCode(type = VerificationCodeType.EMAIL, accountField = "email", codeField = "code")
     public Result<Void> resetPassword(@Validated @RequestBody ResetPasswordRequest request) {
-        // 验证验证码
-        validateAndRemoveCode(request.getEmail(), request.getCode(), VerificationCodeType.EMAIL);
 
         // 重置密码
         userService.resetPassword(request.getEmail(), request.getNewPassword());
@@ -214,28 +212,4 @@ public class AuthController extends BaseController {
         return success("密码重置成功");
     }
 
-    /**
-     * 验证并删除邮箱验证码
-     *
-     * @param account 账号（邮箱或手机号）
-     * @param code 验证码
-     * @param type 验证码类型
-     */
-    private void validateAndRemoveCode(String account, String code, VerificationCodeType type) {
-        boolean verified = verificationServiceManager.verifyCode(account, code, type);
-        ServiceAssert.state(verified, ErrorCode.INVALID_CODE_OR_EXPIRED);
-        verificationServiceManager.removeCode(account, type);
-    }
-
-    /**
-     * 验证图形验证码
-     *
-     * @param captchaKey 验证码key
-     * @param captcha 验证码内容
-     */
-    private void validateCaptcha(String captchaKey, String captcha) {
-        boolean verified = verificationServiceManager.verifyCode(captchaKey, captcha, VerificationCodeType.CAPTCHA);
-        ServiceAssert.state(verified, ErrorCode.INVALID_CODE_OR_EXPIRED);
-        verificationServiceManager.removeCode(captchaKey, VerificationCodeType.CAPTCHA);
-    }
 }

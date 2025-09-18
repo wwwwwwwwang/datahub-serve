@@ -1,4 +1,4 @@
-package net.qrxa.framework.common.verification;
+package net.qrxa.framework.common.verification.service;
 
 import net.qrxa.model.enums.VerificationCodeType;
 import net.qrxa.model.request.VerificationCodeRequest;

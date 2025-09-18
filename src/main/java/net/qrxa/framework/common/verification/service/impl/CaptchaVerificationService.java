@@ -1,15 +1,15 @@
-package net.qrxa.framework.common.verification.impl;
+package net.qrxa.framework.common.verification.service.impl;
 
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import net.qrxa.framework.common.verification.CodeVerificationService;
-import net.qrxa.framework.common.verification.config.VerificationProperties;
-import net.qrxa.framework.properties.QrxaProperties;
+import net.qrxa.framework.common.constants.SystemConstants;
+import net.qrxa.framework.common.utils.RedisCache;
+import net.qrxa.framework.common.verification.properties.VerificationProperties;
+import net.qrxa.framework.common.verification.service.CodeVerificationService;
 import net.qrxa.model.enums.VerificationCodeType;
 import net.qrxa.model.request.VerificationCodeRequest;
 import net.qrxa.model.response.VerificationCodeResponse;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
@@ -17,8 +17,8 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.util.Base64;
-import java.util.UUID;
 import java.util.Random;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -34,9 +34,8 @@ import java.util.concurrent.TimeUnit;
 public class CaptchaVerificationService implements CodeVerificationService {
     
     private final VerificationProperties verificationProperties;
-    private final StringRedisTemplate redisTemplate;
-    
-    private static final String CAPTCHA_PREFIX = "captcha:";
+    private final RedisCache redisCache;
+
     private static final Random RANDOM = new Random();
     
     @Override
@@ -65,12 +64,12 @@ public class CaptchaVerificationService implements CodeVerificationService {
         }
 
         // 对于图形验证码，account参数是UUID
-        String key = CAPTCHA_PREFIX + account;
-        String savedCode = redisTemplate.opsForValue().get(key);
+        String key = SystemConstants.VerificationCode.CAPTCHA_PREFIX + account;
+        String savedCode = redisCache.getCacheObject(key);
 
         if (savedCode != null && savedCode.equalsIgnoreCase(code)) {
             // 验证成功后立即删除验证码
-            redisTemplate.delete(key);
+            redisCache.deleteObject(key);
             return true;
         }
         return false;
@@ -80,8 +79,8 @@ public class CaptchaVerificationService implements CodeVerificationService {
     public void removeCode(String account, VerificationCodeType type) {
         if (account != null) {
             // 对于图形验证码，account参数是UUID
-            String key = CAPTCHA_PREFIX + account;
-            redisTemplate.delete(key);
+            String key = SystemConstants.VerificationCode.CAPTCHA_PREFIX + account;
+            redisCache.deleteObject(key);
         }
     }
     
@@ -136,9 +135,9 @@ public class CaptchaVerificationService implements CodeVerificationService {
         g2.dispose();
 
         // 将验证码存入Redis
-        String key = CAPTCHA_PREFIX + uuid;
+        String key = SystemConstants.VerificationCode.CAPTCHA_PREFIX + uuid;
         int expiration = verificationProperties.getCaptcha().getExpiration();
-        redisTemplate.opsForValue().set(key, result, expiration, TimeUnit.MINUTES);
+        redisCache.setCacheObject(key, result, expiration, TimeUnit.MINUTES);
 
         // 将图片转换为Base64
         String base64Image = imageToBase64(image);

@@ -7,7 +7,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.enums.ErrorCode;
 import net.qrxa.framework.common.utils.ServiceAssert;
-import net.qrxa.framework.common.verification.VerificationServiceManager;
+import net.qrxa.framework.common.verification.annotation.VerifyCode;
+import net.qrxa.framework.common.verification.service.impl.CaptchaVerificationService;
+import net.qrxa.framework.common.verification.service.impl.EmailVerificationService;
 import net.qrxa.framework.config.web.controller.BaseController;
 import net.qrxa.framework.config.web.protocol.Result;
 import net.qrxa.model.entity.User;
@@ -34,7 +36,8 @@ import java.util.Map;
 @RequestMapping("/verification")
 @RequiredArgsConstructor
 public class VerificationController extends BaseController {
-    private final VerificationServiceManager verificationServiceManager;
+    private final CaptchaVerificationService captchaVerificationService;
+    private final EmailVerificationService emailVerificationService;
     private final UserService userService;
     
     /**
@@ -46,8 +49,8 @@ public class VerificationController extends BaseController {
     @Operation(summary = "获取图形验证码")
     @GetMapping("/captcha")
     public Result<Map<String, Object>> getCaptcha() {
-        // 使用验证码服务生成验证码
-        VerificationCodeResponse captchaResult = verificationServiceManager.generateCaptcha();
+        // 使用图形验证码服务生成验证码
+        VerificationCodeResponse captchaResult = captchaVerificationService.generateCaptcha();
         
         // 返回验证码信息
         Map<String, Object> data = new HashMap<>(4);
@@ -68,12 +71,9 @@ public class VerificationController extends BaseController {
      */
     @Operation(summary = "发送验证码")
     @PostMapping("/sendCode")
+    @VerifyCode(type = VerificationCodeType.CAPTCHA, accountField = "key", codeField = "code")
     public Result<Void> sendCode(
             @Parameter(description = "发送验证码参数") @Validated @RequestBody VerificationCodeRequest request) {
-        // 验证图形验证码
-        boolean validCaptcha = verificationServiceManager.verifyCode(
-                request.getKey(), request.getCode(), VerificationCodeType.CAPTCHA);
-        ServiceAssert.isTrue(validCaptcha, "图形验证码错误或已过期");
         
         // 验证账号是否存在
         User user = userService.getByEmailOrPhone(request.getAccount());
@@ -99,7 +99,12 @@ public class VerificationController extends BaseController {
         codeRequest.setAccount(request.getAccount());
         codeRequest.setType(request.getType());
         codeRequest.setAction(request.getAction());
-        verificationServiceManager.sendCode(codeRequest);
+        // 根据类型发送验证码
+        if (request.getType() == VerificationCodeType.EMAIL) {
+            emailVerificationService.sendCode(codeRequest);
+        } else {
+            throw new UnsupportedOperationException("暂不支持该验证码类型: " + request.getType());
+        }
         return success("验证码发送成功");
     }
     

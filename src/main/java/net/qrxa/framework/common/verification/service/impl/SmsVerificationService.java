@@ -1,11 +1,11 @@
-package net.qrxa.framework.common.verification.impl;
+package net.qrxa.framework.common.verification.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.constants.SystemConstants;
 import net.qrxa.framework.common.utils.RedisCache;
 import net.qrxa.framework.common.utils.ServiceAssert;
-import net.qrxa.framework.common.verification.CodeVerificationService;
+import net.qrxa.framework.common.verification.service.CodeVerificationService;
 import net.qrxa.model.enums.VerificationCodeType;
 import net.qrxa.model.request.VerificationCodeRequest;
 import net.qrxa.model.response.VerificationCodeResponse;
@@ -28,7 +28,6 @@ public class SmsVerificationService implements CodeVerificationService {
     
     private final RedisCache redisCache;
     
-    private static final String SMS_PREFIX = "verification_code:SMS:";
     private static final Random RANDOM = new Random();
     
     @Override
@@ -62,8 +61,8 @@ public class SmsVerificationService implements CodeVerificationService {
             log.warn("验证码类型不匹配，期望SMS，实际：{}", type);
             return false;
         }
-        
-        String key = SMS_PREFIX + account;
+
+        String key = SystemConstants.VerificationCode.SMS_PREFIX + account;
         String savedCode = redisCache.getCacheObject(key);
         
         return savedCode != null && savedCode.equals(code);
@@ -78,8 +77,8 @@ public class SmsVerificationService implements CodeVerificationService {
             log.warn("验证码类型不匹配，期望SMS，实际：{}", type);
             return;
         }
-        
-        String key = SMS_PREFIX + account;
+
+        String key = SystemConstants.VerificationCode.SMS_PREFIX + account;
         redisCache.deleteObject(key);
     }
     
@@ -102,7 +101,7 @@ public class SmsVerificationService implements CodeVerificationService {
         String code = createRandomCode();
         
         // 将验证码存入Redis，设置过期时间
-        String key = SMS_PREFIX + phone;
+        String key = SystemConstants.VerificationCode.SMS_PREFIX + phone;
         redisCache.setCacheObject(key, code, SystemConstants.VerificationCode.CODE_EXPIRE_MINUTES, TimeUnit.MINUTES);
         
         // TODO: 接入实际短信发送服务

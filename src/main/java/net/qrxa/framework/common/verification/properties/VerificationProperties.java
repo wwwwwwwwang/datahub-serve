@@ -1,14 +1,12 @@
-package net.qrxa.framework.common.verification.config;
+package net.qrxa.framework.common.verification.properties;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 /**
  * 验证码配置
  */
 @Data
-@Component
 @ConfigurationProperties(prefix = "qrxa.verification")
 public class VerificationProperties {
     
@@ -60,9 +58,30 @@ public class VerificationProperties {
     
     @Data
     public static class SecurityProperties {
+        /**
+         * 最大尝试次数
+         */
         private int maxAttempts = 5;
+
+        /**
+         * 锁定时长(分钟)
+         */
         private int lockDuration = 30;
+
+        /**
+         * 是否校验IP地址
+         */
         private boolean ipVerify = true;
+
+        /**
+         * 是否启用渐进式延迟
+         */
         private boolean progressiveDelay = true;
+
+        /**
+         * 每小时验证码发送限制
+         * 用于防止恶意用户频繁申请验证码
+         */
+        private int hourlyLimit = 10;
     }
 } 

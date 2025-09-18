@@ -137,6 +137,34 @@ public enum ErrorCode implements BaseErrorStatus {
      * 验证码已失效
      */
     INVALID_CODE_INVALID(12009, "验证码已失效"),
+    /**
+     * 验证码校验失败（通用）
+     */
+    VERIFICATION_CODE_ERROR(12010, "验证码校验失败"),
+    /**
+     * 邮箱验证码错误
+     */
+    EMAIL_CODE_ERROR(12011, "邮箱验证码错误或已过期"),
+    /**
+     * 短信验证码错误
+     */
+    SMS_CODE_ERROR(12012, "短信验证码错误或已过期"),
+    /**
+     * 图形验证码错误
+     */
+    CAPTCHA_CODE_ERROR(12013, "图形验证码错误或已过期"),
+    /**
+     * 验证码参数提取失败
+     */
+    VERIFICATION_PARAM_ERROR(12014, "验证码参数提取失败"),
+    /**
+     * 验证码发送失败
+     */
+    VERIFICATION_SEND_ERROR(12015, "验证码发送失败"),
+    /**
+     * 验证码生成失败
+     */
+    VERIFICATION_GENERATE_ERROR(12016, "验证码生成失败"),
 
     // ========== 业务逻辑错误 13000-13999 ==========
     /**

@@ -8,19 +8,18 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import net.qrxa.framework.common.annotation.Log;
-import net.qrxa.framework.common.utils.ServiceAssert;
+import net.qrxa.framework.common.security.entity.LoginUser;
+import net.qrxa.framework.common.security.utils.SecurityUtils;
+import net.qrxa.framework.common.verification.annotation.VerifyCode;
 import net.qrxa.framework.config.web.controller.BaseController;
 import net.qrxa.framework.config.web.protocol.Result;
 import net.qrxa.model.dto.UpdateEmailDTO;
 import net.qrxa.model.dto.UpdatePasswordDto;
 import net.qrxa.model.dto.UserDTO;
 import net.qrxa.model.entity.User;
-import net.qrxa.model.enums.VerificationCodeType;
 import net.qrxa.model.enums.Status;
-import net.qrxa.framework.common.security.entity.LoginUser;
-import net.qrxa.framework.common.security.utils.SecurityUtils;
+import net.qrxa.model.enums.VerificationCodeType;
 import net.qrxa.service.UserService;
-import net.qrxa.framework.common.verification.VerificationServiceManager;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,7 +39,6 @@ import java.util.List;
 public class UserController extends BaseController {
 
     private final UserService userService;
-    private final VerificationServiceManager verificationServiceManager;
 
     /** 用户列表，根据用户名查询 */
     @Operation(summary = "用户列表", description = "根据用户名查询用户列表")
@@ -200,24 +198,14 @@ public class UserController extends BaseController {
     @Operation(summary = "更换邮箱")
     @PutMapping("/profile/email")
     @Log(title = "更换邮箱")
+    @VerifyCode(type = VerificationCodeType.EMAIL, accountField = "newEmail", codeField = "code")
     public Result<Boolean> updateEmail(
             @Parameter(description = "更换邮箱参数") @Validated @RequestBody UpdateEmailDTO updateEmailDTO) {
-        // 验证验证码
-        boolean verified = verificationServiceManager.verifyCode(
-            updateEmailDTO.getNewEmail(), 
-            updateEmailDTO.getCode(), 
-            VerificationCodeType.EMAIL
-        );
-        ServiceAssert.isTrue(verified, "验证码错误或已过期");
-        
         // 设置当前用户ID
         updateEmailDTO.setUserId(SecurityUtils.getCurrentUserId());
         
         // 更新邮箱
         boolean result = userService.updateEmail(updateEmailDTO);
-        
-        // 删除验证码
-        verificationServiceManager.removeCode(updateEmailDTO.getNewEmail(), VerificationCodeType.EMAIL);
         
         return success("邮箱更新成功", result);
     }

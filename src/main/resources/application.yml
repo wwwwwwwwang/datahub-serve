@@ -317,6 +317,7 @@ qrxa:
       lock-duration: 30         # 锁定时长(分钟)
       ip-verify: true           # 是否校验IP地址
       progressive-delay: true   # 是否启用渐进式延迟
+      hourly-limit: 10          # 每小时验证码发送限制
 
   # 文件上传配置
   storage:

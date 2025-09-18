@@ -95,9 +95,20 @@ public interface SystemConstants {
      */
     interface  VerificationCode{
         /**
-         * 验证码前缀
+         * 图形验证码前缀
          */
-        String CODE_PREFIX = "verification_code:";
+        String IMAGE_PREFIX = "verification_code:IMAGE";
+
+        /**
+         * 邮件验证码前缀
+         */
+        String EMAIL_PREFIX = "verification_code:EMAIL:";
+
+        /**
+         * 短信验证码前缀
+         */
+        String SMS_PREFIX = "verification_code:SMS:";
+
         /**
          * 验证码长度
          */
@@ -106,6 +117,12 @@ public interface SystemConstants {
          * 验证码过期时间（分钟）
          */
         int CODE_EXPIRE_MINUTES = 5;
+
+        /**
+         * 验证码类型
+         */
+        String CAPTCHA_PREFIX = "captcha:";
+
     }
 
     /**
