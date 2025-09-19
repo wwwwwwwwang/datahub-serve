@@ -1,5 +1,6 @@
 package net.qrxa.framework.config.email.handler;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.enums.ErrorCode;
 import net.qrxa.framework.common.exception.base.ServiceException;
@@ -24,19 +25,12 @@ import java.util.Date;
  * 邮件服务实现类
  */
 @Slf4j
+@RequiredArgsConstructor
 public class EmailSender {
 
-    private JavaMailSender mailSender;
-    private TemplateEngine templateEngine;
-    private String from;
-    public EmailSender(JavaMailSender mailSender,
-                       TemplateEngine templateEngine,
-                       String from) {
-        this.mailSender = mailSender;
-        this.templateEngine = templateEngine;
-        this.from = from;
-    }
-
+    private final JavaMailSender mailSender;
+    private final TemplateEngine templateEngine;
+    private final String from;
 
     private String logoBase64;
 
@@ -55,27 +49,6 @@ public class EmailSender {
             log.error("加载logo图片失败", e);
             // 使用默认的文字logo
             logoBase64 = null;
-        }
-    }
-
-    public boolean sendVerificationCode(String to, String code) {
-        try {
-            doSendVerificationCode(to, code, null);
-            return true;
-        } catch (Exception e) {
-            log.error("发送验证码邮件失败: to={}, code={}", to, code, e);
-            return false;
-        }
-    }
-
-    @Async
-    public void sendVerificationCodeAsync(String to, String code) {
-        try {
-            sendVerificationCodeSync(to, code, null);
-            log.info("异步发送验证码邮件成功: to={}", to);
-        } catch (Exception e) {
-            log.error("异步发送验证码邮件失败: to={}, code={}", to, code, e);
-            // 异步方法中记录错误但不再抛出异常，因为异步无法直接返回给用户
         }
     }
 
