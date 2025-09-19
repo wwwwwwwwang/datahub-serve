@@ -334,21 +334,32 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
 
         // 获取滑块形状的边界
         Rectangle bounds = sliderShape.getBounds();
+        log.debug("滑块形状边界: x={}, y={}, width={}, height={}",
+                bounds.x, bounds.y, bounds.width, bounds.height);
 
-        // 设置裁剪区域为滑块形状
-        g2d.translate(-bounds.x + 10, -bounds.y + 10);
-        g2d.setClip(sliderShape);
+        // 计算偏移量，将滑块形状移动到图片中心
+        int offsetX = 10 - bounds.x;
+        int offsetY = 10 - bounds.y;
+        log.debug("滑块图片偏移量: offsetX={}, offsetY={}", offsetX, offsetY);
+
+        // 创建变换后的滑块形状（移动到图片中心位置）
+        java.awt.geom.AffineTransform transform = new java.awt.geom.AffineTransform();
+        transform.translate(offsetX, offsetY);
+        Shape transformedShape = transform.createTransformedShape(sliderShape);
+
+        // 先绘制背景图像（使用变换后的形状作为裁剪区域）
+        g2d.setClip(transformedShape);
+        g2d.translate(offsetX, offsetY);
         g2d.drawImage(background, 0, 0, null);
 
         // 重置变换和裁剪
         g2d.setTransform(new java.awt.geom.AffineTransform());
         g2d.setClip(null);
-        g2d.translate(-bounds.x + 10, -bounds.y + 10);
 
-        // 绘制滑块边框
+        // 绘制滑块边框（使用变换后的形状）
         g2d.setColor(new Color(255, 255, 255, 180));
         g2d.setStroke(new BasicStroke(2));
-        g2d.draw(sliderShape);
+        g2d.draw(transformedShape);
 
         g2d.dispose();
         return sliderImage;
