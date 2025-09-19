@@ -15,6 +15,7 @@ import org.springframework.core.io.ClassPathResource;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.RoundRectangle2D;
@@ -83,7 +84,7 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
                     originalImage.getWidth(), originalImage.getHeight(),
                     targetWidth, targetHeight,
                     backgroundImage.getWidth(), backgroundImage.getHeight());
-            
+
             // 生成随机的滑块位置
             int sliderSize = verificationProperties.getSlider().getSliderSize();
             int x = RANDOM.nextInt(backgroundImage.getWidth() - sliderSize - 50) + 50; // 留边距
@@ -325,44 +326,104 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
     }
 
     /**
-     * 创建滑块图片
+     * 创建滑块图片（修复版本）
      */
     private BufferedImage createSliderImage(BufferedImage background, Shape sliderShape, int size) {
-        // 滑块图片需要额外空间来容纳凸起部分（实际形状边界比size大）
-        BufferedImage sliderImage = new BufferedImage(size + 20, size + 20, BufferedImage.TYPE_INT_ARGB);
+        Rectangle bounds = sliderShape.getBounds();
+
+        // 使用实际边界尺寸 + 小边距，确保滑块图片与缺口尺寸匹配
+        int margin = 4;
+        int imageWidth = bounds.width + margin;
+        int imageHeight = bounds.height + margin;
+
+        BufferedImage sliderImage = new BufferedImage(imageWidth, imageHeight, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2d = sliderImage.createGraphics();
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        // 获取滑块形状的边界
-        Rectangle bounds = sliderShape.getBounds();
         log.info("滑块形状详细信息: 配置尺寸={}, 形状边界={}x{} at ({},{}), 滑块图片尺寸={}x{}",
-                size, bounds.width, bounds.height, bounds.x, bounds.y,
-                sliderImage.getWidth(), sliderImage.getHeight());
+                size, bounds.width, bounds.height, bounds.x, bounds.y, imageWidth, imageHeight);
 
-        // 计算偏移量，将滑块移动到滑块图片的中心位置
-        int offsetX = 10 - bounds.x;
-        int offsetY = 10 - bounds.y;
-        log.info("滑块图片偏移计算: offsetX={}, offsetY={} (将形状从({},{})移动到(10,10))",
-                offsetX, offsetY, bounds.x, bounds.y);
+        try {
+            // 方法1：直接从背景图复制对应区域（更精确）
+            BufferedImage sliderContent = background.getSubimage(
+                    bounds.x, bounds.y, bounds.width, bounds.height
+            );
 
-        // 设置坐标变换，将背景图移动到正确位置
-        g2d.translate(offsetX, offsetY);
+            // 将内容绘制到滑块图片的中心位置
+            int contentX = margin / 2;
+            int contentY = margin / 2;
+            g2d.drawImage(sliderContent, contentX, contentY, null);
 
-        // 使用原始滑块形状作为裁剪区域（与createSliderHole完全一致）
-        g2d.setClip(sliderShape);
+            // 创建用于绘制边框的形状（相对于滑块图片坐标系）
+            Shape localShape = AffineTransform.getTranslateInstance(
+                    contentX - bounds.x,
+                    contentY - bounds.y
+            ).createTransformedShape(sliderShape);
 
-        // 绘制背景图像
-        g2d.drawImage(background, 0, 0, null);
+            // 应用形状遮罩，只保留滑块形状内的内容
+            BufferedImage maskedImage = new BufferedImage(imageWidth, imageHeight, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D maskG2d = maskedImage.createGraphics();
+            maskG2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        // 重置裁剪区域，准备绘制边框
+            // 设置裁剪区域为滑块形状
+            maskG2d.setClip(localShape);
+            maskG2d.drawImage(sliderImage, 0, 0, null);
+
+            // 重置裁剪并绘制边框
+            maskG2d.setClip(null);
+            maskG2d.setColor(new Color(255, 255, 255, 180));
+            maskG2d.setStroke(new BasicStroke(2));
+            maskG2d.draw(localShape);
+
+            maskG2d.dispose();
+            g2d.dispose();
+
+            log.info("滑块图片偏移计算: contentX={}, contentY={}, 边界偏移=({},{})",
+                    contentX, contentY, contentX - bounds.x, contentY - bounds.y);
+
+            return maskedImage;
+
+        } catch (Exception e) {
+            // 如果直接复制失败，使用备用方法
+            log.warn("直接复制滑块区域失败，使用备用方法: {}", e.getMessage());
+
+            g2d.dispose();
+            return createSliderImageFallback(background, sliderShape, bounds, imageWidth, imageHeight, margin);
+        }
+    }
+
+    /**
+     * 创建滑块图片的备用方法
+     */
+    private BufferedImage createSliderImageFallback(BufferedImage background, Shape sliderShape,
+                                                    Rectangle bounds, int imageWidth, int imageHeight, int margin) {
+        BufferedImage sliderImage = new BufferedImage(imageWidth, imageHeight, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2d = sliderImage.createGraphics();
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        // 计算正确的偏移量
+        int offsetX = margin / 2 - bounds.x;
+        int offsetY = margin / 2 - bounds.y;
+
+        // 创建变换后的形状用于裁剪
+        AffineTransform transform = AffineTransform.getTranslateInstance(offsetX, offsetY);
+        Shape transformedShape = transform.createTransformedShape(sliderShape);
+
+        // 使用变换后的形状作为裁剪区域
+        g2d.setClip(transformedShape);
+
+        // 绘制背景图（使用相同的偏移）
+        g2d.drawImage(background, offsetX, offsetY, null);
+
+        // 重置裁剪并绘制边框
         g2d.setClip(null);
-
-        // 绘制滑块边框（使用原始形状，因为坐标系已经变换）
         g2d.setColor(new Color(255, 255, 255, 180));
         g2d.setStroke(new BasicStroke(2));
-        g2d.draw(sliderShape);
+        g2d.draw(transformedShape);
 
         g2d.dispose();
+
+        log.info("备用方法滑块图片偏移: offsetX={}, offsetY={}", offsetX, offsetY);
         return sliderImage;
     }
 
@@ -374,7 +435,7 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
         log.info("缺口挖掘信息: 背景图尺寸={}x{}, 滑块形状边界={}x{} at ({},{})",
                 background.getWidth(), background.getHeight(),
                 bounds.width, bounds.height, bounds.x, bounds.y);
-        
+
         Graphics2D g2d = background.createGraphics();
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2d.setComposite(AlphaComposite.Clear);
