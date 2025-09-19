@@ -328,7 +328,8 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
      * 创建滑块图片
      */
     private BufferedImage createSliderImage(BufferedImage background, Shape sliderShape, int size) {
-        BufferedImage sliderImage = new BufferedImage(size + 20, size + 20, BufferedImage.TYPE_INT_ARGB);
+//        BufferedImage sliderImage = new BufferedImage(size + 20, size + 20, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage sliderImage = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2d = sliderImage.createGraphics();
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
