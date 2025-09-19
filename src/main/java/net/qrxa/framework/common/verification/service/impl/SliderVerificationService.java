@@ -328,20 +328,22 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
      * 创建滑块图片
      */
     private BufferedImage createSliderImage(BufferedImage background, Shape sliderShape, int size) {
-//        BufferedImage sliderImage = new BufferedImage(size + 20, size + 20, BufferedImage.TYPE_INT_ARGB);
-        BufferedImage sliderImage = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        // 滑块图片需要额外空间来容纳凸起部分（实际形状边界比size大）
+        BufferedImage sliderImage = new BufferedImage(size + 20, size + 20, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2d = sliderImage.createGraphics();
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         // 获取滑块形状的边界
         Rectangle bounds = sliderShape.getBounds();
-        log.debug("滑块形状边界: x={}, y={}, width={}, height={}", 
-                bounds.x, bounds.y, bounds.width, bounds.height);
+        log.info("滑块形状详细信息: 配置尺寸={}, 形状边界={}x{} at ({},{}), 滑块图片尺寸={}x{}",
+                size, bounds.width, bounds.height, bounds.x, bounds.y,
+                sliderImage.getWidth(), sliderImage.getHeight());
 
         // 计算偏移量，将滑块移动到滑块图片的中心位置
         int offsetX = 10 - bounds.x;
         int offsetY = 10 - bounds.y;
-        log.debug("滑块图片偏移量: offsetX={}, offsetY={}", offsetX, offsetY);
+        log.info("滑块图片偏移计算: offsetX={}, offsetY={} (将形状从({},{})移动到(10,10))",
+                offsetX, offsetY, bounds.x, bounds.y);
 
         // 设置坐标变换，将背景图移动到正确位置
         g2d.translate(offsetX, offsetY);
@@ -368,6 +370,11 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
      * 在背景图上挖出滑块缺口
      */
     private void createSliderHole(BufferedImage background, Shape sliderShape) {
+        Rectangle bounds = sliderShape.getBounds();
+        log.info("缺口挖掘信息: 背景图尺寸={}x{}, 滑块形状边界={}x{} at ({},{})",
+                background.getWidth(), background.getHeight(),
+                bounds.width, bounds.height, bounds.x, bounds.y);
+        
         Graphics2D g2d = background.createGraphics();
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2d.setComposite(AlphaComposite.Clear);
