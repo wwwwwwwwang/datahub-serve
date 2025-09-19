@@ -3,48 +3,97 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid '24b70fb7cb9305b85ebd638431d01052bdedc476'
-    oldFile: !uuid 'f8e8e3bc18c30949e8a30ec21ebbaa8f71effe51'
+    newFile: !uuid '765dbc3e163cfe69badb01b2bc1ac3dc591b4c42'
+    oldFile: !uuid '24b70fb7cb9305b85ebd638431d01052bdedc476'
   /src/main:
-    newFile: !uuid 'e07124e855af336616f5ba27af08e246ac59c5ed'
-    oldFile: !uuid '4622a39e1980d37a1b2b3aadf6769afb399c202f'
+    newFile: !uuid '7876ba8b0efc7ea4f1251f7ac16fb0e05479bc0b'
+    oldFile: !uuid 'e07124e855af336616f5ba27af08e246ac59c5ed'
   /src/main/java:
-    newFile: !uuid 'cec8d130f2f1a44108b472948501956b531d85fc'
-    oldFile: !uuid '79f577bb2e13ebc51f1592d1d8658c94920d2fce'
+    newFile: !uuid 'c6700466ac847d87f9240d0c0da47c50c7cfc79d'
+    oldFile: !uuid 'cec8d130f2f1a44108b472948501956b531d85fc'
   /src/main/java/net:
-    newFile: !uuid '4e6484a1bf49c4f3818c6d80039434bf2b8df7ce'
-    oldFile: !uuid '47b5e72d36578795cb58bc2424af515f4274bd14'
+    newFile: !uuid '34a2c0cc6df2af37c9d8cefb2bbfe9369e9fb5bc'
+    oldFile: !uuid '4e6484a1bf49c4f3818c6d80039434bf2b8df7ce'
   /src/main/java/net/qrxa:
-    newFile: !uuid 'd0085b7c47a5876aa6a7d618b7bcba24688b5971'
-    oldFile: !uuid '5215aff67dcf109b36da6b3d328c4dc53a76b743'
+    newFile: !uuid '74e39c145851915bdeeb229e425cc5da030a184a'
+    oldFile: !uuid 'd0085b7c47a5876aa6a7d618b7bcba24688b5971'
   /src/main/java/net/qrxa/framework:
-    newFile: !uuid 'fd15501ae7b9b838bf77da03d3e2e8f4194aca74'
-    oldFile: !uuid '9000c53046ac79ee8c35437f7c0dfc6671cc7ba3'
+    newFile: !uuid 'a52dca9083df5b263196188060430f45e3b3f37a'
+    oldFile: !uuid 'fd15501ae7b9b838bf77da03d3e2e8f4194aca74'
+  /src/main/java/net/qrxa/framework/aspectj:
+    newFile: null
+    oldFile: !uuid 'c4d2dd94ba10d2e1ad8fb4c36e5c191eaf9e408f'
+  /src/main/java/net/qrxa/framework/aspectj/RateLimiterAspect.java:
+    newFile: null
+    oldFile: !uuid '807eefd19469ddc1a7761f931665d512db276895'
   /src/main/java/net/qrxa/framework/common:
-    newFile: !uuid 'cbbaed8bbfc625d16fb37dd82d8cd56db8297766'
-    oldFile: !uuid 'dd291ca2180aee636ea933ab3dea362d46effe15'
-  /src/main/java/net/qrxa/framework/common/security:
-    newFile: !uuid 'aba3762e65007a4235dd86ba87b80f7b8e3f9684'
-    oldFile: !uuid '53b520d1bb072d77bb57e6ae48786ad04b11eaa4'
-  /src/main/java/net/qrxa/framework/common/security/config:
-    newFile: !uuid '8669b400c354a264c87c3794e86eddb356ca055d'
-    oldFile: !uuid 'f83c2e6e1d4985f47d3ff8206e73d802080d3d88'
-  /src/main/java/net/qrxa/framework/common/security/config/SecurityConfig.java:
-    newFile: !uuid '11267cf699e560a089747627cc436351ce812a2e'
-    oldFile: !uuid '5456e8a9e63a395a2d4421ebc547e6d244291954'
-  /src/main/java/net/qrxa/framework/properties:
-    newFile: !uuid 'f887962ee06d299b5f6c072c511b4a78546e330b'
-    oldFile: !uuid 'a949cf67fdb6c664c738b3a32ad7024c20f176c5'
-  /src/main/java/net/qrxa/framework/properties/QrxaProperties.java:
-    newFile: !uuid 'f6cdfc17af7f39880f71bf63ef9359bedd722642'
-    oldFile: !uuid 'bae96010824f66f043ef267224c9163a2d4eb1cf'
-  /src/main/resources:
-    newFile: !uuid '7dc15d9ef676d38eab417eac8293c289f9193108'
-    oldFile: !uuid '05cbecc9ee3cf29319e47c737998e5643ff46482'
-  /src/main/resources/application.yml:
-    newFile: !uuid '215c29f5232db484127169ebd5a62626975b5dd9'
-    oldFile: !uuid '9583ab7b39a73ac9425941e0183f09d3c8a3cf8d'
-gitCommitId: !uuid '8c018f97c03990a6a3b292a81124aa567be98f25'
-renames: {
-  }
-revisionId: 88
+    newFile: !uuid '300f828a1761c092db9370f66e08e009d371a93f'
+    oldFile: !uuid 'cbbaed8bbfc625d16fb37dd82d8cd56db8297766'
+  /src/main/java/net/qrxa/framework/common/annotation:
+    newFile: !uuid '32fd343196cc71f437ee54840080da7fecd84ecf'
+    oldFile: !uuid '2fe20e8ad56cfe682aea978ccf4bc3112f041100'
+  /src/main/java/net/qrxa/framework/common/annotation/RateLimiter.java:
+    newFile: !uuid 'bd57458592d1d73db000a3a0283d885b25e0c657'
+    oldFile: !uuid '13a2a60b6fb5d15cb3bd6eb272504075da5f89a3'
+  /src/main/java/net/qrxa/framework/common/annotation/aspectj:
+    newFile: !uuid '02fc1bc1fb6ce5da30309713e1d6d673466b0e79'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/annotation/aspectj/LogAspect.java:
+    newFile: !uuid '2cc6406fc78e1dbb014da099018594a783bb2b52'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/annotation/aspectj/RateLimiterAspect.java:
+    newFile: !uuid '9e572d2bf50d245eebb46cbe7af8f8afede5464a'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/aspect:
+    newFile: !uuid '1307e9e6ba94e33140bc6e8d1361615cddda5793'
+    oldFile: !uuid 'b23e530f45761ccbee2baa2cdd723a8d6e8a94a1'
+  /src/main/java/net/qrxa/framework/common/aspect/LogAspect.java:
+    newFile: null
+    oldFile: !uuid '87fae283fd872eaaab11d563aa8422b1032bbded'
+  /src/main/java/net/qrxa/framework/common/cache:
+    newFile: !uuid '13f7cb026b7dec0f31855a13a3c85945b70d2302'
+    oldFile: !uuid '869ce3d9ca504c4da99b26b139c0d8ebe10fbd5a'
+  /src/main/java/net/qrxa/framework/common/cache/listener:
+    newFile: !uuid '024811d977a66ac0572bf3692812e069a4ef2c8c'
+    oldFile: !uuid '4bc9afb7d8e4774264e4ec805ab78fc44f98d646'
+  /src/main/java/net/qrxa/framework/common/cache/listener/PermissionChangeListener.java:
+    newFile: !uuid 'd12e6472c495b05f805506efbfca0245e800e4ca'
+    oldFile: !uuid '965b30fca1125fc8fb52c75579f308cf8b0c0c1d'
+  /src/main/java/net/qrxa/framework/common/cache/service:
+    newFile: !uuid '32d7f6ed20e22dabc1c0423af5174ebd2e8e681f'
+    oldFile: !uuid '0212e41c4e3b2aceb5e84588eebaccec64fb6335'
+  /src/main/java/net/qrxa/framework/common/cache/service/ResourceCacheService.java:
+    newFile: !uuid 'db5c59758866e33a90a0b0c6785ecb4a0535ec74'
+    oldFile: !uuid '703f7a715b74b01372fe9506e1d4da3bcf403b9a'
+  /src/main/java/net/qrxa/framework/common/constants:
+    newFile: !uuid '22e177ca08bfd06c39be8772a89f81d124e413b0'
+    oldFile: !uuid '94c56e368e2ae7d98eda606d3d3cdefa5ee98159'
+  /src/main/java/net/qrxa/framework/common/constants/CacheConstants.java:
+    newFile: null
+    oldFile: !uuid '64249e09affc7ae033e167bc30bfd99514a1a159'
+  /src/main/java/net/qrxa/framework/common/constants/SystemConstants.java:
+    newFile: !uuid '95c4ea5b381b95b5132f7f839c7f6636b03322d5'
+    oldFile: !uuid '50e0d08e1110c74a5906ced060fa0fc5f9b669ab'
+  /src/main/java/net/qrxa/framework/common/utils:
+    newFile: !uuid 'f11a0318f28c190a232aed04fc128af5703a9360'
+    oldFile: !uuid 'd60a2adbbf4ee63a378b3229c2d11e0f4681e740'
+  /src/main/java/net/qrxa/framework/common/utils/SystemInfoUtils.java:
+    newFile: !uuid '54d2920f9f2c06c7d3a6d0f7d5dace5874d9943a'
+    oldFile: !uuid '2c9b00538a64c4b41ceaf15e64c33c1cff774c40'
+  /src/main/java/net/qrxa/framework/common/verification:
+    newFile: !uuid '0d1836fbe85d23a153339fb0bea7a3bca712bb8c'
+    oldFile: !uuid 'debc8f801367ffb92ccdc74530a0fa8371597025'
+  /src/main/java/net/qrxa/framework/common/verification/service:
+    newFile: !uuid 'c0fd18d2432eaaa11230facc7d95059edfdbf378'
+    oldFile: !uuid '3c832318aca39344b3838e74fac274fcc3a02172'
+  /src/main/java/net/qrxa/framework/common/verification/service/impl:
+    newFile: !uuid '2ae5b67aaf9a730b147b621bc608021e8c427dc4'
+    oldFile: !uuid '3cae5f42e9be003ce8bf92451b545b4c3319bfa5'
+  /src/main/java/net/qrxa/framework/common/verification/service/impl/CaptchaVerificationService.java:
+    newFile: !uuid '03a7c3091576c8579d3e1fd407be8a0be923e7b2'
+    oldFile: !uuid '284d1000f05dc115087dd1e27bb9f486f077191b'
+gitCommitId: !uuid 'a87e0e232cbf99f8511e7e3b9eb934d10dd3ead7'
+renames:
+  /src/main/java/net/qrxa/framework/common/annotation/aspectj/LogAspect.java: /src/main/java/net/qrxa/framework/common/aspect/LogAspect.java
+  /src/main/java/net/qrxa/framework/common/annotation/aspectj/RateLimiterAspect.java: /src/main/java/net/qrxa/framework/aspectj/RateLimiterAspect.java
+revisionId: 89
