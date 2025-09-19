@@ -3,42 +3,39 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid '10d4022ff64309abe38d3ea560fe2a84b3774bbf'
-    oldFile: !uuid '1ee8089db152acbd811f374f6db8a97154ea4c2d'
+    newFile: !uuid '6077f8684ca4d1c4857ea33b561120c019a81372'
+    oldFile: !uuid '10d4022ff64309abe38d3ea560fe2a84b3774bbf'
   /src/main:
-    newFile: !uuid '6e2f981806edc4bb5b2d2be2c2f832c9115d0050'
-    oldFile: !uuid '2b4775442d9950fee490a282a1a6be3412636079'
+    newFile: !uuid 'c7c598081dcf583776e86fbc6bedbe24a8f327f6'
+    oldFile: !uuid '6e2f981806edc4bb5b2d2be2c2f832c9115d0050'
   /src/main/java:
-    newFile: !uuid 'efdffcde796c31280af3ede372ace1376297f7b1'
-    oldFile: !uuid 'c7a89da5af7f6b1049b6af0e81fdca7dc61c763c'
+    newFile: !uuid '5af90758f0e9f50db9d407ecb45b6c916df6f311'
+    oldFile: !uuid 'efdffcde796c31280af3ede372ace1376297f7b1'
   /src/main/java/net:
-    newFile: !uuid '103056ae9c8991d1190295fbfca65245652721f0'
-    oldFile: !uuid 'fe78716a9c4cb344b93bf836d8598719ccda57ff'
+    newFile: !uuid '607863dfde6b744884fb56d9fd6dc5dd007a38dc'
+    oldFile: !uuid '103056ae9c8991d1190295fbfca65245652721f0'
   /src/main/java/net/qrxa:
-    newFile: !uuid '0c627747214f9ee8f789c007b2fbd348ece8db6e'
-    oldFile: !uuid 'b46b4a493bf5e842ec30ac6c629741edf08e7941'
+    newFile: !uuid 'c5fd64125b8d92100cc775120a6da9c1ccb06198'
+    oldFile: !uuid '0c627747214f9ee8f789c007b2fbd348ece8db6e'
   /src/main/java/net/qrxa/framework:
-    newFile: !uuid 'be3d3143f330d2c8f9f4a1bfa0ce83b48067236f'
-    oldFile: !uuid '71c159be5de62992e639e304e7aab9b975a95e0e'
+    newFile: !uuid 'd14cb3c546c402ca8849e0288daee2cb342f110c'
+    oldFile: !uuid 'be3d3143f330d2c8f9f4a1bfa0ce83b48067236f'
   /src/main/java/net/qrxa/framework/common:
-    newFile: !uuid 'cd2938b6d35cd74fc7b632c2b1f04e926f1014e7'
-    oldFile: !uuid '26db80ddad93d2d8d36941348ab29c702b08955e'
+    newFile: !uuid 'b1b3437916fe4bbe8dbb84fba8ae099535c647e6'
+    oldFile: !uuid 'cd2938b6d35cd74fc7b632c2b1f04e926f1014e7'
   /src/main/java/net/qrxa/framework/common/verification:
-    newFile: !uuid '875586a642062ed4b9b7d06410234df5055241fe'
-    oldFile: !uuid '71cc90c7a77206a148b2673ab503c95a45ef55e1'
+    newFile: !uuid '7b44b749df6716d40301d71270b04193f1bfd888'
+    oldFile: !uuid '875586a642062ed4b9b7d06410234df5055241fe'
   /src/main/java/net/qrxa/framework/common/verification/service:
-    newFile: !uuid 'cd78281f5b8f7060adbc8495c1f56728073dd5bc'
-    oldFile: !uuid '2bb46d22676b3c8438444c0bde5fd33c146cad0a'
-  /src/main/java/net/qrxa/framework/common/verification/service/CodeVerificationService.java:
-    newFile: null
-    oldFile: !uuid '0ba42a3b0e1c98d88f78d18b2816fcf941821e59'
+    newFile: !uuid '1084f75350624c9e25b783fb4a9d7e1863335962'
+    oldFile: !uuid 'cd78281f5b8f7060adbc8495c1f56728073dd5bc'
   /src/main/java/net/qrxa/framework/common/verification/service/impl:
-    newFile: !uuid 'a92b39737aaa197127d54a3f07f19dc44cbc6d71'
-    oldFile: !uuid '74d0d018677a655b1546a3d715118500d48901e0'
-  /src/main/java/net/qrxa/framework/common/verification/service/impl/SmsVerificationService.java:
-    newFile: null
-    oldFile: !uuid '8b0913dd2740c80d27bbb60001c42882216e3992'
-gitCommitId: !uuid '7633700aaf98bb79d705a96300a0750f30782dee'
+    newFile: !uuid 'd7d13db594649b24eff071041fcaa410384a4f91'
+    oldFile: !uuid 'a92b39737aaa197127d54a3f07f19dc44cbc6d71'
+  /src/main/java/net/qrxa/framework/common/verification/service/impl/SliderVerificationService.java:
+    newFile: !uuid 'cb8b7bb35ee6845f533c527d01f1bcbe4a9eb7c2'
+    oldFile: !uuid 'e7d32f49aa16c71cf6ee7f13ab91afab4f284f85'
+gitCommitId: !uuid 'a847b0fc10c8846f8ec9d8e1c59f40d2ea4eed7d'
 renames: {
   }
-revisionId: 91
+revisionId: 92
