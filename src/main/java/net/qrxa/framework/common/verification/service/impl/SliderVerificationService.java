@@ -12,7 +12,6 @@ import net.qrxa.model.enums.VerificationCodeType;
 import net.qrxa.model.response.SliderVerificationCodeResponse;
 import net.qrxa.model.response.VerificationCodeResponse;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.stereotype.Service;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -33,7 +32,6 @@ import java.util.concurrent.TimeUnit;
  * @date 2024/09/19
  */
 @Slf4j
-@Service
 @RequiredArgsConstructor
 public class SliderVerificationService implements VerificationService, CaptchaGenerationService, PreVerificationService {
 
