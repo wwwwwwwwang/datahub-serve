@@ -1,9 +1,9 @@
 package net.qrxa.framework.common.utils;
 
-import net.qrxa.framework.common.constants.CacheConstants;
-import net.qrxa.model.dto.SystemInfoDTO;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
+import net.qrxa.framework.common.constants.SystemConstants;
+import net.qrxa.model.dto.SystemInfoDTO;
 import oshi.SystemInfo;
 import oshi.hardware.CentralProcessor;
 import oshi.hardware.GlobalMemory;
@@ -74,7 +74,7 @@ public class SystemInfoUtils {
                 .build();
                 
         // 将结果存入缓存
-        redisCache.setCacheObject(CACHE_KEY, info, CacheConstants.SYSTEM_INFO_CACHE_TIMEOUT, TimeUnit.MINUTES);
+        redisCache.setCacheObject(CACHE_KEY, info, SystemConstants.CacheConstants.SYSTEM_INFO_CACHE_TIMEOUT, TimeUnit.MINUTES);
         log.info("系统信息已更新到Redis缓存");
         
         return info;

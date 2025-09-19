@@ -3,9 +3,12 @@ package net.qrxa.framework.common.cache.service;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import net.qrxa.framework.common.cache.event.PermissionChangeEvent;
 import net.qrxa.framework.common.constants.SystemConstants;
 import net.qrxa.framework.common.enums.ErrorCode;
-import net.qrxa.framework.common.cache.event.PermissionChangeEvent;
+import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.mapper.PermissionMapper;
 import net.qrxa.mapper.RoleMapper;
 import net.qrxa.model.entity.Permission;
@@ -14,9 +17,6 @@ import net.qrxa.model.entity.RolePermission;
 import net.qrxa.model.enums.PermissionType;
 import net.qrxa.model.enums.Status;
 import net.qrxa.service.RolePermissionService;
-import net.qrxa.framework.common.utils.ServiceAssert;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
@@ -145,7 +145,7 @@ public class ResourceCacheService implements InitializingBean, ApplicationEventP
      */
     @EventListener(PermissionChangeEvent.class)
     public void onPermissionChange(PermissionChangeEvent event) {
-        log.info("检测到权限变更，更新权限缓存");
+        log.info("检测到权限变更，更新权限缓存：{}", event.getMessage());
         try {
             loadResourceRoles();
         } catch (Exception e) {

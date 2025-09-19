@@ -1,7 +1,7 @@
 package net.qrxa.framework.common.annotation;
 
 
-import net.qrxa.framework.common.constants.CacheConstants;
+import net.qrxa.framework.common.constants.SystemConstants;
 import net.qrxa.framework.common.enums.LimitType;
 
 import java.lang.annotation.*;
@@ -18,7 +18,7 @@ public @interface RateLimiter
     /**
      * 限流key
      */
-    public String key() default CacheConstants.RATE_LIMIT_KEY;
+    public String key() default SystemConstants.CacheConstants.RATE_LIMIT_KEY;
 
     /**
      * 限流时间,单位秒

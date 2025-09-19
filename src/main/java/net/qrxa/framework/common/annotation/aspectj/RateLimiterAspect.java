@@ -1,4 +1,4 @@
-package net.qrxa.framework.aspectj;
+package net.qrxa.framework.common.annotation.aspectj;
 
 import net.qrxa.framework.common.annotation.RateLimiter;
 import net.qrxa.framework.common.enums.LimitType;

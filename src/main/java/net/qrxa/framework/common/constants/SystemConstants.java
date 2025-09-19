@@ -126,19 +126,20 @@ public interface SystemConstants {
     }
 
     /**
-     * 时间相关常量
-     */
-    public static class Time {
-        /** 一小时的毫秒数 */
-        public static final long ONE_HOUR_MILLIS = 3600000L;
-        
-        /** 一天的毫秒数 */
-        public static final long ONE_DAY_MILLIS = 86400000L;
-        
-        /** 默认黑名单过期时间（24小时） */
-        public static final long DEFAULT_BLACKLIST_EXPIRE_MILLIS = ONE_DAY_MILLIS;
-        
-        /** 默认自动封禁检查时间范围（24小时） */
-        public static final long DEFAULT_AUTO_BLOCK_CHECK_RANGE_MILLIS = ONE_DAY_MILLIS;
+     * @ClassName CacheConstants
+     * @Desc 缓存常量
+     * @Date 2025/1/7 18:29
+     * @Version 1.0
+     **/
+    interface CacheConstants {
+        /**
+         * 系统信息缓存过期时间（分钟）
+         */
+        Integer SYSTEM_INFO_CACHE_TIMEOUT = 10; // 缓存过期时间（分钟）
+
+        /**
+         * 限流 redis key
+         */
+        String RATE_LIMIT_KEY = "rate_limit:";
     }
 }

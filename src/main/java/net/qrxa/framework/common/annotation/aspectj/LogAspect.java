@@ -1,4 +1,4 @@
-package net.qrxa.framework.common.aspect;
+package net.qrxa.framework.common.annotation.aspectj;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
@@ -6,13 +6,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.annotation.Log;
 import net.qrxa.framework.common.filter.TraceIdFilter;
+import net.qrxa.framework.common.security.entity.LoginUser;
+import net.qrxa.framework.common.security.utils.SecurityUtils;
 import net.qrxa.framework.common.utils.IP2RegionUtils;
 import net.qrxa.framework.common.utils.ServletUtils;
 import net.qrxa.model.entity.OperationLog;
 import net.qrxa.model.enums.BusinessType;
 import net.qrxa.model.enums.OperationLogStatus;
-import net.qrxa.framework.common.security.entity.LoginUser;
-import net.qrxa.framework.common.security.utils.SecurityUtils;
 import net.qrxa.service.OperationLogService;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;

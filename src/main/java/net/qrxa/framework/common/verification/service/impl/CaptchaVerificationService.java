@@ -52,7 +52,7 @@ public class CaptchaVerificationService implements CodeVerificationService {
     @Override
     public void sendCode(VerificationCodeRequest request) {
         // 图形验证码不支持主动发送，此方法为空实现
-        log.warn("CaptchaVerificationService does not support sendCode method");
+        log.warn("CaptchaVerificationService 不支持SendCode方法");
     }
     
     @Override
