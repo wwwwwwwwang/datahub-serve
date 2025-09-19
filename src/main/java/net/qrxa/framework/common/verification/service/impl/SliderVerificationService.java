@@ -334,32 +334,30 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
 
         // 获取滑块形状的边界
         Rectangle bounds = sliderShape.getBounds();
-        log.debug("滑块形状边界: x={}, y={}, width={}, height={}",
+        log.debug("滑块形状边界: x={}, y={}, width={}, height={}", 
                 bounds.x, bounds.y, bounds.width, bounds.height);
 
-        // 计算偏移量，将滑块形状移动到图片中心
+        // 计算偏移量，将滑块移动到滑块图片的中心位置
         int offsetX = 10 - bounds.x;
         int offsetY = 10 - bounds.y;
         log.debug("滑块图片偏移量: offsetX={}, offsetY={}", offsetX, offsetY);
 
-        // 创建变换后的滑块形状（移动到图片中心位置）
-        java.awt.geom.AffineTransform transform = new java.awt.geom.AffineTransform();
-        transform.translate(offsetX, offsetY);
-        Shape transformedShape = transform.createTransformedShape(sliderShape);
-
-        // 先绘制背景图像（使用变换后的形状作为裁剪区域）
-        g2d.setClip(transformedShape);
+        // 设置坐标变换，将背景图移动到正确位置
         g2d.translate(offsetX, offsetY);
+
+        // 使用原始滑块形状作为裁剪区域（与createSliderHole完全一致）
+        g2d.setClip(sliderShape);
+
+        // 绘制背景图像
         g2d.drawImage(background, 0, 0, null);
 
-        // 重置变换和裁剪
-        g2d.setTransform(new java.awt.geom.AffineTransform());
+        // 重置裁剪区域，准备绘制边框
         g2d.setClip(null);
 
-        // 绘制滑块边框（使用变换后的形状）
+        // 绘制滑块边框（使用原始形状，因为坐标系已经变换）
         g2d.setColor(new Color(255, 255, 255, 180));
         g2d.setStroke(new BasicStroke(2));
-        g2d.draw(transformedShape);
+        g2d.draw(sliderShape);
 
         g2d.dispose();
         return sliderImage;
