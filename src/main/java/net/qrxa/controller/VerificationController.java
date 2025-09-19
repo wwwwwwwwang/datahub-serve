@@ -67,8 +67,11 @@ public class VerificationController extends BaseController {
                 ));
 
             case SLIDER:
+                log.info("接收滑块验证码生成请求");
                 // 生成滑块验证码
                 SliderVerificationCodeResponse sliderResult = verificationServiceManager.generateSliderCaptcha();
+                log.info("滑块验证码生成完成，返回给前端: key={}, y={}",
+                        sliderResult.getKey(), sliderResult.getY());
 
                 return success(UniversalCaptchaResponse.forSliderCaptcha(
                         sliderResult.getKey(),
@@ -145,9 +148,15 @@ public class VerificationController extends BaseController {
     public Result<Map<String, Object>> verifySlider(
             @Parameter(description = "滑块验证参数") @Validated @RequestBody SliderVerificationRequest request) {
 
+        log.info("接收滑块验证码验证请求: key={}, code={}", request.getKey(), request.getCode());
+        
         // 使用滑块验证码服务进行预验证
         Map<String, Object> result = verificationServiceManager
                 .preVerifyCode(VerificationCodeType.SLIDER, request.getKey(), request.getCode().toString());
+
+        boolean success = (Boolean) result.get("success");
+        log.info("滑块验证码验证完成: key={}, code={}, result={}",
+                request.getKey(), request.getCode(), success ? "成功" : "失败");
 
         return success(result);
     }

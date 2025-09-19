@@ -65,28 +65,38 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
      * @return 滑块验证码响应
      */
     public SliderVerificationCodeResponse generateSliderCaptcha() {
+        log.info("开始生成滑块验证码");
         try {
             String uuid = UUID.randomUUID().toString();
+            log.info("生成滑块验证码UUID: {}", uuid);
 
             // 随机选择背景图片
             String imageName = BACKGROUND_IMAGES[RANDOM.nextInt(BACKGROUND_IMAGES.length)];
+            log.info("选择背景图片: {}", imageName);
             BufferedImage originalImage = loadBackgroundImage(imageName);
 
             // 调整图片大小
-            BufferedImage backgroundImage = resizeImage(originalImage,
-                    verificationProperties.getSlider().getWidth(),
-                    verificationProperties.getSlider().getHeight());
+            int targetWidth = verificationProperties.getSlider().getWidth();
+            int targetHeight = verificationProperties.getSlider().getHeight();
+            BufferedImage backgroundImage = resizeImage(originalImage, targetWidth, targetHeight);
+            log.info("背景图尺寸调整: 原始={}x{}, 目标={}x{}, 实际={}x{}",
+                    originalImage.getWidth(), originalImage.getHeight(),
+                    targetWidth, targetHeight,
+                    backgroundImage.getWidth(), backgroundImage.getHeight());
             
             // 生成随机的滑块位置
             int sliderSize = verificationProperties.getSlider().getSliderSize();
             int x = RANDOM.nextInt(backgroundImage.getWidth() - sliderSize - 50) + 50; // 留边距
             int y = RANDOM.nextInt(backgroundImage.getHeight() - sliderSize - 20) + 10; // 留边距
+            log.info("生成滑块位置坐标: x={}, y={}, 滑块尺寸: {}", x, y, sliderSize);
 
             // 创建滑块形状
             Shape sliderShape = createSliderShape(x, y, sliderSize);
 
             // 从背景图中切出滑块
             BufferedImage sliderImage = createSliderImage(backgroundImage, sliderShape, sliderSize);
+            log.info("滑块图片创建完成: 配置尺寸={}, 实际滑块图尺寸={}x{}",
+                    sliderSize, sliderImage.getWidth(), sliderImage.getHeight());
 
             // 在背景图上挖出缺口
             createSliderHole(backgroundImage, sliderShape);
@@ -95,15 +105,18 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
             String key = SystemConstants.VerificationCode.CAPTCHA_PREFIX + uuid;
             int expiration = verificationProperties.getSlider().getExpiration();
             redisCache.setCacheObject(key, x, expiration, TimeUnit.MINUTES);
+            log.info("正确X坐标已存储到Redis: key={}, x={}, 过期时间: {}分钟", key, x, expiration);
 
             // 转换图片为Base64
             String backgroundBase64 = imageToBase64(backgroundImage);
             String sliderBase64 = imageToBase64(sliderImage);
+            log.info("图片转换为Base64完成: 背景图长度={}, 滑块图长度={}",
+                    backgroundBase64.length(), sliderBase64.length());
 
             // 计算过期时间
             long expireTime = System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(expiration);
 
-            return SliderVerificationCodeResponse.builder()
+            SliderVerificationCodeResponse response = SliderVerificationCodeResponse.builder()
                     .key(uuid)
                     .backgroundImage(backgroundBase64)
                     .sliderImage(sliderBase64)
@@ -111,6 +124,12 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
                     .type("slider")
                     .y(y)
                     .build();
+
+            log.info("滑块验证码生成成功: UUID={}, 背景图={}, 背景图尺寸={}x{}, 滑块尺寸={}x{}, X坐标={}, Y坐标={}, 过期时间={}",
+                    uuid, imageName, backgroundImage.getWidth(), backgroundImage.getHeight(),
+                    sliderImage.getWidth(), sliderImage.getHeight(), x, y, expireTime);
+
+            return response;
 
         } catch (Exception e) {
             log.error("生成滑块验证码失败", e);
@@ -138,15 +157,20 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
             int userX = Integer.parseInt(code);
 
             // 验证X坐标是否在容错范围内
+            int tolerance = verificationProperties.getSlider().getTolerancePixels();
+            int difference = Math.abs(userX - correctX);
             boolean isValid = isPositionValid(correctX, userX);
+
+            log.info("滑块验证码位置验证: account={}, 正确X={}, 用户X={}, 差值={}, 容错范围={}, 验证结果={}",
+                    account, correctX, userX, difference, tolerance, isValid ? "通过" : "失败");
 
             if (isValid) {
                 // 验证成功后立即删除验证码
                 redisCache.deleteObject(key);
-                log.info("滑块验证码验证成功: {}, 正确X: {}, 用户X: {}", account, correctX, code);
+                log.info("滑块验证码验证成功，已删除缓存: {}", account);
             } else {
-                log.warn("滑块验证码验证失败: {}, 正确X: {}, 用户X: {}, 差值: {}",
-                        account, correctX, userX, Math.abs(userX - correctX));
+                log.warn("滑块验证码验证失败: account={}, 正确X={}, 用户X={}, 差值={}, 容错范围={}",
+                        account, correctX, userX, difference, tolerance);
             }
 
             return isValid;
@@ -204,6 +228,8 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
 
             // 验证X坐标
             int userX = Integer.parseInt(code);
+            int tolerance = verificationProperties.getSlider().getTolerancePixels();
+            int difference = Math.abs(userX - correctX);
             boolean isValid = isPositionValid(correctX, userX);
 
             result.put("success", isValid);
@@ -212,8 +238,8 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
                 result.put("token", account); // 返回验证码key，供后续业务接口使用
             }
 
-            log.debug("滑块预验证完成: account={}, 正确X={}, 用户X={}, 结果={}",
-                    account, correctX, userX, isValid);
+            log.info("滑块预验证完成: account={}, 正确X={}, 用户X={}, 差值={}, 容错范围={}, 结果={}",
+                    account, correctX, userX, difference, tolerance, isValid ? "通过" : "失败");
 
             return result;
 
