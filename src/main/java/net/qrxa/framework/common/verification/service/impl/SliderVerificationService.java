@@ -418,7 +418,7 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
         // 重置裁剪并绘制边框
         g2d.setClip(null);
         g2d.setColor(new Color(255, 255, 255, 180));
-        g2d.setStroke(new BasicStroke(2));
+        g2d.setStroke(new BasicStroke(1));
         g2d.draw(transformedShape);
 
         g2d.dispose();
