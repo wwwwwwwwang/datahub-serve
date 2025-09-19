@@ -332,7 +332,7 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
         Rectangle bounds = sliderShape.getBounds();
 
         // 使用实际边界尺寸 + 小边距，确保滑块图片与缺口尺寸匹配
-        int margin = 4;
+        int margin = 1;
         int imageWidth = bounds.width + margin;
         int imageHeight = bounds.height + margin;
 
