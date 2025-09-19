@@ -444,7 +444,7 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
         // 绘制缺口边框
         g2d.setComposite(AlphaComposite.SrcOver);
         g2d.setColor(new Color(0, 0, 0, 50));
-        g2d.setStroke(new BasicStroke(1));
+        g2d.setStroke(new BasicStroke(0.5F));
         g2d.draw(sliderShape);
 
         g2d.dispose();
