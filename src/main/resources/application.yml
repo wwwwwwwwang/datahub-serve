@@ -51,7 +51,7 @@ spring:
     type: com.alibaba.druid.pool.DruidDataSource
     driver-class-name: com.mysql.cj.jdbc.Driver
     druid:
-      url: jdbc:mysql://110.42.246.76:3306/${qrxa.name}?autoReconnect=true&useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&rewriteBatchedStatements=true&serverTimezone=Asia/Shanghai
+      url: jdbc:mysql://${qrxa.ip}:3306/${qrxa.name}?autoReconnect=true&useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&rewriteBatchedStatements=true&serverTimezone=Asia/Shanghai
       username: root
       password: ttJSR7FwtG8ttFp8
       ########### 启用内置过滤器（第一个 stat必须，否则监控不到SQL）##########
@@ -106,8 +106,7 @@ spring:
 
   # Redis配置 - 优化连接池参数
   redis:
-    host: 110.42.246.76  # Redis服务器地址
-#    host: localhost  # Redis服务器地址
+    host: ${qrxa.ip}  # Redis服务器地址
     password: redis_AFdaD2 # Redis密码
     port: 6379  # Redis服务器端口
     database: ${qrxa.id}  # 使用的数据库索引
@@ -245,6 +244,7 @@ logging:
 qrxa:
   id: 9
   name: datahub
+  ip: 110.42.246.76
   onnx:
     # YOLOv5模型默认输入尺寸
     default-input-size: 640
@@ -385,26 +385,3 @@ qrxa:
       - /app-versions/check
       # 模型分页列表
       - /models/page
-
-    # CSRF防护配置 - 防止跨站请求伪造攻击
-    # 对于使用JWT等基于令牌的认证机制，通常可以禁用CSRF防护
-    # 如果使用基于Cookie/Session的认证机制，应该启用CSRF防护
-    csrf:
-      # 是否启用CSRF防护 - false表示禁用，true表示启用
-      # 当前系统使用JWT认证，因此禁用CSRF防护
-      enabled: false
-
-    # CORS跨域资源共享配置 - 控制哪些外部域名可以访问本系统API
-    # 在前后端分离架构中，需要启用CORS以允许前端应用访问API
-    cors:
-      # 是否启用CORS - true表示启用，false表示禁用
-      # 当前系统使用前后端分离架构，因此启用CORS
-      enabled: true
-
-      # 允许的来源域名 - "*"表示允许所有域名
-      # 开发环境可使用"*"，生产环境应限制为特定域名，如"https://example.com,https://admin.example.com"
-      allowedOrigins: "*"
-
-      # 允许的HTTP方法 - 指定允许跨域请求使用的HTTP方法
-      # OPTIONS方法必须包含，用于浏览器的预检请求
-      allowedMethods: GET,POST,PUT,DELETE,OPTIONS

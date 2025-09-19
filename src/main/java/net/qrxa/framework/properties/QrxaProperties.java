@@ -168,41 +168,6 @@ public class QrxaProperties {
          */
         private List<String> ignore;
         
-        /**
-         * CSRF防护配置
-         */
-        private Csrf csrf = new Csrf();
-        
-        /**
-         * CORS跨域配置
-         */
-        private Cors cors = new Cors();
-        
-        @Data
-        public static class Csrf {
-            /**
-             * 是否启用CSRF防护
-             */
-            private Boolean enabled = false;
-        }
-        
-        @Data
-        public static class Cors {
-            /**
-             * 是否启用CORS跨域
-             */
-            private Boolean enabled = true;
-            
-            /**
-             * 允许的来源
-             */
-            private String allowedOrigins = "*";
-            
-            /**
-             * 允许的HTTP方法
-             */
-            private String allowedMethods = "GET,POST,PUT,DELETE,OPTIONS";
-        }
     }
 
     @Data

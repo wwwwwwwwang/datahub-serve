@@ -1,11 +1,11 @@
 package net.qrxa.framework.common.security.config;
 
-import net.qrxa.framework.properties.QrxaProperties;
+import lombok.RequiredArgsConstructor;
 import net.qrxa.framework.common.security.filter.JwtAuthenticationFilter;
 import net.qrxa.framework.common.security.filter.RbacSecurityFilter;
-import lombok.RequiredArgsConstructor;
 import net.qrxa.framework.common.security.service.UserDetailsServiceImpl;
 import net.qrxa.framework.common.security.utils.SecurityUtils;
+import net.qrxa.framework.properties.QrxaProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -88,18 +88,12 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
      */
     @Override
     protected void configure(HttpSecurity http) throws Exception {
-        // 配置CSRF防护
-        if (qrxaProperties.getSecurity().getCsrf().getEnabled()) {
-            http.csrf();
-        } else {
-            http.csrf().disable();
-        }
-        
+        // 配置CSRF防护 当前系统使用JWT认证，因此禁用CSRF防护
+        http.csrf().disable();
+
         // 配置CORS跨域
-        if (qrxaProperties.getSecurity().getCors().getEnabled()) {
-            http.cors();
-        }
-        
+        http.cors();
+        // 配置Session管理
         http
             // 基于token，不需要session
             .sessionManagement()
@@ -129,17 +123,10 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         CorsConfiguration configuration = new CorsConfiguration();
         
         // 设置允许的源
-        String allowedOrigins = qrxaProperties.getSecurity().getCors().getAllowedOrigins();
-        if ("*".equals(allowedOrigins)) {
-            configuration.addAllowedOriginPattern("*");
-        } else {
-            for (String origin : allowedOrigins.split(",")) {
-                configuration.addAllowedOrigin(origin.trim());
-            }
-        }
-        
+        configuration.addAllowedOriginPattern("*");
+
         // 设置允许的HTTP方法
-        String allowedMethods = qrxaProperties.getSecurity().getCors().getAllowedMethods();
+        String allowedMethods = "GET,POST,PUT,DELETE,OPTIONS";
         for (String method : allowedMethods.split(",")) {
             configuration.addAllowedMethod(method.trim());
         }
