@@ -2,6 +2,7 @@ package net.qrxa.model.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import net.qrxa.framework.common.validation.ProcessFeedbackStatus;
 import net.qrxa.model.enums.FeedbackStatus;
 
 import javax.validation.constraints.NotNull;
@@ -27,6 +28,7 @@ public class UserFeedbackStatusUpdateRequest {
      * 反馈状态
      */
     @NotNull(message = "反馈状态不能为空")
+    @ProcessFeedbackStatus
     @Schema(description = "反馈状态，只能是RESOLVED或IGNORED", example = "RESOLVED")
     private FeedbackStatus status;
 
