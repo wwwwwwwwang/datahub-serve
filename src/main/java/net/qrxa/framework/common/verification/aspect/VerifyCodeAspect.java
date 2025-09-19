@@ -4,9 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.exception.base.ServiceException;
 import net.qrxa.framework.common.verification.annotation.VerifyCode;
-import net.qrxa.framework.common.verification.service.impl.CaptchaVerificationService;
-import net.qrxa.framework.common.verification.service.impl.EmailVerificationService;
-import net.qrxa.framework.common.verification.service.impl.SmsVerificationService;
+import net.qrxa.framework.common.verification.service.VerificationServiceManager;
 import net.qrxa.model.enums.VerificationCodeType;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -28,9 +26,7 @@ import java.lang.reflect.Field;
 @RequiredArgsConstructor
 public class VerifyCodeAspect {
 
-    private final CaptchaVerificationService captchaVerificationService;
-    private final EmailVerificationService emailVerificationService;
-    private final SmsVerificationService smsVerificationService;
+    private final VerificationServiceManager verificationServiceManager;
 
     /**
      * 拦截带有@VerifyCode注解的方法，执行验证码校验
@@ -98,15 +94,11 @@ public class VerifyCodeAspect {
      * @return 验证结果
      */
     private boolean performVerification(String account, String code, VerificationCodeType type) {
-        if (type == VerificationCodeType.EMAIL) {
-            return emailVerificationService.verifyCode(account, code, type);
-        } else if (type == VerificationCodeType.CAPTCHA) {
-            return captchaVerificationService.verifyCode(account, code, type);
-        } else if (type == VerificationCodeType.SMS) {
-            return smsVerificationService.verifyCode(account, code, type);
-        } else {
-            throw new ServiceException("不支持的验证码类型: " + type);
+        boolean isValid = verificationServiceManager.verifyCode(type, account, code);
+        if (!isValid) {
+            log.warn("验证码校验失败，账号：{}，类型：{}", account, type.getDesc());
         }
+        return isValid;
     }
 
     /**
@@ -116,15 +108,7 @@ public class VerifyCodeAspect {
      * @param type    验证码类型
      */
     private void removeCode(String account, VerificationCodeType type) {
-        if (type == VerificationCodeType.EMAIL) {
-            emailVerificationService.removeCode(account, type);
-        } else if (type == VerificationCodeType.CAPTCHA) {
-            captchaVerificationService.removeCode(account, type);
-        } else if (type == VerificationCodeType.SMS) {
-            smsVerificationService.removeCode(account, type);
-        } else {
-            throw new ServiceException("不支持的验证码类型: " + type);
-        }
+        verificationServiceManager.removeCode(type, account);
     }
 
     /**

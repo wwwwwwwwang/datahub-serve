@@ -6,9 +6,9 @@ import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.constants.SystemConstants;
 import net.qrxa.framework.common.utils.RedisCache;
 import net.qrxa.framework.common.verification.properties.VerificationProperties;
-import net.qrxa.framework.common.verification.service.CodeVerificationService;
+import net.qrxa.framework.common.verification.service.base.CaptchaGenerationService;
+import net.qrxa.framework.common.verification.service.base.VerificationService;
 import net.qrxa.model.enums.VerificationCodeType;
-import net.qrxa.model.request.VerificationCodeRequest;
 import net.qrxa.model.response.VerificationCodeResponse;
 
 import javax.imageio.ImageIO;
@@ -29,7 +29,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @RequiredArgsConstructor
-public class CaptchaVerificationService implements CodeVerificationService {
+public class CaptchaVerificationService implements VerificationService, CaptchaGenerationService {
 
     private final RedisCache redisCache;
     private final VerificationProperties verificationProperties;
@@ -49,11 +49,6 @@ public class CaptchaVerificationService implements CodeVerificationService {
                 .build();
     }
     
-    @Override
-    public void sendCode(VerificationCodeRequest request) {
-        // 图形验证码不支持主动发送，此方法为空实现
-        log.warn("CaptchaVerificationService 不支持SendCode方法");
-    }
     
     @Override
     public boolean verifyCode(String account, String code, VerificationCodeType type) {

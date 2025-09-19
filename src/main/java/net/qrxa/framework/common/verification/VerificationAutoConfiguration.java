@@ -5,7 +5,7 @@ import net.qrxa.framework.common.utils.RedisCache;
 import net.qrxa.framework.common.verification.properties.VerificationProperties;
 import net.qrxa.framework.common.verification.service.impl.CaptchaVerificationService;
 import net.qrxa.framework.common.verification.service.impl.EmailVerificationService;
-import net.qrxa.framework.common.verification.service.impl.SmsVerificationService;
+import net.qrxa.framework.common.verification.service.impl.SliderVerificationService;
 import net.qrxa.framework.config.email.handler.EmailSender;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -44,12 +44,13 @@ public class VerificationAutoConfiguration {
         return new EmailVerificationService(redisCache, emailSender);
     }
 
+
     /**
-     * 短信验证码服务
+     * 滑块验证码服务
      */
     @Bean
-    public SmsVerificationService smsVerificationService() {
-        return new SmsVerificationService(redisCache);
+    public SliderVerificationService sliderVerificationService() {
+        return new SliderVerificationService(redisCache, properties);
     }
 
 }

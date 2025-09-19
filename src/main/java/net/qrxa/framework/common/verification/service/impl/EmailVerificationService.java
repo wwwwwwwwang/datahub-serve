@@ -6,11 +6,11 @@ import net.qrxa.framework.common.constants.SystemConstants;
 import net.qrxa.framework.common.exception.base.ServiceException;
 import net.qrxa.framework.common.utils.RedisCache;
 import net.qrxa.framework.common.utils.ServiceAssert;
-import net.qrxa.framework.common.verification.service.CodeVerificationService;
+import net.qrxa.framework.common.verification.service.base.CodeSendingService;
+import net.qrxa.framework.common.verification.service.base.VerificationService;
 import net.qrxa.framework.config.email.handler.EmailSender;
 import net.qrxa.model.enums.VerificationCodeType;
 import net.qrxa.model.request.VerificationCodeRequest;
-import net.qrxa.model.response.VerificationCodeResponse;
 
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
@@ -26,19 +26,13 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @RequiredArgsConstructor
-public class EmailVerificationService implements CodeVerificationService {
+public class EmailVerificationService implements VerificationService, CodeSendingService {
 
     private final RedisCache redisCache;
     private final EmailSender emailSender;
 
     private static final Random RANDOM = new Random();
 
-    @Override
-    public VerificationCodeResponse generateCaptcha() {
-        // 邮箱验证码不支持图形验证码生成
-        log.warn("邮箱验证码服务不支持生成图形验证码");
-        throw new UnsupportedOperationException("邮箱验证码服务不支持生成图形验证码");
-    }
 
     @Override
     public void sendCode(VerificationCodeRequest request) {
@@ -76,10 +70,6 @@ public class EmailVerificationService implements CodeVerificationService {
         ServiceAssert.hasText(account, "邮箱不能为空");
         ServiceAssert.hasText(code, "验证码不能为空");
 
-        if (type != VerificationCodeType.EMAIL) {
-            log.warn("验证码类型不匹配，期望EMAIL，实际：{}", type);
-            return false;
-        }
 
         String key = generateKey(account);
         String savedCode = redisCache.getCacheObject(key);
@@ -92,10 +82,6 @@ public class EmailVerificationService implements CodeVerificationService {
         // 参数校验
         ServiceAssert.hasText(account, "邮箱不能为空");
 
-        if (type != VerificationCodeType.EMAIL) {
-            log.warn("验证码类型不匹配，期望EMAIL，实际：{}", type);
-            return;
-        }
 
         String key = generateKey(account);
         redisCache.deleteObject(key);

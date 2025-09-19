@@ -104,10 +104,6 @@ public interface SystemConstants {
          */
         String EMAIL_PREFIX = "verification_code:EMAIL:";
 
-        /**
-         * 短信验证码前缀
-         */
-        String SMS_PREFIX = "verification_code:SMS:";
 
         /**
          * 验证码长度

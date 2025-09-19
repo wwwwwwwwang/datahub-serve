@@ -305,11 +305,15 @@ qrxa:
       template: "verification-code"  # 邮件模板名
       subject-prefix: "验证码"      # 邮件主题前缀
 
-    # 短信验证码配置
-    sms:
-      length: 6                 # 验证码长度
+
+    # 滑块验证码配置
+    slider:
       expiration: 5             # 过期时间(分钟)
-      provider: "mock"          # 提供商: mock(模拟)
+      width: 360                # 背景图片宽度 (优化后，更好适配各设备)
+      height: 180               # 背景图片高度 (优化后，增大操作空间)
+      slider-size: 50           # 滑块大小
+      tolerance-pixels: 5       # 容错像素范围(±5px内算正确)
+      image-dir: "static/images/vc"  # 背景图片目录
 
     # 安全配置
     security:
@@ -369,11 +373,18 @@ qrxa:
 
       # 认证相关接口 - 登录、注册、密码重置等需要在未登录状态下访问的接口
       - /auth/login
+      #  注册
       - /auth/register
+      # 刷新令牌
       - /auth/refresh
+      # 重置密码
       - /auth/resetPassword
+      # 发送邮件验证码
       - /verification/sendCode
-      - /verification/captcha
+      # 图形验证码
+      - /verification/captcha/*
+      # 滑块验证码预认证
+      - /verification/slider/verify
 
       # API文档路径 - Swagger和OpenAPI相关资源，仅在开发/测试环境中开放，生产环境应关闭
       - /doc.html

@@ -146,10 +146,6 @@ public enum ErrorCode implements BaseErrorStatus {
      */
     EMAIL_CODE_ERROR(12011, "邮箱验证码错误或已过期"),
     /**
-     * 短信验证码错误
-     */
-    SMS_CODE_ERROR(12012, "短信验证码错误或已过期"),
-    /**
      * 图形验证码错误
      */
     CAPTCHA_CODE_ERROR(12013, "图形验证码错误或已过期"),
@@ -261,10 +257,6 @@ public enum ErrorCode implements BaseErrorStatus {
      * 第三方api错误
      */
     THIRD_API_ERROR(14000, "第三方api错误"),
-    /**
-     * 发送短信错误
-     */
-    SMS_ERROE(14001, "发送短信错误"),
     /**
      * 上传文件错误
      */

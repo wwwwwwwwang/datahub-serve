@@ -21,7 +21,7 @@ public class VerificationCodeRequest {
     @Schema(description = "邮箱或手机号", required = true)
     private String account;
 
-    @Schema(description = "验证码类型：EMAIL-邮箱验证码，SMS-短信验证码", required = true)
+    @Schema(description = "验证码类型：EMAIL-邮箱验证码", required = true)
     @NotNull(message = "验证码类型不能为空")
     private VerificationCodeType type;
 

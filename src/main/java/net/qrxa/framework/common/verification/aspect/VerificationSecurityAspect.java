@@ -35,8 +35,9 @@ public class VerificationSecurityAspect {
 
     /**
      * 拦截所有验证码发送方法，执行安全检查
+     * 适配新的接口架构，拦截 CodeSendingService.sendCode() 方法
      */
-    @Around("execution(* net.qrxa.framework.common.verification.service.CodeVerificationService.sendCode(..))")
+    @Around("execution(* net.qrxa.framework.common.verification.service.base.CodeSendingService.sendCode(..))")
     public Object checkSecurity(ProceedingJoinPoint point) throws Throwable {
         Object[] args = point.getArgs();
         VerificationCodeRequest request = (VerificationCodeRequest) args[0];

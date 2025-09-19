@@ -6,26 +6,28 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.enums.ErrorCode;
+import net.qrxa.framework.common.exception.base.ServiceException;
 import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.common.verification.annotation.VerifyCode;
-import net.qrxa.framework.common.verification.service.impl.CaptchaVerificationService;
-import net.qrxa.framework.common.verification.service.impl.EmailVerificationService;
+import net.qrxa.framework.common.verification.service.VerificationServiceManager;
 import net.qrxa.framework.config.web.controller.BaseController;
 import net.qrxa.framework.config.web.protocol.Result;
 import net.qrxa.model.entity.User;
 import net.qrxa.model.enums.VerificationCodeType;
+import net.qrxa.model.request.SliderVerificationRequest;
 import net.qrxa.model.request.VerificationCodeRequest;
+import net.qrxa.model.response.SliderVerificationCodeResponse;
+import net.qrxa.model.response.UniversalCaptchaResponse;
 import net.qrxa.model.response.VerificationCodeResponse;
 import net.qrxa.service.UserService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.Map;
 
 /**
  * 验证码控制器
- * 提供验证码相关接口，包括图形验证码、邮箱验证码、短信验证码等
+ * 提供验证码相关接口，包括图形验证码、邮箱验证码、滑块验证码等
  * 
  * @author qrxa
  * @date 2024/04/02
@@ -36,31 +38,51 @@ import java.util.Map;
 @RequestMapping("/verification")
 @RequiredArgsConstructor
 public class VerificationController extends BaseController {
-    private final CaptchaVerificationService captchaVerificationService;
-    private final EmailVerificationService emailVerificationService;
+    private final VerificationServiceManager verificationServiceManager;
     private final UserService userService;
     
     /**
-     * 获取验证码
-     * 生成图形验证码并返回给前端
+     * 获取图形验证码
+     * 根据类型生成对应的图形验证码并返回给前端
      *
-     * @return 验证码信息，包含验证码图片和验证码ID
+     * @param type 验证码类型：CAPTCHA-图形验证码，SLIDER-滑块验证码
+     * @return 统一验证码响应，包含验证码图片和相关信息
      */
     @Operation(summary = "获取图形验证码")
-    @GetMapping("/captcha")
-    public Result<Map<String, Object>> getCaptcha() {
-        // 使用图形验证码服务生成验证码
-        VerificationCodeResponse captchaResult = captchaVerificationService.generateCaptcha();
-        
-        // 返回验证码信息
-        Map<String, Object> data = new HashMap<>(4);
-        data.put("key", captchaResult.getKey());
-        data.put("image", captchaResult.getImage());
-        data.put("expireTime", captchaResult.getExpireTime());
-        data.put("type", captchaResult.getType());
+    @GetMapping("/captcha/{type}")
+    public Result<UniversalCaptchaResponse> getCaptcha(
+            @Parameter(description = "验证码类型：CAPTCHA-图形验证码，SLIDER-滑块验证码", required = true)
+            @PathVariable VerificationCodeType type) {
 
-        return success(data);
+        switch (type) {
+            case CAPTCHA:
+                // 生成图形验证码
+                VerificationCodeResponse captchaResult = verificationServiceManager
+                        .generateCaptcha(VerificationCodeType.CAPTCHA);
+
+                return success(UniversalCaptchaResponse.forImageCaptcha(
+                        captchaResult.getKey(),
+                        captchaResult.getImage(),
+                        captchaResult.getExpireTime()
+                ));
+
+            case SLIDER:
+                // 生成滑块验证码
+                SliderVerificationCodeResponse sliderResult = verificationServiceManager.generateSliderCaptcha();
+
+                return success(UniversalCaptchaResponse.forSliderCaptcha(
+                        sliderResult.getKey(),
+                        sliderResult.getBackgroundImage(),
+                        sliderResult.getSliderImage(),
+                        sliderResult.getY(),
+                        sliderResult.getExpireTime()
+                ));
+
+            default:
+                throw new ServiceException("不支持的验证码类型: " + type.getDesc());
+        }
     }
+
     
     /**
      * 发送验证码
@@ -71,7 +93,7 @@ public class VerificationController extends BaseController {
      */
     @Operation(summary = "发送验证码")
     @PostMapping("/sendCode")
-    @VerifyCode(type = VerificationCodeType.CAPTCHA, accountField = "key", codeField = "code")
+    @VerifyCode(type = VerificationCodeType.EMAIL, accountField = "key", codeField = "code")
     public Result<Void> sendCode(
             @Parameter(description = "发送验证码参数") @Validated @RequestBody VerificationCodeRequest request) {
         
@@ -100,12 +122,34 @@ public class VerificationController extends BaseController {
         codeRequest.setType(request.getType());
         codeRequest.setAction(request.getAction());
         // 根据类型发送验证码
-        if (request.getType() == VerificationCodeType.EMAIL) {
-            emailVerificationService.sendCode(codeRequest);
-        } else {
-            throw new UnsupportedOperationException("暂不支持该验证码类型: " + request.getType());
-        }
+        verificationServiceManager.sendCode(request.getType(), codeRequest);
         return success("验证码发送成功");
+    }
+
+    /**
+     * 验证滑块验证码
+     * 验证用户拖动滑块的位置是否正确
+     * <p>
+     * 使用场景：
+     * 1. 前端预验证：用户完成拖动后立即验证，提供即时反馈
+     * 2. 独立验证：只需要验证码校验，不涉及业务逻辑的场景
+     * 3. 开发调试：独立测试滑块验证码功能
+     * <p>
+     * 注意：此接口验证成功后不会自动删除验证码，验证码仍可用于后续的业务接口
+     *
+     * @param request 滑块验证请求参数
+     * @return 验证结果
+     */
+    @Operation(summary = "验证滑块验证码（预验证，不消费验证码）")
+    @PostMapping("/slider/verify")
+    public Result<Map<String, Object>> verifySlider(
+            @Parameter(description = "滑块验证参数") @Validated @RequestBody SliderVerificationRequest request) {
+
+        // 使用滑块验证码服务进行预验证
+        Map<String, Object> result = verificationServiceManager
+                .preVerifyCode(VerificationCodeType.SLIDER, request.getKey(), request.getCode().toString());
+
+        return success(result);
     }
     
 }

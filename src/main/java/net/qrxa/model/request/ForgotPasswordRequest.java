@@ -27,7 +27,7 @@ public class ForgotPasswordRequest {
     @Schema(description = "验证码", required = true)
     private String code;
 
-    @Schema(description = "验证码类型：email-邮箱验证码，sms-短信验证码", required = true)
-    @Pattern(regexp = "^(email|sms)$", message = "验证码类型只能是email或sms")
+    @Schema(description = "验证码类型：email-邮箱验证码", required = true)
+    @Pattern(regexp = "^(email)$", message = "验证码类型只能是email")
     private String type;
 } 
