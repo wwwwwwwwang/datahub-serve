@@ -332,7 +332,8 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
         Rectangle bounds = sliderShape.getBounds();
 
         // 使用实际边界尺寸 + 小边距，确保滑块图片与缺口尺寸匹配
-        int margin = 1;
+        // 去除描边并添加轻量阴影，需略增外衬
+        int margin = 3;
         int imageWidth = bounds.width + margin;
         int imageHeight = bounds.height + margin;
 
@@ -354,7 +355,7 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
             int contentY = margin / 2;
             g2d.drawImage(sliderContent, contentX, contentY, null);
 
-            // 创建用于绘制边框的形状（相对于滑块图片坐标系）
+            // 创建用于绘制阴影/高光的形状（相对于滑块图片坐标系）
             Shape localShape = AffineTransform.getTranslateInstance(
                     contentX - bounds.x,
                     contentY - bounds.y
@@ -364,16 +365,31 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
             BufferedImage maskedImage = new BufferedImage(imageWidth, imageHeight, BufferedImage.TYPE_INT_ARGB);
             Graphics2D maskG2d = maskedImage.createGraphics();
             maskG2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            maskG2d.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
 
             // 设置裁剪区域为滑块形状
             maskG2d.setClip(localShape);
             maskG2d.drawImage(sliderImage, 0, 0, null);
 
-            // 重置裁剪并绘制边框
+            // 重置裁剪，添加轻量阴影增强可见性（不改变几何）
             maskG2d.setClip(null);
-            maskG2d.setColor(new Color(255, 255, 255, 180));
-            maskG2d.setStroke(new BasicStroke(2));
-            maskG2d.draw(localShape);
+            // 阴影：在形状下方微移绘制半透明黑色
+            {
+                BufferedImage shadow = new BufferedImage(imageWidth, imageHeight, BufferedImage.TYPE_INT_ARGB);
+                Graphics2D shadowG = shadow.createGraphics();
+                shadowG.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                shadowG.translate(1, 1);
+                shadowG.setColor(new Color(0, 0, 0, 40));
+                shadowG.fill(localShape);
+                shadowG.dispose();
+                maskG2d.drawImage(shadow, 0, 0, null);
+            }
+            // 高光：在形状顶部轻微内侧绘制半透明白色描边（极细，不影响几何匹配）
+            {
+                maskG2d.setColor(new Color(255, 255, 255, 60));
+                maskG2d.setStroke(new BasicStroke(0.5f));
+                maskG2d.draw(localShape);
+            }
 
             maskG2d.dispose();
             g2d.dispose();
@@ -400,6 +416,7 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
         BufferedImage sliderImage = new BufferedImage(imageWidth, imageHeight, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2d = sliderImage.createGraphics();
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
 
         // 计算正确的偏移量
         int offsetX = margin / 2 - bounds.x;
@@ -415,11 +432,25 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
         // 绘制背景图（使用相同的偏移）
         g2d.drawImage(background, offsetX, offsetY, null);
 
-        // 重置裁剪并绘制边框
+        // 重置裁剪并添加轻量阴影/高光（不改变几何）
         g2d.setClip(null);
-        g2d.setColor(new Color(255, 255, 255, 180));
-        g2d.setStroke(new BasicStroke(1));
-        g2d.draw(transformedShape);
+        // 阴影
+        {
+            BufferedImage shadow = new BufferedImage(imageWidth, imageHeight, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D shadowG = shadow.createGraphics();
+            shadowG.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            shadowG.translate(1, 1);
+            shadowG.setColor(new Color(0, 0, 0, 40));
+            shadowG.fill(transformedShape);
+            shadowG.dispose();
+            g2d.drawImage(shadow, 0, 0, null);
+        }
+        // 高光
+        {
+            g2d.setColor(new Color(255, 255, 255, 60));
+            g2d.setStroke(new BasicStroke(0.5f));
+            g2d.draw(transformedShape);
+        }
 
         g2d.dispose();
 
@@ -438,14 +469,11 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
 
         Graphics2D g2d = background.createGraphics();
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         g2d.setComposite(AlphaComposite.Clear);
         g2d.fill(sliderShape);
 
-        // 绘制缺口边框
-        g2d.setComposite(AlphaComposite.SrcOver);
-        g2d.setColor(new Color(0, 0, 0, 50));
-        g2d.setStroke(new BasicStroke(0.5F));
-        g2d.draw(sliderShape);
+        // 不再绘制缺口描边，避免视觉上放大缺口
 
         g2d.dispose();
     }
