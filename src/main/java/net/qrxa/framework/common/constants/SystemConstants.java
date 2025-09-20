@@ -117,7 +117,8 @@ public interface SystemConstants {
         /**
          * 验证码类型
          */
-        String CAPTCHA_PREFIX = "captcha:";
+        String CAPTCHA_PREFIX = "captcha:"; // 图形验证码/通用验证码
+        String SLIDER_PREFIX = "slider:";   // 滑块验证码专用
 
     }
 
