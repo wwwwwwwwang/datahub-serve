@@ -230,7 +230,7 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
             }
 
             // 获取存储的正确X坐标
-            String key = SystemConstants.VerificationCode.CAPTCHA_PREFIX + account;
+            String key = buildRedisKey(account);
             Integer correctX = redisCache.getCacheObject(key);
 
             if (correctX == null) {
