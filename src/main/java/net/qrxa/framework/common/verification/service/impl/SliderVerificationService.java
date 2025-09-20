@@ -45,6 +45,10 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
     };
     // 滑块图片与形状边界之间的统一外衬，用于阴影与抗锯齿余量（需与 createSliderImage 保持一致）
     private static final int SLIDER_IMAGE_MARGIN = 3;
+
+    private String buildRedisKey(String uuidOrAccount) {
+        return SystemConstants.VerificationCode.SLIDER_PREFIX + uuidOrAccount;
+    }
     private final RedisCache redisCache;
     private final VerificationProperties verificationProperties;
 
@@ -110,7 +114,7 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
             createSliderHole(backgroundImage, sliderShape);
 
             // 将正确的X坐标存储到Redis
-            String key = SystemConstants.VerificationCode.SLIDER_PREFIX + uuid;
+            String key = buildRedisKey(uuid);
             int expiration = verificationProperties.getSlider().getExpiration();
             redisCache.setCacheObject(key, x, expiration, TimeUnit.MINUTES);
             log.info("正确X坐标已存储到Redis: key={}, x={}, 过期时间: {}分钟", key, x, expiration);
@@ -155,7 +159,7 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
 
         try {
             // 对于滑块验证码，account是UUID，code是X坐标
-            String key = SystemConstants.VerificationCode.SLIDER_PREFIX + account;
+            String key = buildRedisKey(account);
             Integer correctX = redisCache.getCacheObject(key);
 
             if (correctX == null) {
@@ -196,7 +200,7 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
     @Override
     public void removeCode(String account, VerificationCodeType type) {
         if (account != null) {
-            String key = SystemConstants.VerificationCode.SLIDER_PREFIX + account;
+            String key = buildRedisKey(account);
             redisCache.deleteObject(key);
         }
     }
