@@ -43,6 +43,8 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
             "7.jpg", "8.jpg", "9.jpg", "10.jpg", "11.jpg", "12.jpg",
             "13.jpg", "14.jpg", "15.jpg", "16.jpg", "17.jpg", "18.jpg"
     };
+    // 滑块图片与形状边界之间的统一外衬，用于阴影与抗锯齿余量（需与 createSliderImage 保持一致）
+    private static final int SLIDER_IMAGE_MARGIN = 3;
     private final RedisCache redisCache;
     private final VerificationProperties verificationProperties;
 
@@ -93,6 +95,11 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
 
             // 创建滑块形状
             Shape sliderShape = createSliderShape(x, y, sliderSize);
+            Rectangle shapeBounds = sliderShape.getBounds();
+            int drawY = shapeBounds.y - (SLIDER_IMAGE_MARGIN / 2);
+
+            log.info("滑块Y对齐信息: baseY={}, shapeBoundsY={}, marginHalf={}, drawY={}",
+                    y, shapeBounds.y, (SLIDER_IMAGE_MARGIN / 2), drawY);
 
             // 从背景图中切出滑块
             BufferedImage sliderImage = createSliderImage(backgroundImage, sliderShape, sliderSize);
@@ -123,7 +130,8 @@ public class SliderVerificationService implements VerificationService, CaptchaGe
                     .sliderImage(sliderBase64)
                     .expireTime(expireTime)
                     .type("slider")
-                    .y(y)
+                    // 返回给前端用于放置滑块图片左上角的Y坐标（已考虑形状边界与外衬）
+                    .y(drawY)
                     .build();
 
             log.info("滑块验证码生成成功: UUID={}, 背景图={}, 背景图尺寸={}x{}, 滑块尺寸={}x{}, X坐标={}, Y坐标={}, 过期时间={}",
