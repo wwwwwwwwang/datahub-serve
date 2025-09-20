@@ -60,7 +60,7 @@ public class AuthController extends BaseController {
     @Log(title = "用户登录", businessType = BusinessType.OTHER)
     @Operation(summary = "用户登录", description = "验证用户名密码并生成JWT令牌")
     @PostMapping("/login")
-    @VerifyCode(type = VerificationCodeType.CAPTCHA, accountField = "captchaKey", codeField = "captcha")
+    @VerifyCode(type = VerificationCodeType.SLIDER, accountField = "captchaKey", codeField = "captcha")
     public Result<AuthResponse> login(
             @Parameter(description = "登录参数") @Validated @RequestBody LoginRequest loginRequest,
             HttpServletRequest request) {
