@@ -306,14 +306,6 @@ qrxa:
       subject-prefix: "验证码"      # 邮件主题前缀
 
 
-    # 滑块验证码配置
-    slider:
-      expiration: 5             # 过期时间(分钟)
-      width: 360                # 背景图片宽度 (优化后，更好适配各设备)
-      height: 180               # 背景图片高度 (优化后，增大操作空间)
-      slider-size: 50           # 滑块大小
-      tolerance-pixels: 5       # 容错像素范围(±5px内算正确)
-      image-dir: "static/images/vc"  # 背景图片目录
 
     # 安全配置
     security:
@@ -382,9 +374,7 @@ qrxa:
       # 发送邮件验证码
       - /verification/sendCode
       # 图形验证码
-      - /verification/captcha/*
-      # 滑块验证码预认证
-      - /verification/slider/verify
+      - /verification/captcha
 
       # API文档路径 - Swagger和OpenAPI相关资源，仅在开发/测试环境中开放，生产环境应关闭
       - /doc.html

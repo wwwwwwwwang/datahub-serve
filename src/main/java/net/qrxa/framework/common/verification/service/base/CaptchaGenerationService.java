@@ -4,7 +4,7 @@ import net.qrxa.model.response.VerificationCodeResponse;
 
 /**
  * 图形验证码生成服务接口
- * 专门负责生成可视化验证码（图形验证码、滑块验证码等）
+ * 专门负责生成可视化验证码（图形验证码等）
  *
  * @author qrxa
  * @date 2024/09/19

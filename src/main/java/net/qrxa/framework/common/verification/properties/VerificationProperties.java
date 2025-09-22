@@ -10,7 +10,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * <ul>
  *   <li>图形验证码配置 - 传统的图形验证码设置</li>
  *   <li>邮箱验证码配置 - 邮件发送相关参数</li>
- *   <li>滑块验证码配置 - 滑块验证码的图片尺寸和行为设置</li>
  *   <li>安全配置 - 验证码的安全策略和限制</li>
  * </ul>
  *
@@ -41,13 +40,6 @@ public class VerificationProperties {
      */
     private EmailProperties email;
     
-    /**
-     * 滑块验证码配置
-     *
-     * <p>包含滑块验证码的图片尺寸、滑块大小、容错范围、
-     * 背景图片目录等设置</p>
-     */
-    private SliderProperties slider;
     
     /**
      * 安全配置
@@ -132,45 +124,6 @@ public class VerificationProperties {
         private String subjectPrefix;
     }
 
-    /**
-     * 滑块验证码配置属性
-     *
-     * <p>定义滑块验证码的图片尺寸、滑块大小、容错范围等参数，
-     * 影响滑块验证码的显示效果和用户体验</p>
-     */
-    @Data
-    public static class SliderProperties {
-
-        /**
-         * 滑块验证码过期时间（分钟）
-         */
-        private int expiration;
-
-        /**
-         * 背景图片宽度（像素），建议值：360
-         */
-        private int width;
-
-        /**
-         * 背景图片高度（像素），建议值：180
-         */
-        private int height;
-
-        /**
-         * 滑块尺寸（像素），正方形滑块的边长
-         */
-        private int sliderSize;
-
-        /**
-         * 容错像素范围，用户拖拽的允许误差值（±像素）
-         */
-        private int tolerancePixels;
-
-        /**
-         * 背景图片存储目录，相对于resources目录的路径
-         */
-        private String imageDir;
-    }
 
     /**
      * 安全配置属性

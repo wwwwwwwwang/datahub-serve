@@ -15,8 +15,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum VerificationCodeType {
     EMAIL(0, "邮箱"),
-    CAPTCHA(2, "图形验证码"),
-    SLIDER(3, "滑块验证码");
+    CAPTCHA(2, "图形验证码");
 
     @EnumValue
     private final int value;

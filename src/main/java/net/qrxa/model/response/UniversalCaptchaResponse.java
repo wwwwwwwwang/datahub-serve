@@ -6,7 +6,7 @@ import lombok.Data;
 
 /**
  * 统一验证码响应
- * 支持图形验证码和滑块验证码
+ * 支持图形验证码
  *
  * @author qrxa
  * @date 2024/09/19
@@ -22,17 +22,10 @@ public class UniversalCaptchaResponse {
     private String key;
 
     /**
-     * 主图片（Base64）
-     * - 图形验证码：验证码图片
-     * - 滑块验证码：背景图片
+     * 图片（Base64）
+     * 图形验证码图片
      */
     private String image;
-
-    /**
-     * 滑块图片（Base64）
-     * 仅滑块验证码使用
-     */
-    private String sliderImage;
 
     /**
      * 过期时间（毫秒时间戳）
@@ -44,11 +37,6 @@ public class UniversalCaptchaResponse {
      */
     private String type;
 
-    /**
-     * Y轴位置（滑块在背景图上的Y坐标）
-     * 仅滑块验证码使用
-     */
-    private Integer y;
 
     /**
      * 创建图形验证码响应
@@ -67,24 +55,4 @@ public class UniversalCaptchaResponse {
                 .build();
     }
 
-    /**
-     * 创建滑块验证码响应
-     *
-     * @param key             验证码标识
-     * @param backgroundImage 背景图片
-     * @param sliderImage     滑块图片
-     * @param y               Y坐标
-     * @param expireTime      过期时间
-     * @return 统一验证码响应
-     */
-    public static UniversalCaptchaResponse forSliderCaptcha(String key, String backgroundImage, String sliderImage, Integer y, Long expireTime) {
-        return UniversalCaptchaResponse.builder()
-                .key(key)
-                .image(backgroundImage)  // image字段存储背景图片
-                .sliderImage(sliderImage)
-                .y(y)
-                .expireTime(expireTime)
-                .type("SLIDER")
-                .build();
-    }
 }

@@ -5,16 +5,13 @@ import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.exception.base.ServiceException;
 import net.qrxa.framework.common.verification.service.base.CaptchaGenerationService;
 import net.qrxa.framework.common.verification.service.base.CodeSendingService;
-import net.qrxa.framework.common.verification.service.base.PreVerificationService;
 import net.qrxa.framework.common.verification.service.base.VerificationService;
-import net.qrxa.framework.common.verification.service.impl.SliderVerificationService;
 import net.qrxa.model.enums.VerificationCodeType;
 import net.qrxa.model.request.VerificationCodeRequest;
 import net.qrxa.model.response.VerificationCodeResponse;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -62,16 +59,6 @@ public class VerificationServiceManager {
                 .findFirst();
     }
 
-    /**
-     * 根据类型获取预验证服务
-     */
-    public Optional<PreVerificationService> getPreVerificationService(VerificationCodeType type) {
-        return verificationServices.stream()
-                .filter(service -> service.getType() == type)
-                .filter(service -> service instanceof PreVerificationService)
-                .map(service -> (PreVerificationService) service)
-                .findFirst();
-    }
 
     /**
      * 生成验证码
@@ -86,18 +73,6 @@ public class VerificationServiceManager {
                 .orElseThrow(() -> new ServiceException("不支持的验证码类型: " + type.getDesc()));
     }
 
-    /**
-     * 生成滑块验证码
-     *
-     * @return 滑块验证码响应
-     * @throws ServiceException 当滑块验证码服务不可用时
-     */
-    public net.qrxa.model.response.SliderVerificationCodeResponse generateSliderCaptcha() {
-        return ((SliderVerificationService)
-                getCaptchaGenerationService(VerificationCodeType.SLIDER)
-                        .orElseThrow(() -> new ServiceException("滑块验证码服务不可用")))
-                .generateSliderCaptcha();
-    }
 
     /**
      * 发送验证码
@@ -121,20 +96,6 @@ public class VerificationServiceManager {
                 .orElse(false);
     }
 
-    /**
-     * 预验证验证码
-     *
-     * @param type    验证码类型
-     * @param account 账号标识
-     * @param code    验证码内容
-     * @return 验证结果详情
-     * @throws ServiceException 当不支持该验证码类型时
-     */
-    public Map<String, Object> preVerifyCode(VerificationCodeType type, String account, String code) {
-        return getPreVerificationService(type)
-                .map(service -> service.preVerifyCode(account, code))
-                .orElseThrow(() -> new ServiceException("不支持预验证的验证码类型: " + type.getDesc()));
-    }
 
     /**
      * 删除验证码
