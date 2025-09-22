@@ -67,7 +67,7 @@ public class VerificationController extends BaseController {
      */
     @Operation(summary = "发送验证码")
     @PostMapping("/sendCode")
-    @VerifyCode(type = VerificationCodeType.EMAIL, accountField = "key", codeField = "code")
+    @VerifyCode(type = VerificationCodeType.CAPTCHA, accountField = "key", codeField = "code")
     public Result<Void> sendCode(
             @Parameter(description = "发送验证码参数") @Validated @RequestBody VerificationCodeRequest request) {
         
