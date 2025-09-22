@@ -89,9 +89,9 @@ public class DetectionServiceImpl implements DetectionService {
             Loader.load(opencv_core.class);
             // 创建共享的ORT环境
             ortEnvironment = OrtEnvironment.getEnvironment();
-            log.info("OpenCV 和 ONNX Runtime 初始化成功");
+            log.info("目标检测服务OpenCV 和 ONNX Runtime 初始化成功");
         } catch (Exception e) {
-            log.error("初始化失败", e);
+            log.error("目标检测服务初始化失败", e);
             throw new RuntimeException("初始化失败", e);
         }
     }
@@ -103,7 +103,7 @@ public class DetectionServiceImpl implements DetectionService {
             try {
                 session.close();
             } catch (Exception e) {
-                log.warn("关闭会话失败", e);
+                log.warn("目标检测服务关闭会话失败", e);
             }
         });
         sessionCache.clear();
@@ -112,7 +112,7 @@ public class DetectionServiceImpl implements DetectionService {
             try {
                 ortEnvironment.close();
             } catch (Exception e) {
-                log.warn("关闭ORT环境失败", e);
+                log.warn("目标检测服务关闭ORT环境失败", e);
             }
         }
     }
@@ -129,7 +129,7 @@ public class DetectionServiceImpl implements DetectionService {
                 options.setCPUArenaAllocator(false);
                 return ortEnvironment.createSession(path, options);
             } catch (OrtException e) {
-                throw new RuntimeException("创建会话失败: " + path, e);
+                throw new RuntimeException("目标检测服务创建会话失败: " + path, e);
             }
         });
     }
@@ -321,7 +321,7 @@ public class DetectionServiceImpl implements DetectionService {
             try {
                 resource.close();
             } catch (Exception e) {
-                log.debug("资源释放警告", e);
+                log.debug("目标检测服务资源释放警告", e);
             }
         }
     }
@@ -331,7 +331,7 @@ public class DetectionServiceImpl implements DetectionService {
             try {
                 mat.release();
             } catch (Exception e) {
-                log.debug("Mat释放警告", e);
+                log.debug("目标检测服务Mat释放警告", e);
             }
         }
     }
@@ -341,7 +341,7 @@ public class DetectionServiceImpl implements DetectionService {
             try {
                 indexer.release();
             } catch (Exception e) {
-                log.debug("FloatIndexer释放警告", e);
+                log.debug("目标检测服务FloatIndexer释放警告", e);
             }
         }
     }

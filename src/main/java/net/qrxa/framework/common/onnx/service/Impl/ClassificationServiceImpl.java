@@ -83,9 +83,9 @@ public class ClassificationServiceImpl implements ClassificationService {
             Loader.load(opencv_core.class);
             // 创建共享的ORT环境
             ortEnvironment = OrtEnvironment.getEnvironment();
-            log.info("OpenCV 和 ONNX Runtime 初始化成功");
+            log.info("分类预测服务 OpenCV 和 ONNX Runtime 初始化成功");
         } catch (Exception e) {
-            log.error("初始化失败", e);
+            log.error("分类预测服务初始化失败", e);
             throw new RuntimeException("初始化失败", e);
         }
     }
@@ -97,7 +97,7 @@ public class ClassificationServiceImpl implements ClassificationService {
             try {
                 session.close();
             } catch (Exception e) {
-                log.warn("关闭会话失败", e);
+                log.warn("分类预测服务关闭会话失败", e);
             }
         });
         sessionCache.clear();
@@ -106,7 +106,7 @@ public class ClassificationServiceImpl implements ClassificationService {
             try {
                 ortEnvironment.close();
             } catch (Exception e) {
-                log.warn("关闭ORT环境失败", e);
+                log.warn("分类预测服务关闭ORT环境失败", e);
             }
         }
     }
@@ -244,7 +244,7 @@ public class ClassificationServiceImpl implements ClassificationService {
             try {
                 resource.close();
             } catch (Exception e) {
-                log.debug("资源释放警告", e);
+                log.debug("分类预测服务资源释放警告", e);
             }
         }
     }
@@ -254,7 +254,7 @@ public class ClassificationServiceImpl implements ClassificationService {
             try {
                 mat.release();
             } catch (Exception e) {
-                log.debug("Mat释放警告", e);
+                log.debug("分类预测服务Mat释放警告", e);
             }
         }
     }
@@ -264,7 +264,7 @@ public class ClassificationServiceImpl implements ClassificationService {
             try {
                 indexer.release();
             } catch (Exception e) {
-                log.debug("FloatIndexer释放警告", e);
+                log.debug("分类预测服务FloatIndexer释放警告", e);
             }
         }
     }
