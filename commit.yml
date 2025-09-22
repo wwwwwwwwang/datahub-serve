@@ -3,27 +3,36 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid '88d2722c4b3c7fa4cbd49d9ba5c79c3619011768'
-    oldFile: !uuid 'b9a554c619d97367ad0a45b51a2c3adc08f22349'
+    newFile: !uuid 'b028da520f1cfe49ab387f98f40dd5ae7644b182'
+    oldFile: !uuid '88d2722c4b3c7fa4cbd49d9ba5c79c3619011768'
   /src/main:
-    newFile: !uuid '29b61a07c41d194e47c2c21ae4fe0b8052c18f65'
-    oldFile: !uuid 'e7a68628d82f003af0fb02fadc696dbc72851857'
+    newFile: !uuid 'ca72d8409e2455b42b29ed46ba79ca32c21bf694'
+    oldFile: !uuid '29b61a07c41d194e47c2c21ae4fe0b8052c18f65'
   /src/main/java:
-    newFile: !uuid '277a18ba97050f34951fe32b5e83b43022500c23'
-    oldFile: !uuid '4da9698267cd1c79c7b1ec8fa88aa75af549c7e7'
+    newFile: !uuid 'eafa99118d974757b9b8bfc2baa71ef65c22be67'
+    oldFile: !uuid '277a18ba97050f34951fe32b5e83b43022500c23'
   /src/main/java/net:
-    newFile: !uuid '7d4dcb4dac2d67762887f91419cc4b33351d48c2'
-    oldFile: !uuid 'ab90b6e582d82949cf69c2844e4cd94f5fc702b7'
+    newFile: !uuid '9006661392ca5e2d712e0e85dd74c440dad785c9'
+    oldFile: !uuid '7d4dcb4dac2d67762887f91419cc4b33351d48c2'
   /src/main/java/net/qrxa:
-    newFile: !uuid '6f1e185f717324bca6e22b806dd8eba4995bca40'
-    oldFile: !uuid 'fc096c637ead591def4c505b53641c58ded656e6'
-  /src/main/java/net/qrxa/controller:
-    newFile: !uuid 'c6128f91ed06b8be192f8263b00de9819057bdbf'
-    oldFile: !uuid 'f042b18c063abc372aacb67fa805b14861177087'
-  /src/main/java/net/qrxa/controller/VerificationController.java:
-    newFile: !uuid 'ae3c20bcd7d9d66863ee389e2f22cad903184c13'
-    oldFile: !uuid '75e710f1b29e64efff0cf953759b55a41d917180'
-gitCommitId: !uuid '063fdf08e1eb332c85eafd0c0fb2c9a6a222134d'
+    newFile: !uuid 'e0dd174145c9edfc9d9f3662d7434b4105cee041'
+    oldFile: !uuid '6f1e185f717324bca6e22b806dd8eba4995bca40'
+  /src/main/java/net/qrxa/model:
+    newFile: !uuid '0d7177ec87ca487d3c98bbf049038e19043fcfa6'
+    oldFile: !uuid 'aff3c28ecfa5eb7dc158046be2d6a4c418a85784'
+  /src/main/java/net/qrxa/model/request:
+    newFile: !uuid '6165ffef1265f13658bfbc1f8d4b1927d3ec54f1'
+    oldFile: !uuid '8140a0c85dda3d128aadc72506a87f3815678a25'
+  /src/main/java/net/qrxa/model/request/SliderVerificationRequest.java:
+    newFile: null
+    oldFile: !uuid 'bcbb1dc7769f9ade2cac2316886d34b424691fe3'
+  /src/main/java/net/qrxa/model/response:
+    newFile: !uuid 'b4e9d5e0be527e5dabcfe2a10894df5834ac79d2'
+    oldFile: !uuid '48e45800e20dd8842cf479f34a178bd46c3a16e3'
+  /src/main/java/net/qrxa/model/response/SliderVerificationCodeResponse.java:
+    newFile: null
+    oldFile: !uuid 'd4edfc9227243d4c46a13b71ec32ed46a81dc11b'
+gitCommitId: !uuid '9c6eb54db7267946579ccd84b61219d6c8c766ec'
 renames: {
   }
-revisionId: 111
+revisionId: 112
