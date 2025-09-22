@@ -41,11 +41,11 @@ public class ModelCheckLogServiceImpl extends BaseServiceImpl<ModelCheckLogMappe
     @Override
     public Page<ModelCheckLog> pageModelCheckLogs(Page<ModelCheckLog> page, ModelCheckLogQueryRequest queryRequest) {
         LambdaQueryWrapper<ModelCheckLog> wrapper = Wrappers.lambdaQuery();
+        // 如果角色非管理员，则只能查看自己创建的记录
+        if (!SecurityUtils.isAdmin()) {
+            wrapper.eq(ModelCheckLog::getCreateBy, SecurityUtils.getCurrentUserId());
+        }
         if (Objects.nonNull(queryRequest)) {
-            // 如果角色非管理员，则只能查看自己创建的记录
-            if (!SecurityUtils.isAdmin()) {
-                wrapper.eq(ModelCheckLog::getCreateBy, SecurityUtils.getCurrentUserId());
-            }
             wrapper.like(StrUtil.isNotBlank(queryRequest.getModelName()), ModelCheckLog::getModelName, queryRequest.getModelName())
                     .like(StrUtil.isNotBlank(queryRequest.getModelPath()), ModelCheckLog::getModelPath, queryRequest.getModelPath())
                     .ge(Objects.nonNull(queryRequest.getStartTime()), ModelCheckLog::getCreateTime, queryRequest.getStartTime())

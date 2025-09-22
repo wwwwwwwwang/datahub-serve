@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import net.qrxa.framework.common.exception.base.ServiceException;
+import net.qrxa.framework.common.security.utils.SecurityUtils;
 import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.mapper.UserFeedbackMapper;
@@ -94,35 +95,39 @@ public class UserFeedbackServiceImpl extends BaseServiceImpl<UserFeedbackMapper,
         // 参数验证
         ServiceAssert.notNull(page, "分页参数不能为空");
 
-        // 构建查询条件
-        LambdaQueryWrapper<UserFeedback> queryWrapper = new LambdaQueryWrapper<>();
 
+        // 构建查询条件
+        LambdaQueryWrapper<UserFeedback> wrapper = new LambdaQueryWrapper<>();
+        // 如果角色非管理员，则只能查看自己创建的记录
+        if (!SecurityUtils.isAdmin()) {
+            wrapper.eq(UserFeedback::getCreateBy, SecurityUtils.getCurrentUserId());
+        }
         if (pageRequest != null) {
             if (pageRequest.getUserId() != null) {
-                queryWrapper.eq(UserFeedback::getUserId, pageRequest.getUserId());
+                wrapper.eq(UserFeedback::getUserId, pageRequest.getUserId());
             }
             
             if (pageRequest.getFeedbackType() != null) {
-                queryWrapper.eq(UserFeedback::getFeedbackType, pageRequest.getFeedbackType());
+                wrapper.eq(UserFeedback::getFeedbackType, pageRequest.getFeedbackType());
             }
 
             if (pageRequest.getStatus() != null) {
-                queryWrapper.eq(UserFeedback::getStatus, pageRequest.getStatus());
+                wrapper.eq(UserFeedback::getStatus, pageRequest.getStatus());
             }
 
             if (StringUtils.hasText(pageRequest.getContentKeyword())) {
-                queryWrapper.like(UserFeedback::getContent, pageRequest.getContentKeyword());
+                wrapper.like(UserFeedback::getContent, pageRequest.getContentKeyword());
             }
 
             if (StringUtils.hasText(pageRequest.getContactKeyword())) {
-                queryWrapper.like(UserFeedback::getContact, pageRequest.getContactKeyword());
+                wrapper.like(UserFeedback::getContact, pageRequest.getContactKeyword());
             }
         }
 
         // 按创建时间倒序排列
-        queryWrapper.orderByDesc(UserFeedback::getCreateTime);
+        wrapper.orderByDesc(UserFeedback::getCreateTime);
 
-        return page(page, queryWrapper);
+        return page(page, wrapper);
     }
 
     /**
