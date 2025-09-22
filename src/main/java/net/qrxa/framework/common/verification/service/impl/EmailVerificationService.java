@@ -47,7 +47,7 @@ public class EmailVerificationService implements VerificationService, CodeSendin
             String code = generateCode(request.getAccount());
 
             // 发送验证码
-            emailSender.sendVerificationCodeAsync(request.getAccount(), code, request.getAction());
+            emailSender.sendVerificationCodeSync(request.getAccount(), code, request.getAction());
 
             // 记录成功日志
             log.info("向邮箱[{}]发送验证码成功，类型: {}, 操作: {}, 验证码: {}",
