@@ -2,7 +2,7 @@
 qrxa:
   id: 9
   name: datahub
-  ip: 110.42.246.76
+  ip: 193.112.70.230
   onnx:
     # YOLOv5模型默认输入尺寸
     default-input-size: 640
