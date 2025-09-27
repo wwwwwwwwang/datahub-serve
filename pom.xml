@@ -16,7 +16,7 @@
 
     <!-- 统一版本管理 -->
     <properties>
-        <java.version>1.8</java.version>
+        <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- 依赖版本管理 -->
         <mybatis-plus.version>3.5.2</mybatis-plus.version>
@@ -27,7 +27,6 @@
         <commons-lang3.version>3.12.0</commons-lang3.version>
         <knife4j.version>4.3.0</knife4j.version>
         <hutool.version>5.8.37</hutool.version>
-        <oshi.version>6.4.11</oshi.version>
         <fastjson2.version>2.0.45</fastjson2.version>
         <onnxruntime.version>1.16.0</onnxruntime.version>
         <opencv.version>4.0.1-1.5</opencv.version>
@@ -125,13 +124,6 @@
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-all</artifactId>
             <version>${hutool.version}</version>
-        </dependency>
-
-        <!-- OSHI系统信息获取 -->
-        <dependency>
-            <groupId>com.github.oshi</groupId>
-            <artifactId>oshi-core</artifactId>
-            <version>${oshi.version}</version>
         </dependency>
 
         <!-- 阿里JSON解析器 -->
