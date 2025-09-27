@@ -3,9 +3,9 @@ branches: {
   }
 fileChange:
   /pom.xml:
-    newFile: !uuid '27d17ff6a93f76992207fb4453fe9b61f2a935b2'
-    oldFile: !uuid '1c149af282fe6e815185cdd8cb0e67eded82b564'
-gitCommitId: !uuid '2919c5ec708d96aef12de098d4d829185c953ecf'
+    newFile: !uuid '585d630964d9dc3d96618a07084b73ad0692f885'
+    oldFile: !uuid '27d17ff6a93f76992207fb4453fe9b61f2a935b2'
+gitCommitId: !uuid '4be5d6011a61bc8347d355c69e9148518406a083'
 renames: {
   }
-revisionId: 118
+revisionId: 119
