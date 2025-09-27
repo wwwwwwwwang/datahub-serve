@@ -62,11 +62,13 @@
             <artifactId>opencv</artifactId>
             <version>${opencv.version}</version>
         </dependency>
-        <!-- OpenCV 的 跨平台二进制依赖（包含了 Windows / Linux / Mac 的原生库） -->
+
+        <!-- OpenCV Linux x64 平台依赖 -->
         <dependency>
             <groupId>org.bytedeco</groupId>
-            <artifactId>opencv-platform</artifactId>
+            <artifactId>opencv</artifactId>
             <version>${opencv.version}</version>
+            <classifier>linux-x86_64</classifier>
         </dependency>
 
         <!-- MyBatis Plus -->
