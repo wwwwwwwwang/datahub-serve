@@ -15,9 +15,9 @@ import java.io.Serializable;
 /**RefreshScope 是spring cloud提供的一种特殊的scope实现，用来实现配置、实例热加载*/
 
 /**读取配置中心的配置*/
-@ConfigurationProperties(prefix = "qrxa.openai")
 @Data
 @Slf4j
+@ConfigurationProperties(prefix = "qrxa.openai")
 public class OpenAiProperties implements Serializable {
 
     private static final long serialVersionUID = 1L;

@@ -1,0 +1,29 @@
+# MyBatis-Plus配置 - 优化日志和延迟加载
+mybatis-plus:
+  # XML映射文件位置
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
+  # 实体类别名包
+  type-aliases-package: net.qrxa.model.entity
+  # 配置项
+  configuration:
+    # 驼峰命名转换
+    map-underscore-to-camel-case: true
+    # 日志实现 - 通过SLF4J控制日志级别
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+    # 启用延迟加载(新增) - 仅在需要时加载关联对象
+    lazy-loading-enabled: true
+    # 积极加载(新增) - false表示按需加载
+    aggressive-lazy-loading: false
+    # 缓存启用(新增) - 开启一级缓存提升性能
+    cache-enabled: true
+  # 全局配置
+  global-config:
+    # 关闭banner输出(新增) - 减少启动输出内容
+    #    banner: false
+    db-config:
+      # 逻辑删除配置
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+      # ID类型(新增) - 使用数据库自增主键
+      id-type: auto

@@ -1,0 +1,146 @@
+# 项目私有化配置
+qrxa:
+  id: 9
+  name: datahub
+  ip: 110.42.246.76
+  onnx:
+    # YOLOv5模型默认输入尺寸
+    default-input-size: 640
+    # 默认置信度阈值
+    default-conf-threshold: 0.4
+    #默认IoU阈值
+    default-iou-threshold: 0.45
+  # OpenAI配置
+  openai:
+    #    apikey
+    api-key: d99814d4-44b8-433d-9454-9ba615fc7045
+    # 模型 ID
+    model-id: doubao-seed-1.6-250615
+    # 是否开启深度思考 enabled disabled auto
+    thinking: auto
+    # 连接池配置
+    connection-pool:
+      # 最大连接数
+      max-idle-connections: 5
+      # 保持时间 单位秒
+      keep-alive-duration: 1
+    dispatcher:
+      # 全局最大并发请求
+      max-requests: 64
+      # 每个主机最大并发
+      max-requests-per-host: 5
+  # JWT配置
+  jwt:
+    secret: ${qrxa.name}
+    #    expiration: 1800000         # 访问令牌过期时间：30分钟
+    #    refresh-expiration: 86400000  # 刷新令牌过期时间：1天
+    expiration: 1800000         # 访问令牌过期时间：1分钟
+    refresh-expiration: 3600000  # 刷新令牌过期时间：3分钟
+    token-type: Bearer          # 令牌类型，默认为Bearer
+    # JWT黑名单配置
+    blacklist:
+      enabled: true
+      key-prefix: "jwt:blacklist:"
+  # 邮件发送配置
+  email:
+    from: 清如许
+  # 验证码配置
+  verification:
+    # 图形验证码配置
+    captcha:
+      length: 4                 # 验证码长度
+      expiration: 5             # 过期时间(分钟)
+      type: math                # 类型: math(算术) / char(字符)
+      width: 160                # 图片宽度
+      height: 60                # 图片高度
+      interference-count: 20    # 干扰线数量
+      font-size: 30             # 字体大小
+
+    # 邮箱验证码配置
+    email:
+      length: 6                 # 验证码长度
+      expiration: 10            # 过期时间(分钟)
+      template: "verification-code"  # 邮件模板名
+      subject-prefix: "验证码"      # 邮件主题前缀
+
+
+
+    # 安全配置
+    security:
+      max-attempts: 5           # 最大尝试次数
+      lock-duration: 30         # 锁定时长(分钟)
+      ip-verify: true           # 是否校验IP地址
+      progressive-delay: true   # 是否启用渐进式延迟
+      hourly-limit: 10          # 每小时验证码发送限制
+
+  # 文件上传配置
+  storage:
+    location: /mnt/datahub/storage
+    url: http://datahub.foolcoder.com
+    fileMaxSize: 20
+    code:
+      default: default
+      avatar: avatar
+      app: app
+      model: model
+      detect: detect
+      userFeedback: userFeedback
+    directorys:
+      - code: ${qrxa.storage.code.avatar}
+        directory: user/${date,'yyyyMM'}
+        cover: false
+        fileSuffix: bmp,jpg,png,tif,gif,pcx,tga,exif,fpx,svg,psd,cdr,pcd,dxf,ufo,eps,ai,raw,WMF,webp,jpeg
+      - code: ${qrxa.storage.code.default}
+        directory: user/${date,'yyyyMM'}
+        cover: false
+        fileSuffix: bmp,jpg,png,tif,gif,pcx,tga,exif,fpx,svg,psd,cdr,pcd,dxf,ufo,eps,ai,raw,WMF,webp,jpeg
+      - code: ${qrxa.storage.code.app}
+        directory: user/${date,'yyyyMM'}
+        cover: false
+        fileSuffix: bmp,jpg,png,tif,gif,pcx,tga,exif,fpx,svg,psd,cdr,pcd,dxf,ufo,eps,ai,raw,WMF,webp,jpeg,apk
+      - code: ${qrxa.storage.code.model}
+        fileMaxSize: 200
+        directory: user/${date,'yyyyMM'}
+        cover: false
+        fileSuffix: bin,safetensors,pt,pth,onnx,tflite,h5,pb
+      - code: ${qrxa.storage.code.detect}
+        directory: user/${date,'yyyyMM'}
+        cover: false
+        fileSuffix: bmp,jpg,png,tif,gif,pcx,tga,exif,fpx,svg,psd,cdr,pcd,dxf,ufo,eps,ai,raw,WMF,webp,jpeg
+      - code: ${qrxa.storage.code.userFeedback}
+        directory: user/${date,'yyyyMM'}
+        cover: false
+        fileSuffix: bmp,jpg,png,tif,gif,pcx,tga,exif,fpx,svg,psd,cdr,pcd,dxf,ufo,eps,ai,raw,WMF,webp,jpeg
+
+
+  # 安全配置 - 系统的安全相关设置，包括认证、授权、CSRF和CORS等
+  security:
+    # 不需要认证的路径 - 这些路径可以在不登录的情况下访问
+    ignore:
+      # 基础静态资源 - 浏览器自动请求的资源和错误页面
+      - /favicon.ico
+      - /error
+
+      # 认证相关接口 - 登录、注册、密码重置等需要在未登录状态下访问的接口
+      - /auth/login
+      #  注册
+      - /auth/register
+      # 刷新令牌
+      - /auth/refresh
+      # 重置密码
+      - /auth/resetPassword
+      # 发送邮件验证码
+      - /verification/sendCode
+      # 图形验证码
+      - /verification/captcha
+
+      # API文档路径 - Swagger和OpenAPI相关资源，仅在开发/测试环境中开放，生产环境应关闭
+      - /doc.html
+      - /v3/api-docs/**
+      - /swagger-ui/**
+      - /swagger-ui.html
+      - /webjars/**
+      # APP版本检测
+      - /app-versions/check
+      # 模型分页列表
+      - /models/page

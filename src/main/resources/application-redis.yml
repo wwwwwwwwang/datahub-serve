@@ -1,0 +1,25 @@
+spring:
+  # Redis配置 - 优化连接池参数
+  redis:
+    host: ${qrxa.ip}  # Redis服务器地址
+    password: redis_AFdaD2 # Redis密码
+    port: 6379  # Redis服务器端口
+    database: ${qrxa.id}  # 使用的数据库索引
+    # 连接超时时间 - 减少不必要的等待
+    timeout: 3000
+    # 启用客户端名称，便于监控识别(新增)
+    client-name: ${qrxa.name}-client
+    lettuce:
+      # 关闭空闲连接检测(新增)
+      shutdown-timeout: 100ms
+      pool:
+        # 最大连接数 - 中小应用此配置已足够
+        max-active: 8
+        # 最大空闲连接 - 根据实际并发调整
+        max-idle: 8
+        # 最小空闲连接 - 保持少量空闲连接减少连接创建开销
+        min-idle: 2
+        # 最大等待时间 - 使用有限等待时间
+        max-wait: 1000ms
+    # 缓存键前缀，便于管理和隔离
+    key-prefix: "${qrxa.name}:"

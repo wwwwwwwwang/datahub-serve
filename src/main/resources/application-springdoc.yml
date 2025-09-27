@@ -1,0 +1,38 @@
+# API文档配置 - 整合Swagger和Knife4j (优化)
+# 核心API文档配置 - 由SpringDoc提供基础功能
+springdoc:
+  # API扫描范围 - 指定要生成文档的控制器包
+  #  packages-to-scan: net.qrxa.controller
+  # API文档路径 - 访问JSON格式的API规范文档
+  api-docs:
+    path: /v3/api-docs
+    # 启用groups
+    groups:
+      enabled: true
+  # 媒体类型(优化) - 设置默认响应格式
+  default-produces-media-type: application/json
+  # 缓存配置(优化) - 提高文档加载速度
+  cache:
+    disabled: false
+  # 模型处理配置 - 增强泛型类型处理
+  model-and-view-allowed: true
+  # 显示返回类型 - 确保泛型类型正确显示
+  return-json-view: true
+  # 深度分析泛型类型
+  override-with-generic-response: true
+  # Swagger UI基础配置
+  swagger-ui:
+    # 保留原始路径配置
+    path: /swagger-ui.html
+    # 启用默认UI
+    enabled: true
+    # 禁用URL上的验证
+    disable-swagger-default-url: true
+    # 配置URL显示
+    url: /v3/api-docs
+    # 配置swagger-config路径
+    config-url: /v3/api-docs/swagger-config
+    # 深度模型展开
+    deep-linking: true
+    # 显示扩展属性
+    display-request-duration: true

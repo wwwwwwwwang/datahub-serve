@@ -1,6 +1,5 @@
 package net.qrxa.framework.common.utils;
 
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
@@ -12,7 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.Date;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 /**
  * 模板工具类
@@ -20,8 +18,7 @@ import java.util.regex.Pattern;
 @Slf4j
 public class TemplateUtils {
     // 匹配${date,'format'}形式的正则表达式
-    private static final Pattern DATE_PATTERN = Pattern.compile("\\$\\{date,\\s*'([^']*)'\\}");
-    public static TemplateConfig templateConfig=new TemplateConfig();
+    public static TemplateConfig templateConfig = new TemplateConfig();
 
 
     /**
@@ -38,46 +35,6 @@ public class TemplateUtils {
         Template templ = engine.getTemplate(template);
         return templ.render(dict);
     }
-
-//    /**
-//     * 模板解析
-//     * @param template 模板
-//     * @param dict 数据
-//     * @return 解析后的字符串
-//     */
-//    public static String render(String template, Map dict) {
-//        if (StrUtil.isBlank(template) || dict == null) {
-//            return template;
-//        }
-//
-//        String result = template;
-//
-//        // 处理日期格式化
-//        if (dict.containsKey("date") && dict.get("date") instanceof Date) {
-//            Date date = (Date) dict.get("date");
-//            Matcher matcher = DATE_PATTERN.matcher(result);
-//            StringBuffer sb = new StringBuffer();
-//
-//            while (matcher.find()) {
-//                String format = matcher.group(1);
-//                String formattedDate = DateUtil.format(date, format);
-//                matcher.appendReplacement(sb, formattedDate);
-//            }
-//            matcher.appendTail(sb);
-//            result = sb.toString();
-//        }
-//
-//        // 处理其他简单变量
-//        for (Object key : dict.keySet()) {
-//            String placeholder = "${" + key + "}";
-//            if (result.contains(placeholder)) {
-//                Object value = dict.get(key);
-//                result = result.replace(placeholder, value != null ? value.toString() : "");
-//            }
-//        }
-//
-//        return result;
-//    }
 
     /**
      * 解析并处理目录路径，执行模板变量替换和路径标准化

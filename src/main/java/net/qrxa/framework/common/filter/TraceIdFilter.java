@@ -1,7 +1,8 @@
 package net.qrxa.framework.common.filter;
 
-import net.qrxa.framework.common.utils.TraceIdGenerator;
 import net.qrxa.framework.common.security.entity.LoginUser;
+import net.qrxa.framework.common.utils.ServletUtils;
+import net.qrxa.framework.common.utils.TraceIdGenerator;
 import org.slf4j.MDC;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.core.Authentication;
@@ -14,8 +15,6 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.util.stream.Collectors;
 
 /**
@@ -61,7 +60,7 @@ public class TraceIdFilter extends OncePerRequestFilter {
                          "-";
             
             // 设置请求信息
-            String ip = getClientIP(request);
+            String ip = ServletUtils.getClientIP(request);
             String uri = request.getRequestURI();
             String method = request.getMethod();
 
@@ -83,36 +82,4 @@ public class TraceIdFilter extends OncePerRequestFilter {
             MDC.remove(METHOD);
         }
     }
-
-    /**
-     * 获取客户端IP地址
-     */
-    private String getClientIP(HttpServletRequest request) {
-        String ip = request.getHeader("X-Forwarded-For");
-        
-        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
-            ip = request.getHeader("Proxy-Client-IP");
-        }
-        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
-            ip = request.getHeader("WL-Proxy-Client-IP");
-        }
-        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
-            ip = request.getHeader("HTTP_CLIENT_IP");
-        }
-        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
-            ip = request.getHeader("HTTP_X_FORWARDED_FOR");
-        }
-        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
-            ip = request.getRemoteAddr();
-            if ("127.0.0.1".equals(ip) || "0:0:0:0:0:0:0:1".equals(ip)) {
-                try {
-                    InetAddress inet = InetAddress.getLocalHost();
-                    ip = inet.getHostAddress();
-                } catch (UnknownHostException e) {
-                    ip = "127.0.0.1";
-                }
-            }
-        }
-        return ip;
-    }
-} 
+}

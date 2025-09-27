@@ -14,9 +14,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**RefreshScope 是spring cloud提供的一种特殊的scope实现，用来实现配置、实例热加载*/
 
 /**读取配置中心的配置*/
-@ConfigurationProperties(prefix = "qrxa.onnx")
 @Data
 @Slf4j
+@ConfigurationProperties(prefix = "qrxa.onnx")
 public class OnnxProperties {
 
     /**

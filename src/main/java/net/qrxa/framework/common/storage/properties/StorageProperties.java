@@ -18,9 +18,9 @@ import java.util.List;
  */
 /**RefreshScope 是spring cloud提供的一种特殊的scope实现，用来实现配置、实例热加载*/
 /**读取配置中心的配置*/
-@ConfigurationProperties(prefix = "qrxa.storage")
 @Data
 @Slf4j
+@ConfigurationProperties(prefix = "qrxa.storage")
 public class StorageProperties {
     /**
      * 存储位置
@@ -30,11 +30,17 @@ public class StorageProperties {
      * 文件访问链接
      */
     private String url;
-    /** 文件最小容量 单位M**/
+    /**
+     * 文件最小容量 单位M
+     */
     private Long fileMinSize;
-    /** 文件最大容量 单位M**/
+    /**
+     * 文件最大容量 单位M
+     */
     private Long fileMaxSize;
-    /** 文件允许后缀 用,分割**/
+    /**
+     * 文件允许后缀 用,分割
+     */
     private String fileSuffix;
     /**
      * 存储目录 key:业务名称 value:目录
