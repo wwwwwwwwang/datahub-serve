@@ -2,19 +2,10 @@
 branches: {
   }
 fileChange:
-  /src:
-    newFile: !uuid '307a0d448532f5bb60b480760bfaacf9771ea59a'
-    oldFile: !uuid '5d8e477b96a0eb734e6df6fb18efe6fd661192b8'
-  /src/main:
-    newFile: !uuid 'a4b9c12e87450b2a8eab5aa6ed92be70a80605fe'
-    oldFile: !uuid '4b3350011bd6fa421f32d9693cae906381dc7d44'
-  /src/main/resources:
-    newFile: !uuid 'a315735b7319edaa9c466e2d2bb94c7926388e37'
-    oldFile: !uuid 'e710ea33cbdd14bb29a1ab2734bbcfc84711c35b'
-  /src/main/resources/application-qrxa.yml:
-    newFile: !uuid '3c28543788291af6e76bbb750d0599da5cc3b602'
-    oldFile: !uuid '7b9ae52b8c0572eb449798cb3a015fbc0104e95b'
-gitCommitId: !uuid '803c520c990e6375820e26e3c505fbfb0b429c06'
+  /pom.xml:
+    newFile: !uuid '27d17ff6a93f76992207fb4453fe9b61f2a935b2'
+    oldFile: !uuid '1c149af282fe6e815185cdd8cb0e67eded82b564'
+gitCommitId: !uuid '2919c5ec708d96aef12de098d4d829185c953ecf'
 renames: {
   }
-revisionId: 117
+revisionId: 118
