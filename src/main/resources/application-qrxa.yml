@@ -62,9 +62,6 @@ qrxa:
       expiration: 10            # 过期时间(分钟)
       template: "verification-code"  # 邮件模板名
       subject-prefix: "验证码"      # 邮件主题前缀
-
-
-
     # 安全配置
     security:
       max-attempts: 5           # 最大尝试次数
@@ -72,10 +69,9 @@ qrxa:
       ip-verify: true           # 是否校验IP地址
       progressive-delay: true   # 是否启用渐进式延迟
       hourly-limit: 10          # 每小时验证码发送限制
-
   # 文件上传配置
   storage:
-    location: /mnt/datahub/storage
+    location: /mnt/${qrxa.name}/storage
     url: http://datahub.foolcoder.com
     fileMaxSize: 20
     code:

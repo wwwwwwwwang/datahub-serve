@@ -43,9 +43,16 @@ spring:
     banner-mode: CONSOLE
   servlet:
     multipart:
-      # 修复说明: 调整为200MB以支持模型文件上传需求
-      max-file-size: 200MB      # 单个文件大小限制
-      max-request-size: 200MB   # 总请求大小限制
+      # 单个文件最大500MB，留点余量
+      max-file-size: 500MB
+      # 整个请求总大小，支持多个文件
+      max-request-size: 600MB
+      # 超过1MB就写入磁盘，避免占用内存
+      file-size-threshold: 1MB
+      # 临时文件目录
+      location: ${qrxa.storage.location}/temp
+      # 延迟解析，方便全局异常处理
+      resolve-lazily: true
     encoding:
       charset: UTF-8
       enabled: true
@@ -58,7 +65,6 @@ spring:
       fail-on-unknown-properties: false    # 忽略未知属性，提高兼容性
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: GMT+8
-
   # 邮件配置
   mail:
     host: smtp.qq.com  # 邮件服务器地址
