@@ -2,7 +2,7 @@ package net.qrxa.model.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import net.qrxa.framework.common.validation.MaxImageCount;
+import net.qrxa.framework.common.annotation.MaxImageCount;
 import net.qrxa.model.enums.FeedbackType;
 
 import javax.validation.constraints.NotBlank;

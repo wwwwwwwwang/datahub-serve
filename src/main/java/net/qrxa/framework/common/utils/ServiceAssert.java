@@ -11,7 +11,6 @@ import net.qrxa.framework.common.exception.resource.ResourceAlreadyExistsExcepti
 import net.qrxa.framework.common.exception.resource.ResourceNotFoundException;
 import net.qrxa.framework.common.exception.user.UserAlreadyExistsException;
 import net.qrxa.framework.common.exception.user.UserNotFoundException;
-import net.qrxa.framework.common.validation.ValidatorUtils;
 import org.springframework.lang.Nullable;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;

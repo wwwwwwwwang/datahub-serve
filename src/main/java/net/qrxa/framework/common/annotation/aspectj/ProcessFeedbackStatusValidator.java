@@ -1,5 +1,6 @@
-package net.qrxa.framework.common.validation;
+package net.qrxa.framework.common.annotation.aspectj;
 
+import net.qrxa.framework.common.annotation.ProcessFeedbackStatus;
 import net.qrxa.model.enums.FeedbackStatus;
 
 import javax.validation.ConstraintValidator;

@@ -1,4 +1,6 @@
-package net.qrxa.framework.common.validation;
+package net.qrxa.framework.common.annotation;
+
+import net.qrxa.framework.common.annotation.aspectj.ProcessFeedbackStatusValidator;
 
 import javax.validation.Constraint;
 import javax.validation.Payload;

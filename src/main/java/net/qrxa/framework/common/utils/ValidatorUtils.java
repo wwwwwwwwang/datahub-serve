@@ -1,8 +1,6 @@
-package net.qrxa.framework.common.validation;
+package net.qrxa.framework.common.utils;
 
 import net.qrxa.framework.common.exception.ServiceIllegalArgumentException;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import javax.validation.ConstraintViolation;
 import javax.validation.Validation;

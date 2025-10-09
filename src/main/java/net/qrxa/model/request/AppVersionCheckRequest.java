@@ -2,7 +2,7 @@ package net.qrxa.model.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import net.qrxa.framework.common.validation.VersionFormat;
+import net.qrxa.framework.common.annotation.VersionFormat;
 import net.qrxa.model.enums.Platform;
 
 import javax.validation.constraints.NotBlank;

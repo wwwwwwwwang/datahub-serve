@@ -2,7 +2,7 @@ package net.qrxa.model.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import net.qrxa.framework.common.validation.ProcessFeedbackStatus;
+import net.qrxa.framework.common.annotation.ProcessFeedbackStatus;
 import net.qrxa.model.enums.FeedbackStatus;
 
 import javax.validation.constraints.NotNull;

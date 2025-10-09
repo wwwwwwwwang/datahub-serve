@@ -1,5 +1,6 @@
-package net.qrxa.framework.common.validation;
+package net.qrxa.framework.common.annotation.aspectj;
 
+import net.qrxa.framework.common.annotation.MaxImageCount;
 import org.springframework.util.StringUtils;
 
 import javax.validation.ConstraintValidator;

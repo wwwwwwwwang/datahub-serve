@@ -1,6 +1,7 @@
-package net.qrxa.framework.common.validation;
+package net.qrxa.framework.common.annotation.aspectj;
 
 import cn.hutool.core.util.StrUtil;
+import net.qrxa.framework.common.annotation.VersionFormat;
 
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
