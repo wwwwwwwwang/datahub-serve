@@ -3,24 +3,123 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid '26bc68958b4e044f22b45bb7f98abb6e333896c3'
-    oldFile: !uuid '307a0d448532f5bb60b480760bfaacf9771ea59a'
+    newFile: !uuid 'bea238e8555289e350cadc8409049e2355b5c21f'
+    oldFile: !uuid '26bc68958b4e044f22b45bb7f98abb6e333896c3'
   /src/main:
-    newFile: !uuid '636fafc16ea58b646b1aee6a71c6abbac2b60b0a'
-    oldFile: !uuid 'a4b9c12e87450b2a8eab5aa6ed92be70a80605fe'
-  /src/main/resources:
-    newFile: !uuid '5c27229ed6f829a9dc0dfe23af339777eaa6200b'
-    oldFile: !uuid 'a315735b7319edaa9c466e2d2bb94c7926388e37'
-  /src/main/resources/application-mysql.yml:
-    newFile: !uuid '901a88447a7a718b5c0302e5ded0840b13d81e83'
-    oldFile: !uuid 'f198afeac2de6a8868d16587dc425167b3a618f5'
-  /src/main/resources/application-qrxa.yml:
-    newFile: !uuid '2d69f7ad3f4ebe2314f61b7c176902d64636ce7d'
-    oldFile: !uuid '3c28543788291af6e76bbb750d0599da5cc3b602'
-  /src/main/resources/application.yml:
-    newFile: !uuid 'd825e44e4b28a5be7f50431cccd5be5034899b2d'
-    oldFile: !uuid 'e1426c8e5aa9763e345cad96475dfe5e3d40db3f'
-gitCommitId: !uuid '4259c86fb733b631ae4f33e8c36af0026ef46fe8'
-renames: {
-  }
-revisionId: 123
+    newFile: !uuid '850182d06585580571bf799647a88951c41268ef'
+    oldFile: !uuid '636fafc16ea58b646b1aee6a71c6abbac2b60b0a'
+  /src/main/java:
+    newFile: !uuid 'a0bb4210cc4479f58b4a510a04ea1ad1056cd6c8'
+    oldFile: !uuid 'dde1a6fe533353e4611cd390d4f5cd3244cb89e3'
+  /src/main/java/net:
+    newFile: !uuid 'bdb3d20aac25fd0809b0569bfdb7ab9f38a1df4c'
+    oldFile: !uuid '902aa931fafd2ad90140e23a729f4c352a00776a'
+  /src/main/java/net/qrxa:
+    newFile: !uuid '067a5b5203fb1f1695f7425ccb15c85474b77476'
+    oldFile: !uuid 'cb18492acbd73c0406977013930f2d14bcb238a2'
+  /src/main/java/net/qrxa/framework:
+    newFile: !uuid 'aa53e5c1e8860921aede7dca54c097d6fa57158b'
+    oldFile: !uuid 'c4bdc940cfaeb32fd0494720532bb15b76fe2407'
+  /src/main/java/net/qrxa/framework/common:
+    newFile: !uuid 'a6cb945f0a1aaa6d4bf704d01402c75fee884e4e'
+    oldFile: !uuid '05bf7e67da0975d4245a58317a330e01af93606c'
+  /src/main/java/net/qrxa/framework/common/annotation:
+    newFile: !uuid 'bdadea7ab3298ccff9f57bca376e65595352302a'
+    oldFile: !uuid '32fd343196cc71f437ee54840080da7fecd84ecf'
+  /src/main/java/net/qrxa/framework/common/annotation/MaxImageCount.java:
+    newFile: !uuid 'e53a6adfc7200aea52170fcf2e0be7bef8f27785'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/annotation/ProcessFeedbackStatus.java:
+    newFile: !uuid 'd683596f6508dde92ce94141382530964c421281'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/annotation/VersionFormat.java:
+    newFile: !uuid '9e937e085416528d2312a9c8e877d3c0cd2e97f1'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/annotation/aspectj:
+    newFile: !uuid 'bbbbb72e4be82c450dd9023cc6cfb0616a8ea1cf'
+    oldFile: !uuid '02fc1bc1fb6ce5da30309713e1d6d673466b0e79'
+  /src/main/java/net/qrxa/framework/common/annotation/aspectj/MaxImageCountValidator.java:
+    newFile: !uuid '26e606f049e0dbd2059eafe46688b52235873c0e'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/annotation/aspectj/ProcessFeedbackStatusValidator.java:
+    newFile: !uuid '788fcee8b96555690adea4b641c20ae2ffda414d'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/annotation/aspectj/VersionFormatValidator.java:
+    newFile: !uuid '84793dddfa78d34f08efa24457857f3d454cd3db'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/utils:
+    newFile: !uuid '5355ffdfb48cdd9a96d29b37dc5bea14c3483717'
+    oldFile: !uuid '7e9596a3db1e22ee8671a4adcd24294eaf31e61d'
+  /src/main/java/net/qrxa/framework/common/utils/ServiceAssert.java:
+    newFile: !uuid '8b12dc3e25ceb2ff63ebce859e3b0ad2a5dcc7ea'
+    oldFile: !uuid '97609f3c73d79d52555b9c35402bf108376777fd'
+  /src/main/java/net/qrxa/framework/common/utils/ValidatorUtils.java:
+    newFile: !uuid '48b7ec9f4a88b8c3cff6cd9b1c90752ec90a3419'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/validation:
+    newFile: null
+    oldFile: !uuid 'e5e919663a6f9f4fc384a026b50ad2236da4c0ab'
+  /src/main/java/net/qrxa/framework/common/validation/MaxImageCount.java:
+    newFile: null
+    oldFile: !uuid 'fc02ac3cafa330061ae48604a6a13cac60c9b6e8'
+  /src/main/java/net/qrxa/framework/common/validation/MaxImageCountValidator.java:
+    newFile: null
+    oldFile: !uuid '5fb285945a536f1a1219e3197d2b242dcbbc62c7'
+  /src/main/java/net/qrxa/framework/common/validation/ProcessFeedbackStatus.java:
+    newFile: null
+    oldFile: !uuid 'a806cd35c983fc76837d0cc5ec482bfe713e642f'
+  /src/main/java/net/qrxa/framework/common/validation/ProcessFeedbackStatusValidator.java:
+    newFile: null
+    oldFile: !uuid '5d102841b7d7982436f6e79f255ad1a1f41fbcce'
+  /src/main/java/net/qrxa/framework/common/validation/ValidatorUtils.java:
+    newFile: null
+    oldFile: !uuid 'af149ac24da46cbd349f4627229cd0799fc98e6c'
+  /src/main/java/net/qrxa/framework/common/validation/VersionFormat.java:
+    newFile: null
+    oldFile: !uuid 'b375dcdf5ca42b0696ea9a4f97c6b588ee69979a'
+  /src/main/java/net/qrxa/framework/common/validation/VersionFormatValidator.java:
+    newFile: null
+    oldFile: !uuid '8809f162d6dfcc6f72efde996c9e3f0e1661e8b2'
+  /src/main/java/net/qrxa/model:
+    newFile: !uuid '9c1fa1a0ae592d3bbccd0ac43a639f63d74014e8'
+    oldFile: !uuid '0d7177ec87ca487d3c98bbf049038e19043fcfa6'
+  /src/main/java/net/qrxa/model/dto:
+    newFile: !uuid '221a46e3f5802bf5b3245c07268b4b1ce8c88ae2'
+    oldFile: !uuid '78c4955059f4a36b62c4d8bcd5792890b2bdc936'
+  /src/main/java/net/qrxa/model/dto/AppVersionDTO.java:
+    newFile: !uuid '647802004576cac7ece0147889937a51424f226b'
+    oldFile: !uuid 'db5868a3126b59d9b9f9bfa9d14c79619a2da20e'
+  /src/main/java/net/qrxa/model/request:
+    newFile: !uuid '70df1a3edaf7b91092e3cc13bba02415319cf4b7'
+    oldFile: !uuid '6165ffef1265f13658bfbc1f8d4b1927d3ec54f1'
+  /src/main/java/net/qrxa/model/request/AppVersionCheckRequest.java:
+    newFile: !uuid 'c02f54cc07d652f68416555e63e6c6497ef871a1'
+    oldFile: !uuid '706dc9137aff299123d22c4cce25b825debe2128'
+  /src/main/java/net/qrxa/model/request/AppVersionCreateRequest.java:
+    newFile: !uuid 'f44ce9612ff373b53cef72e954cdea22dfab2ef0'
+    oldFile: !uuid '5a9f044c91defed89dbb21e9b44dab6b6cf81236'
+  /src/main/java/net/qrxa/model/request/AppVersionQueryRequest.java:
+    newFile: !uuid '9a8dc9d2449696417a79a8d260966d42b53352f4'
+    oldFile: !uuid 'b0855520997298dfd44c6525b15bc13c32540f21'
+  /src/main/java/net/qrxa/model/request/AppVersionUpdateRequest.java:
+    newFile: !uuid 'a2b10c907807e04c990b408cebb7be938239d523'
+    oldFile: !uuid '0b13e2935eac96cb71b3e8750899e6b1329f80d2'
+  /src/main/java/net/qrxa/model/request/UserFeedbackCreateRequest.java:
+    newFile: !uuid '9e59ee0c680912f9974cfbcbc12f94078e1c7b73'
+    oldFile: !uuid 'f5c9ca253d1efa28f9b1632ac98c989f81aefea4'
+  /src/main/java/net/qrxa/model/request/UserFeedbackModifyRequest.java:
+    newFile: !uuid '2d5cf27ac6ce9216a052b30ba9fea086a3f98d98'
+    oldFile: !uuid 'e35e54cac515371f15db273369cd229f2889b769'
+  /src/main/java/net/qrxa/model/request/UserFeedbackStatusUpdateRequest.java:
+    newFile: !uuid '25fd7d600ab74454047c7f57566b1fe6e818216b'
+    oldFile: !uuid '473a03358bac7afde819d759ee11f0a0ff5da2cd'
+gitCommitId: !uuid 'd4aac70e5d71d9a83cc451171cec6673273cdcf9'
+renames:
+  /src/main/java/net/qrxa/framework/common/annotation/MaxImageCount.java: /src/main/java/net/qrxa/framework/common/validation/MaxImageCount.java
+  /src/main/java/net/qrxa/framework/common/annotation/ProcessFeedbackStatus.java: /src/main/java/net/qrxa/framework/common/validation/ProcessFeedbackStatus.java
+  /src/main/java/net/qrxa/framework/common/annotation/VersionFormat.java: /src/main/java/net/qrxa/framework/common/validation/VersionFormat.java
+  /src/main/java/net/qrxa/framework/common/annotation/aspectj/MaxImageCountValidator.java: /src/main/java/net/qrxa/framework/common/validation/MaxImageCountValidator.java
+  /src/main/java/net/qrxa/framework/common/annotation/aspectj/ProcessFeedbackStatusValidator.java: /src/main/java/net/qrxa/framework/common/validation/ProcessFeedbackStatusValidator.java
+  /src/main/java/net/qrxa/framework/common/annotation/aspectj/VersionFormatValidator.java: /src/main/java/net/qrxa/framework/common/validation/VersionFormatValidator.java
+  /src/main/java/net/qrxa/framework/common/utils/ValidatorUtils.java: /src/main/java/net/qrxa/framework/common/validation/ValidatorUtils.java
+revisionId: 124
