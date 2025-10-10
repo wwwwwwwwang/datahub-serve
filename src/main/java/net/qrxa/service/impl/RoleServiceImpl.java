@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -44,10 +45,9 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role> implement
      * 新增角色
      *
      * @param role 角色
-     * @return 是否成功
      */
     @Override
-    public boolean saveRole(Role role) {
+    public void saveRole(Role role) {
         // 检查角色编码是否唯一
         ServiceAssert.isNull(
             lambdaQuery().eq(Role::getCode, role.getCode()).one(),
@@ -56,7 +56,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role> implement
         // 设置默认值
         role.setStatus(Status.DISABLED);
         // 保存角色
-        return save(role);
+        ServiceAssert.state(save(role), "保存角色失败");
     }
 
     /**
@@ -70,11 +70,11 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role> implement
     @Override
     public Page<Role> pageRoles(Page<Role> page, Role role) {
         LambdaQueryWrapper<Role> wrapper = Wrappers.lambdaQuery();
-        if (role != null) {
+        if (Objects.nonNull(role)) {
             wrapper.like(StrUtil.isNotBlank(role.getName()), Role::getName, role.getName())
                     .like(StrUtil.isNotBlank(role.getCode()), Role::getCode, role.getCode())
                     .like(StrUtil.isNotBlank(role.getDescription()), Role::getDescription, role.getDescription())
-                    .eq(role.getStatus() != null, Role::getStatus, role.getStatus())
+                    .eq(Objects.nonNull(role.getStatus()), Role::getStatus, role.getStatus())
                     .orderByAsc(Role::getId);
         }
         return page(page, wrapper);
@@ -168,11 +168,10 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role> implement
      *
      * @param roleId 角色ID
      * @param permissionIds 权限ID列表
-     * @return 是否成功
      */
     @Override
     @Transactional
-    public boolean assignPermissions(Long roleId, List<Long> permissionIds) {
+    public void assignPermissions(Long roleId, List<Long> permissionIds) {
         ServiceAssert.notNull(roleId, "角色ID不能为空");
         
         Role role = getById(roleId);
@@ -184,7 +183,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role> implement
                 .remove();
 
         // 添加新权限
-        if (permissionIds != null && !permissionIds.isEmpty()) {
+        if (Objects.nonNull(permissionIds) && !permissionIds.isEmpty()) {
             List<RolePermission> rolePermissions = permissionIds.stream()
                     .map(permissionId -> {
                         RolePermission rp = new RolePermission();
@@ -193,16 +192,13 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role> implement
                         return rp;
                     })
                     .collect(Collectors.toList());
-            boolean result = rolePermissionService.saveBatch(rolePermissions);
-            if (result){
-                // 更新缓存
-                resourceCacheService.doCacheAll();
-            }
-            return result;
+            ServiceAssert.state(
+                    rolePermissionService.saveBatch(rolePermissions),
+                    "分配权限失败"
+            );
         }
         // 更新缓存
         resourceCacheService.doCacheAll();
-        return true;
     }
 
     /**
@@ -227,26 +223,30 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role> implement
      *
      * @param id 角色的唯一标识符，不可为空
      * @param status 新的状态，不可为空
-     * @return 如果更新成功，返回true；否则返回false
      *
      * 此方法使用了@Transactional注解，表示整个方法在执行时会被视为一个事务
      * 如果在执行过程中发生异常，事务将会回滚，以保证数据的一致性
      */
     @Override
     @Transactional
-    public boolean updateStatus(Long id, Status status) {
+    public void updateStatus(Long id, Status status) {
         // 确保角色ID不为空
         ServiceAssert.notNull(id, "角色ID不能为空");
         // 确保状态不为空
         ServiceAssert.notNull(status, "状态不能为空");
 
-        // 使用lambda表达式构建更新条件和设置新的状态
-        // 这里使用了Wrappers工具类来创建一个lambdaUpdate对象，用于指定更新条件和更新容
-        // .eq(Role::getId, id) 表示条件是角色的ID等于传入的id
-        // .set(Role::getStatus, status) 表示将角色的状态更新为传入的status
-        return update(Wrappers.lambdaUpdate(Role.class)
-                .eq(Role::getId, id)
-                .set(Role::getStatus, status));
+        // 先检查角色是否存在
+        Role role = getById(id);
+        ServiceAssert.notNull(role, "角色不存在");
+        // 判断状态是否发生变化
+        ServiceAssert.isFalse(
+                role.getStatus().equals(status),
+                String.format("角色已经是%s状态", status.getDesc())
+        );
+        // 更新角色状态
+        role.setStatus(status);
+        // 保存角色
+        updateById(role, true);
     }
 
     /**
@@ -282,43 +282,29 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role> implement
      *
      * @param userId   用户ID
      * @param roleCode 角色编码
-     * @return 是否分配成功
      */
     @Override
-    public boolean assignRoleByCode(Long userId, String roleCode) {
-        if (userId == null || roleCode == null || roleCode.trim().isEmpty()) {
-            log.warn("用户ID或角色编码为空，无法分配角色");
-            return false;
+    public void assignRoleByCode(Long userId, String roleCode) {
+        ServiceAssert.notNull(userId, "用户ID不能为空");
+        ServiceAssert.notEmpty(roleCode, "角色编码不能为空");
+
+        // 根据角色编码查找角色
+        Role role = getByCode(roleCode);
+        ServiceAssert.notNull(role, "角色编码[" + roleCode + "]对应的角色不存在");
+
+        // 检查用户是否已经拥有该角色
+        if (userRoleService.hasRole(userId, role.getId())) {
+            log.info("用户[{}]已拥有角色[{}]，无需重复分配", userId, roleCode);
+            return;
         }
 
-        try {
-            // 根据角色编码查找角色
-            Role role = getByCode(roleCode);
-            if (role == null) {
-                log.warn("角色编码[{}]对应的角色不存在，用户[{}]未分配角色", roleCode, userId);
-                return false;
-            }
+        // 创建用户角色关联
+        UserRole userRole = new UserRole(userId, role.getId());
+        ServiceAssert.state(
+                userRoleService.save(userRole),
+                "为用户[" + userId + "]分配角色[" + roleCode + "]失败"
+        );
 
-            // 检查用户是否已经拥有该角色
-            if (userRoleService.hasRole(userId, role.getId())) {
-                log.info("用户[{}]已拥有角色[{}]，无需重复分配", userId, roleCode);
-                return true;
-            }
-
-            // 创建用户角色关联
-            UserRole userRole = new UserRole(userId, role.getId());
-            boolean saved = userRoleService.save(userRole);
-
-            if (saved) {
-                log.info("用户[{}]已成功分配角色[{}]", userId, roleCode);
-                return true;
-            } else {
-                log.error("用户[{}]分配角色[{}]失败", userId, roleCode);
-                return false;
-            }
-        } catch (Exception e) {
-            log.error("为用户[{}]分配角色[{}]时发生异常", userId, roleCode, e);
-            return false;
-        }
+        log.info("用户[{}]已成功分配角色[{}]", userId, roleCode);
     }
 }

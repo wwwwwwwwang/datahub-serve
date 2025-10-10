@@ -19,6 +19,8 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.Objects;
+
 /**
  * 用户反馈服务实现类
  * 实现用户反馈管理相关的业务逻辑
@@ -102,16 +104,16 @@ public class UserFeedbackServiceImpl extends BaseServiceImpl<UserFeedbackMapper,
         if (!SecurityUtils.isAdmin()) {
             wrapper.eq(UserFeedback::getCreateBy, SecurityUtils.getCurrentUserId());
         }
-        if (pageRequest != null) {
-            if (pageRequest.getUserId() != null) {
+        if (Objects.nonNull(pageRequest)) {
+            if (Objects.nonNull(pageRequest.getUserId())) {
                 wrapper.eq(UserFeedback::getUserId, pageRequest.getUserId());
             }
-            
-            if (pageRequest.getFeedbackType() != null) {
+
+            if (Objects.nonNull(pageRequest.getFeedbackType())) {
                 wrapper.eq(UserFeedback::getFeedbackType, pageRequest.getFeedbackType());
             }
 
-            if (pageRequest.getStatus() != null) {
+            if (Objects.nonNull(pageRequest.getStatus())) {
                 wrapper.eq(UserFeedback::getStatus, pageRequest.getStatus());
             }
 

@@ -11,7 +11,6 @@ import net.qrxa.model.enums.Status;
 import net.qrxa.model.request.RegisterRequest;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Collection;
 import java.util.List;
@@ -118,18 +117,16 @@ public interface UserService extends BaseService<User> {
      * 同时删除用户角色关联
      *
      * @param id 用户ID
-     * @return 是否成功
      */
-    boolean deleteUser(Long id);
+    void deleteUser(Long id);
 
     /**
      * 修改用户状态
      *
      * @param id 用户ID
      * @param status 状态
-     * @return 是否成功
      */
-    boolean updateStatus(Long id, Status status);
+    void updateStatus(Long id, Status status);
 
     /**
      * 分配用户角色
@@ -137,27 +134,24 @@ public interface UserService extends BaseService<User> {
      *
      * @param userId 用户ID
      * @param roleIds 角色ID列表
-     * @return 是否成功
      */
-    boolean assignRoles(Long userId, List<Long> roleIds);
+    void assignRoles(Long userId, List<Long> roleIds);
 
     /**
      * 更新用户最后登录IP
      *
      * @param username 用户名
      * @param ip 登录IP
-     * @return 是否成功
      */
-    boolean updateLastLoginIp(String username, String ip);
+    void updateLastLoginIp(String username, String ip);
 
     /**
      * 更新密码
      * 同时重置凭证过期状态
      *
      * @param request 密码更新请求
-     * @return 是否成功
      */
-    boolean updatePassword(UpdatePasswordDto request);
+    void updatePassword(UpdatePasswordDto request);
 
     /**
      * 获取用户认证信息
@@ -211,7 +205,6 @@ public interface UserService extends BaseService<User> {
     /**
      * 更新用户邮箱
      * @param updateEmailDTO 更换邮箱参数
-     * @return 是否成功
      */
-    boolean updateEmail(UpdateEmailDTO updateEmailDTO);
+    void updateEmail(UpdateEmailDTO updateEmailDTO);
 } 

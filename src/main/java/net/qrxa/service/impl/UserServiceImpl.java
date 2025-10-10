@@ -137,13 +137,13 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
     @Override
     public Page<User> pageUsers(Page<User> page, User user) {
         LambdaQueryWrapper<User> wrapper = Wrappers.lambdaQuery();
-        if (user != null) {
+        if (Objects.nonNull(user)) {
             wrapper.like(StrUtil.isNotBlank(user.getUsername()), User::getUsername, user.getUsername())
                     .like(StrUtil.isNotBlank(user.getNickname()), User::getNickname, user.getNickname())
                     .like(StrUtil.isNotBlank(user.getEmail()), User::getEmail, user.getEmail())
                     .like(StrUtil.isNotBlank(user.getPhone()), User::getPhone, user.getPhone())
-                    .eq(user.getStatus() != null, User::getStatus, user.getStatus())
-                    .eq(user.getGender() != null, User::getGender, user.getGender())
+                    .eq(Objects.nonNull(user.getStatus()), User::getStatus, user.getStatus())
+                    .eq(Objects.nonNull(user.getGender()), User::getGender, user.getGender())
                     .orderByDesc(User::getId);
         }
         return page(page, wrapper);
@@ -271,17 +271,17 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
 
     @Override
     @Transactional
-    public boolean deleteUser(Long id) {
+    public void deleteUser(Long id) {
         // 删除用户角色关联
         userRoleService.lambdaUpdate()
                 .eq(UserRole::getUserId, id)
                 .remove();
-        return removeById(id);
+        ServiceAssert.state(removeById(id), "删除用户失败");
     }
 
     @Override
     @Transactional
-    public boolean updateStatus(Long id, Status status) {
+    public void updateStatus(Long id, Status status) {
         // 不能修改自己的状态
         ServiceAssert.isFalse(
                 id.equals(SecurityUtils.getCurrentUserId()),
@@ -297,7 +297,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
         ServiceAssert.notNull(id, "用户ID不能为空");
         ServiceAssert.notNull(status, "状态不能为空");
         user.setStatus(status);
-        return updateById(user);
+        ServiceAssert.state(updateById(user), "更新用户状态失败");
     }
 
     /**
@@ -308,15 +308,13 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
      * 1. 验证用户是否存在
      * 2. 验证角色是否都存在
      * 3. 使用批量操作替代单条删除和插入
-     * 4. 返回操作结果
      *
      * @param userId 用户ID
      * @param roleIds 角色ID列表
-     * @return 是否成功
      */
     @Override
     @Transactional
-    public boolean assignRoles(Long userId, List<Long> roleIds) {
+    public void assignRoles(Long userId, List<Long> roleIds) {
         ServiceAssert.notNull(userId, "用户ID不能为空");
         ServiceAssert.notNull(roleIds, "角色列表不能为空");
 
@@ -326,12 +324,12 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
 
         // 如果存在旧数据，则删除
         if (userRoleService.lambdaQuery().eq(UserRole::getUserId, userId).count() > 0){
-            boolean removed = userRoleService.lambdaUpdate()
-                    .eq(UserRole::getUserId, userId)
-                    .remove();
-            if (!removed){
-                return false;
-            }
+            ServiceAssert.state(
+                    userRoleService.lambdaUpdate()
+                            .eq(UserRole::getUserId, userId)
+                            .remove(),
+                    "删除原有角色失败"
+            );
         }
         // 批量插入新数据
         if (CollUtil.isNotEmpty(roleIds)){
@@ -344,15 +342,13 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
             List<UserRole> userRoles = roleIds.stream()
                     .map(roleId -> new UserRole(userId, roleId))
                     .collect(Collectors.toList());
-            boolean saved = userRoleService.saveBatch(userRoles);
-            if (!saved){
-                return false;
-            }
+            ServiceAssert.state(
+                    userRoleService.saveBatch(userRoles),
+                    "保存用户角色失败"
+            );
         }
         // 更新缓存
         resourceCacheService.doCacheAll();
-
-        return true;
     }
 
     /**
@@ -360,16 +356,15 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
      *
      * @param username 用户名，用于识别用户
      * @param ip 新的登录IP地址，需要更新到数据库中
-     * @return 返回更新操作是否成功，true表示成功，false表示失败
      */
     @Override
-    public boolean updateLastLoginIp(String username, String ip) {
+    public void updateLastLoginIp(String username, String ip) {
         // 使用Lambda表达式构建更新条件和更新内容，选择性更新用户表中的最后登录IP字段
         LambdaUpdateWrapper<User> updateWrapper = Wrappers.lambdaUpdate(User.class)
                         .eq(User::getUsername, username)
                         .set(User::getLastLoginIp, ip)
                         .set(User::getLastLoginTime, new Date());
-        return update(updateWrapper);
+        ServiceAssert.state(update(updateWrapper), "更新登录IP失败");
     }
 
     /**
@@ -378,11 +373,10 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
      * 使用事务确保操作的原子性，即要么全部操作成功，要么全部失败
      *
      * @param request 包含用户ID、旧密码和新密码的请求对象
-     * @return 如果密码更新成功，则返回true；否返回false
      */
     @Override
     @Transactional
-    public boolean updatePassword(UpdatePasswordDto request) {
+    public void updatePassword(UpdatePasswordDto request) {
         // 确保请求参数不为空，以便进行后续操作
         ServiceAssert.notNull(request, "请求参数不能为空");
         // 确保用户ID不为空，这是查询用户和更新密码所必需的
@@ -413,10 +407,13 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
 //        validatePasswordStrength(request.getNewPassword());
 
         // 使用乐观锁更新，确保并发操作下数据的一致性
-        return update(Wrappers.lambdaUpdate(User.class)
+        ServiceAssert.state(
+                update(Wrappers.lambdaUpdate(User.class)
                 .eq(User::getId, request.getUserId())
                 .eq(User::getVersion, user.getVersion())
-                .set(User::getPassword, SecurityUtils.getPasswordEncoder().encode(request.getNewPassword())));
+                        .set(User::getPassword, SecurityUtils.getPasswordEncoder().encode(request.getNewPassword()))),
+                "更新密码失败"
+        );
     }
 
     /**
@@ -563,7 +560,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
 
     @Override
     @Transactional
-    public boolean updateEmail(UpdateEmailDTO updateEmailDTO) {
+    public void updateEmail(UpdateEmailDTO updateEmailDTO) {
         ServiceAssert.notNull(updateEmailDTO, "请求参数不能为空");
         ServiceAssert.notNull(updateEmailDTO.getUserId(), "用户ID不能为空");
         ServiceAssert.notEmpty(updateEmailDTO.getOldEmail(), "原邮箱不能为空");
@@ -593,11 +590,14 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
         );
         
         // 使用乐观锁更新，确保并发操作下数据的一致性
-        return update(
-            Wrappers.lambdaUpdate(User.class)
-                .eq(User::getId, updateEmailDTO.getUserId())
-                .eq(User::getVersion, user.getVersion())
-                .set(User::getEmail, updateEmailDTO.getNewEmail())
+        ServiceAssert.state(
+                update(
+                        Wrappers.lambdaUpdate(User.class)
+                                .eq(User::getId, updateEmailDTO.getUserId())
+                                .eq(User::getVersion, user.getVersion())
+                                .set(User::getEmail, updateEmailDTO.getNewEmail())
+                ),
+                "更新邮箱失败"
         );
     }
 }

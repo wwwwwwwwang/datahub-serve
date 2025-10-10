@@ -17,9 +17,8 @@ public interface RoleService extends BaseService<Role> {
     /**
      * 新增角色
      * @param role 角色
-     * @return 是否成功
      */
-    boolean saveRole(Role role);
+    void saveRole(Role role);
 
     /**
      * 分页查询角色列表
@@ -35,9 +34,8 @@ public interface RoleService extends BaseService<Role> {
      *
      * @param roleId 角色ID
      * @param permissionIds 权限ID列表
-     * @return 是否成功
      */
-    boolean assignPermissions(Long roleId, List<Long> permissionIds);
+    void assignPermissions(Long roleId, List<Long> permissionIds);
 
     /**
      * 获取角色的权限ID列表
@@ -52,9 +50,8 @@ public interface RoleService extends BaseService<Role> {
      *
      * @param id 角色ID
      * @param status 状态
-     * @return 是否成功
      */
-    boolean updateStatus(Long id, Status status);
+    void updateStatus(Long id, Status status);
 
     /**
      * 根据角色编码获取角色
@@ -78,7 +75,6 @@ public interface RoleService extends BaseService<Role> {
      *
      * @param userId   用户ID
      * @param roleCode 角色编码
-     * @return 是否分配成功
      */
-    boolean assignRoleByCode(Long userId, String roleCode);
+    void assignRoleByCode(Long userId, String roleCode);
 }

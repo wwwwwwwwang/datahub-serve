@@ -1,8 +1,10 @@
 package net.qrxa.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import lombok.RequiredArgsConstructor;
 import net.qrxa.framework.common.cache.service.ResourceCacheService;
 import net.qrxa.framework.common.enums.ErrorCode;
+import net.qrxa.framework.common.security.utils.SecurityUtils;
 import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.mapper.PermissionMapper;
@@ -10,8 +12,6 @@ import net.qrxa.model.entity.Permission;
 import net.qrxa.model.enums.PermissionType;
 import net.qrxa.model.vo.RouterVo;
 import net.qrxa.service.PermissionService;
-import net.qrxa.framework.common.security.utils.SecurityUtils;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -83,7 +83,7 @@ public class PermissionServiceImpl extends BaseServiceImpl<PermissionMapper, Per
         return count(
                 Wrappers.<Permission>lambdaQuery()
                         .eq(Permission::getCode, code)
-                        .ne(excludeId != null, Permission::getId, excludeId)
+                        .ne(Objects.nonNull(excludeId), Permission::getId, excludeId)
         ) > 0;
     }
 
@@ -282,7 +282,7 @@ public class PermissionServiceImpl extends BaseServiceImpl<PermissionMapper, Per
                     }
 
                     router.setRedirect(permission.getType() == PermissionType.DIRECTORY ? "noRedirect" : null);
-                    router.setHidden(permission.getHidden() != null && permission.getHidden());
+                    router.setHidden(Objects.nonNull(permission.getHidden()) && permission.getHidden());
 
                     // 获取当前菜单及其子菜单下的所有按钮权限
                     Set<String> perms = getPermissionCodes(permission.getId(), allPermissions);
@@ -291,7 +291,7 @@ public class PermissionServiceImpl extends BaseServiceImpl<PermissionMapper, Per
                     RouterVo.MetaVo meta = new RouterVo.MetaVo(
                             permission.getName(),
                             permission.getIcon(),
-                            permission.getKeepAlive() != null && permission.getKeepAlive(),
+                            Objects.nonNull(permission.getKeepAlive()) && permission.getKeepAlive(),
                             perms
                     );
                     router.setMeta(meta);
