@@ -3,7 +3,6 @@ package net.qrxa.model.dto;
 import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
 
 /**
  * 密码更新请求对象
