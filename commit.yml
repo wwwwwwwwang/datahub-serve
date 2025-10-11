@@ -3,27 +3,119 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid 'ddcc358dc19d8f0fc279e6900681b116a6404d5d'
-    oldFile: !uuid '489d79ae2df5b0645a468552dbd9a9fd41c187e0'
+    newFile: !uuid '2abbf6a1b8de4d9259c40e9d97727bff3759e3a5'
+    oldFile: !uuid 'ddcc358dc19d8f0fc279e6900681b116a6404d5d'
   /src/main:
-    newFile: !uuid '65d3e41a81f8d39b852801b9250aaa2ab6990875'
-    oldFile: !uuid 'aaf199a784562587c5f8914396fece8fe4c0d460'
+    newFile: !uuid '8f665dd08b889ff3f63ac0fbf702a2b727688441'
+    oldFile: !uuid '65d3e41a81f8d39b852801b9250aaa2ab6990875'
   /src/main/java:
-    newFile: !uuid 'cf171fd075d2e435b4d39a9c8d58a2ba8c0a29db'
-    oldFile: !uuid '76670fd5dfc9d4161c940b744130f5c973431722'
+    newFile: !uuid '2daf40a3e7f8d90c79186788365ee70465f77d14'
+    oldFile: !uuid 'cf171fd075d2e435b4d39a9c8d58a2ba8c0a29db'
   /src/main/java/net:
-    newFile: !uuid '467a48611003e12cf2ebf2349b168e542e8315de'
-    oldFile: !uuid '91d01e298a6e798f3d194f8c3a92615489487725'
+    newFile: !uuid '0f66a66eae8dc516c2a6f1e543bfd5927f97cfa1'
+    oldFile: !uuid '467a48611003e12cf2ebf2349b168e542e8315de'
   /src/main/java/net/qrxa:
-    newFile: !uuid '79742f666a891cc1ad7e0cdf6924e990cdd159aa'
-    oldFile: !uuid '7b6b2f62ff00757598144b6ab4d53d3630fe6836'
+    newFile: !uuid '024189c9cc9046e7c18b10bbab9f20f98279dcdb'
+    oldFile: !uuid '79742f666a891cc1ad7e0cdf6924e990cdd159aa'
   /src/main/java/net/qrxa/controller:
-    newFile: !uuid '1dcb8fbb8aeef189be31fc61f74f169023644ada'
-    oldFile: !uuid '43bbe794b4df3c37cf1596b5f3747b9c56a55327'
+    newFile: !uuid '51a230b74071a47eb0f10aacd71ea14871a5a66f'
+    oldFile: !uuid '1dcb8fbb8aeef189be31fc61f74f169023644ada'
+  /src/main/java/net/qrxa/controller/OperationLogController.java:
+    newFile: !uuid '79c21163bf392ba223bb76cc6e24cabe31bcd37a'
+    oldFile: !uuid '64be83023b9a4116f43db75b5cda5ef5d53e7618'
   /src/main/java/net/qrxa/controller/UserController.java:
-    newFile: !uuid '23225236c815e65566b8ebd005606ef5baba2e33'
-    oldFile: !uuid 'cc06ecbc8897c71e77a90f8a472f7cd60afa2696'
-gitCommitId: !uuid '0c843f90dc4f8e4d9cb0eab6910b7a1a36daba88'
-renames: {
-  }
-revisionId: 132
+    newFile: !uuid '0ef104bffccde3104134b73181ec3c628ff6f3f2'
+    oldFile: !uuid '23225236c815e65566b8ebd005606ef5baba2e33'
+  /src/main/java/net/qrxa/model:
+    newFile: !uuid '983d0d0876ae0fd2b362c5562389467113312f53'
+    oldFile: !uuid '5162eb611145627cc771c41e7286f01fdc85cb9f'
+  /src/main/java/net/qrxa/model/dto:
+    newFile: !uuid 'a9ce6203e50d95d6c1f2a31fae3a9cc9e0333b37'
+    oldFile: !uuid 'fd5f7b2be05dfeb8ca462f02e4a72becec416993'
+  /src/main/java/net/qrxa/model/dto/AppVersionDTO.java:
+    newFile: !uuid '32e1a74060e48232b6f3f0d6569b0c46a08dcd3b'
+    oldFile: !uuid '647802004576cac7ece0147889937a51424f226b'
+  /src/main/java/net/qrxa/model/dto/ModelCheckLogDTO.java:
+    newFile: !uuid 'd3d583a4de7d9c941747fdd696534bf821321391'
+    oldFile: !uuid 'e407cbc85c82661e05ec044697b5bc54fe389639'
+  /src/main/java/net/qrxa/model/dto/ModelDTO.java:
+    newFile: !uuid 'e0f8f71238fbbd66eb68ebaeed2fbc647266c3f6'
+    oldFile: !uuid 'a5d9145e144c46975f5793b78e2705a0c59dff84'
+  /src/main/java/net/qrxa/model/dto/OperationLogDTO.java:
+    newFile: !uuid 'ff6a6ad88f7888550a7928e185f512e5adf41589'
+    oldFile: null
+  /src/main/java/net/qrxa/model/dto/OperationLogDto.java:
+    newFile: null
+    oldFile: !uuid '6521163894d4f45c7bf80bd6f84d3fe2c648896b'
+  /src/main/java/net/qrxa/model/dto/SystemInfoDTO.java:
+    newFile: null
+    oldFile: !uuid 'c5cab9be0c9ca81c0906917ace690a34735b8d75'
+  /src/main/java/net/qrxa/model/dto/UpdateEmailDTO.java:
+    newFile: null
+    oldFile: !uuid '481fae86376f3f215650ad02dee3129ef4284eb4'
+  /src/main/java/net/qrxa/model/dto/UpdatePasswordDto.java:
+    newFile: null
+    oldFile: !uuid 'd72b18ce25785efdb7001475490505dbbfd0c47f'
+  /src/main/java/net/qrxa/model/dto/UpdatePhoneDTO.java:
+    newFile: null
+    oldFile: !uuid '92ecd2e9691988706f18336cf95d94f9136de6ba'
+  /src/main/java/net/qrxa/model/dto/UserDTO.java:
+    newFile: !uuid 'ab6099eb533afc1534dd742ddd5ae21aa7b9a2ca'
+    oldFile: !uuid '5971d18e4e2720c5c4e6b090f3432df7abb12015'
+  /src/main/java/net/qrxa/model/request:
+    newFile: !uuid '9a7e4276e0a5997557cda00d205fded202e88988'
+    oldFile: !uuid '70df1a3edaf7b91092e3cc13bba02415319cf4b7'
+  /src/main/java/net/qrxa/model/request/AppVersionCreateRequest.java:
+    newFile: !uuid '7eb70944e7d9bcdfb82cefaadb93cb0109af3838'
+    oldFile: !uuid 'f44ce9612ff373b53cef72e954cdea22dfab2ef0'
+  /src/main/java/net/qrxa/model/request/AppVersionUpdateRequest.java:
+    newFile: !uuid '03bb22d2cd561fb7139c7184adc4501bb0d29dda'
+    oldFile: !uuid 'a2b10c907807e04c990b408cebb7be938239d523'
+  /src/main/java/net/qrxa/model/request/ModelCreateRequest.java:
+    newFile: !uuid '72ef3327d5369067ee19263713b69acd91525059'
+    oldFile: !uuid '8d0150c0574ace49327665abded8f8cef5076c65'
+  /src/main/java/net/qrxa/model/request/ModelUpdateRequest.java:
+    newFile: !uuid '3d88020b2a4b1e858f8e962c0e5699e7bff915bf'
+    oldFile: !uuid '6ac26fc89a83cef82173d4dbd958da257036820f'
+  /src/main/java/net/qrxa/model/request/ResetPasswordRequest.java:
+    newFile: !uuid '119a52bf3f6ea0c6e8500df9f59cc95d3f6fe87e'
+    oldFile: !uuid '41878c5ab80489f1d11190c12c76a7bf148ade9c'
+  /src/main/java/net/qrxa/model/request/SaveUserRequest.java:
+    newFile: !uuid 'c31ff41ccb22f013d487e24621f9817b757b2749'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/UpdateEmailRequest.java:
+    newFile: !uuid 'db842f983791c5eb74f5c542427528d31d2cc802'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/UpdatePasswordRequest.java:
+    newFile: !uuid '9ed384f2d715bda2bca2b9e4cdb1e46a5727ea25'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/UpdateProfileRequest.java:
+    newFile: !uuid '9e1a3dbd43b4fddb4a3213ca4c3f0315cd7f05eb'
+    oldFile: null
+  /src/main/java/net/qrxa/model/request/UploadAvatarRequest.java:
+    newFile: !uuid 'a0c6bf35e4b5e71b9617100559ff57b88b168b10'
+    oldFile: null
+  /src/main/java/net/qrxa/service:
+    newFile: !uuid 'd82345f79552adfb90d531a61a4b9957f2bff629'
+    oldFile: !uuid 'e708d6810559e20843bbbbb121718f92ad708727'
+  /src/main/java/net/qrxa/service/OperationLogService.java:
+    newFile: !uuid '6b952f424932fe2007abc7757888e65cadb490b8'
+    oldFile: !uuid '1b2b9f01bba1f6f4e2da41486becc406987d24f5'
+  /src/main/java/net/qrxa/service/UserService.java:
+    newFile: !uuid '25d4e09381bafc7f162548bae9e2afd7ca2f1f2b'
+    oldFile: !uuid '0711c1d27c18ab0b1bbc574336619ef42bd99a43'
+  /src/main/java/net/qrxa/service/impl:
+    newFile: !uuid 'fc14d36c5c5ec83627fd00f54ab54f92e6762a45'
+    oldFile: !uuid '01d458349ec4db17daa61d3cda69d65d362da1b3'
+  /src/main/java/net/qrxa/service/impl/OperationLogServiceImpl.java:
+    newFile: !uuid '239b11077d21a51f2455b4bed8a09d2d022143e6'
+    oldFile: !uuid '22d98e34b16c27eb8ef2c47e12f0c31fb93d3f74'
+  /src/main/java/net/qrxa/service/impl/UserServiceImpl.java:
+    newFile: !uuid '881a533fba8496615fb3b2b1094ea4cff9dea953'
+    oldFile: !uuid 'c3d52bb592f3716de847945871d2da2b7e41e626'
+gitCommitId: !uuid '330f6311f6b5fdc637bfc88dac879263d4849ba0'
+renames:
+  /src/main/java/net/qrxa/model/dto/OperationLogDTO.java: /src/main/java/net/qrxa/model/dto/OperationLogDto.java
+  /src/main/java/net/qrxa/model/request/UpdateEmailRequest.java: /src/main/java/net/qrxa/model/dto/UpdateEmailDTO.java
+  /src/main/java/net/qrxa/model/request/UpdatePasswordRequest.java: /src/main/java/net/qrxa/model/dto/UpdatePasswordDto.java
+revisionId: 133
