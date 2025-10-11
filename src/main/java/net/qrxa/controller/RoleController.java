@@ -3,23 +3,22 @@ package net.qrxa.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import net.qrxa.framework.config.web.protocol.Result;
-import net.qrxa.framework.common.annotation.Log;
-import net.qrxa.framework.common.utils.ServiceAssert;
-import net.qrxa.framework.config.web.controller.BaseController;
-import net.qrxa.model.entity.Role;
-import net.qrxa.model.enums.Status;
-import net.qrxa.service.RoleService;
-import net.qrxa.service.UserRoleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import net.qrxa.framework.common.annotation.Log;
+import net.qrxa.framework.common.utils.ServiceAssert;
+import net.qrxa.framework.config.web.controller.BaseController;
+import net.qrxa.framework.config.web.protocol.Result;
+import net.qrxa.model.entity.Role;
+import net.qrxa.model.enums.Status;
+import net.qrxa.service.RoleService;
+import net.qrxa.service.UserRoleService;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
-
 import java.util.List;
 
 /**
@@ -102,7 +101,8 @@ public class RoleController extends BaseController {
             @Parameter(description = "角色信息") @Valid @RequestBody Role role) {
         ServiceAssert.notEmpty(role.getName(), "角色名称不能为空");
         ServiceAssert.notEmpty(role.getCode(), "角色编码不能为空");
-        return success(roleService.saveRole(role));
+        roleService.saveRole(role);
+        return success();
     }
 
     /**
@@ -185,10 +185,11 @@ public class RoleController extends BaseController {
     @Operation(summary = "分配权限")
     @PostMapping("/permissions/{id}")
     @Log(title = "角色分配权限")
-    public Result<Boolean> assignPermissions(
+    public Result<Void> assignPermissions(
             @Parameter(description = "角色ID") @PathVariable Long id,
             @Parameter(description = "权限ID列表") @RequestBody List<Long> permissionIds) {
-        return success(roleService.assignPermissions(id, permissionIds));
+        roleService.assignPermissions(id, permissionIds);
+        return success();
     }
 
     /**
@@ -198,7 +199,7 @@ public class RoleController extends BaseController {
     @Operation(summary = "修改角色状态", description = "启用或禁用角色，需要管理员权限")
     @PutMapping("/status/{id}/{status}")
     @Log(title = "修改角色状态")
-    public Result<Boolean> updateStatus(
+    public Result<Void> updateStatus(
             @Parameter(description = "角色ID") @PathVariable Long id,
             @Parameter(
                 description = "状态", 
@@ -222,7 +223,8 @@ public class RoleController extends BaseController {
                 "该角色已分配给用户，无法禁用"
             );
         }
-        
-        return success(String.format("角色%s成功", status.getDesc()),roleService.updateStatus(id, status));
+
+        roleService.updateStatus(id, status);
+        return success(String.format("角色%s成功", status.getDesc()));
     }
 } 
