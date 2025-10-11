@@ -46,7 +46,7 @@ public class AppVersionController extends BaseController {
      * 获取应用版本详情
      */
     @Operation(summary = "获取应用版本详情", description = "根据版本ID获取详细信息")
-    @GetMapping("/{id}")
+    @GetMapping("/detail/{id}")
     public Result<AppVersionResponse> getById(
             @Parameter(description = "版本ID") @PathVariable Long id) {
         return success(appVersionService.getAppVersionById(id));
@@ -56,7 +56,7 @@ public class AppVersionController extends BaseController {
      * 创建应用版本
      */
     @Operation(summary = "创建应用版本", description = "创建新的应用版本")
-    @PostMapping
+    @PostMapping("/create")
     @Log(title = "创建应用版本")
     public Result<Void> create(
             @Parameter(description = "版本创建请求") @Validated @RequestBody AppVersionCreateRequest createRequest) {
@@ -68,7 +68,7 @@ public class AppVersionController extends BaseController {
      * 更新应用版本
      */
     @Operation(summary = "更新应用版本", description = "更新应用版本信息")
-    @PutMapping
+    @PutMapping("/update")
     @Log(title = "更新应用版本")
     public Result<Void> update(
             @Parameter(description = "版本更新请求") @Validated @RequestBody AppVersionUpdateRequest updateRequest) {
@@ -80,7 +80,7 @@ public class AppVersionController extends BaseController {
      * 删除应用版本
      */
     @Operation(summary = "删除应用版本", description = "根据版本ID删除应用版本")
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/delete/{id}")
     @Log(title = "删除应用版本")
     public Result<Void> delete(
             @Parameter(description = "版本ID") @PathVariable Long id) {

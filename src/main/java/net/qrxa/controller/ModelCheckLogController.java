@@ -46,7 +46,7 @@ public class ModelCheckLogController extends BaseController {
      * 获取模型检测记录详情
      */
     @Operation(summary = "获取模型检测记录详情", description = "根据记录ID获取详细信息")
-    @GetMapping("/{id}")
+    @GetMapping("/detail/{id}")
     public Result<ModelCheckLogResponse> getById(
             @Parameter(description = "记录ID") @PathVariable Long id) {
         return success(modelCheckLogService.getModelCheckLogById(id));

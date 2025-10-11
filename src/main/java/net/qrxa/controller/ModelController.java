@@ -75,7 +75,7 @@ public class ModelController extends BaseController {
      * 创建模型
      */
     @Operation(summary = "创建模型", description = "创建新的模型")
-    @PostMapping
+    @PostMapping("/create")
     @Log(title = "创建模型")
     public Result<Void> create(
             @Parameter(description = "模型创建请求") @Validated @RequestBody ModelCreateRequest createRequest) {
@@ -87,7 +87,7 @@ public class ModelController extends BaseController {
      * 更新模型
      */
     @Operation(summary = "更新模型", description = "更新模型信息")
-    @PutMapping
+    @PutMapping("/update")
     @Log(title = "更新模型")
     public Result<Void> update(
             @Parameter(description = "模型更新请求") @Validated @RequestBody ModelUpdateRequest updateRequest) {
@@ -99,7 +99,7 @@ public class ModelController extends BaseController {
      * 删除模型
      */
     @Operation(summary = "删除模型", description = "根据模型ID删除模型")
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/delete/{id}")
     @Log(title = "删除模型")
     public Result<Void> delete(
             @Parameter(description = "模型ID") @PathVariable Long id) {
