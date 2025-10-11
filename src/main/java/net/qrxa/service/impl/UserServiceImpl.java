@@ -185,11 +185,8 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
         ServiceAssert.state(save(user), "用户注册失败");
 
         // 分配默认角色ROLE_COMMON
-        boolean roleAssigned = roleService.assignRoleByCode(user.getId(), SystemConstants.ROLE_COMMON);
-        if (!roleAssigned) {
-            log.warn("用户[{}]分配默认角色[{}]失败", user.getUsername(), SystemConstants.ROLE_COMMON);
-        }
-        
+        roleService.assignRoleByCode(user.getId(), SystemConstants.ROLE_COMMON);
+
         // 记录注册日志
         log.info("用户[{}]注册成功，IP: {}", user.getUsername(), IpUtils.getIpAddr());
     }
