@@ -140,7 +140,7 @@ public class PermissionServiceImpl extends BaseServiceImpl<PermissionMapper, Per
         ServiceAssert.notNull(existPermission,"权限不存在");
 
         // 检查权限编码是否存在（排除自身）
-        if (!existPermission.getCode().equals(permission.getCode())) {
+        if (!Objects.equals(existPermission.getCode(), permission.getCode())) {
             ServiceAssert.isNull(
                 lambdaQuery()
                     .eq(Permission::getCode, permission.getCode())
@@ -323,14 +323,14 @@ public class PermissionServiceImpl extends BaseServiceImpl<PermissionMapper, Per
                 .filter(p->Objects.nonNull(p.getParentId()))
                 .filter(p -> {
                     // 获取当前菜单的直接按钮权限
-                    if (p.getParentId().equals(menuId) && PermissionType.BUTTON.equals(p.getType())) {
+                    if (Objects.equals(p.getParentId(), menuId) && PermissionType.BUTTON.equals(p.getType())) {
                         return true;
                     }
                     // 获取子菜单的按钮权限
                     return permissions.stream()
                             .filter(menu -> Objects.nonNull(menu.getParentId()))
-                            .anyMatch(menu -> menu.getParentId().equals(menuId)
-                                    && p.getParentId().equals(menu.getId())
+                            .anyMatch(menu -> Objects.equals(menu.getParentId(), menuId)
+                                    && Objects.equals(p.getParentId(), menu.getId())
                                     && PermissionType.BUTTON.equals(p.getType()));
                 })
                 .map(Permission::getCode)

@@ -105,7 +105,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role> implement
         );
         
         // 检查角色编码是否存在（排除自身）
-        if (!existRole.getCode().equals(role.getCode())) {
+        if (!Objects.equals(existRole.getCode(), role.getCode())) {
             ServiceAssert.isNull(
                 lambdaQuery()
                     .eq(Role::getCode, role.getCode())

@@ -253,7 +253,7 @@ public class ResourceCacheService implements InitializingBean, ApplicationEventP
             for (RolePermission rp : rps) {
                 // 根据权限ID查找权限对象，并处理权限对应的资源路径
                 permissions.stream()
-                        .filter(p -> p.getId().equals(rp.getPermissionId()))
+                        .filter(p -> Objects.equals(p.getId(), rp.getPermissionId()))
                         .findFirst()
                         .ifPresent(p -> processPermissionPaths(p, role.getCode(), resourceRolesMap));
             }

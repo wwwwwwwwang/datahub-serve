@@ -284,7 +284,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
     public void updateStatus(Long id, Status status) {
         // 不能修改自己的状态
         ServiceAssert.isFalse(
-                id.equals(SecurityUtils.getCurrentUserId()),
+                Objects.equals(id, SecurityUtils.getCurrentUserId()),
                 "不能修改自己的状态"
         );
 
@@ -388,7 +388,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
 
         // 验证新密码不能与旧密码相同，以增强安全性
         ServiceAssert.isFalse(
-            request.getOldPassword().equals(request.getNewPassword()),
+                Objects.equals(request.getOldPassword(), request.getNewPassword()),
             "新密码不能与原密码相同"
         );
 
@@ -568,7 +568,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
         
         // 验证新邮箱不能与旧邮箱相同
         ServiceAssert.isFalse(
-            updateEmailDTO.getOldEmail().equals(updateEmailDTO.getNewEmail()),
+                Objects.equals(updateEmailDTO.getOldEmail(), updateEmailDTO.getNewEmail()),
             "新邮箱不能与原邮箱相同"
         );
         
@@ -578,14 +578,14 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
         
         // 验证旧邮箱是否正确
         ServiceAssert.isTrue(
-            updateEmailDTO.getOldEmail().equals(user.getEmail()),
+                Objects.equals(updateEmailDTO.getOldEmail(), user.getEmail()),
             "原邮箱不正确"
         );
         
         // 检查新邮箱是否已被使用
         User existUser = getByEmail(updateEmailDTO.getNewEmail());
         ServiceAssert.isTrue(
-            existUser == null || existUser.getId().equals(updateEmailDTO.getUserId()),
+                existUser == null || Objects.equals(existUser.getId(), updateEmailDTO.getUserId()),
             "该邮箱已被其他用户使用"
         );
         

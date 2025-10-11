@@ -9,6 +9,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 本地存储属性配置
@@ -66,7 +67,7 @@ public class StorageProperties {
      * @return
      */
     public FileProperties getFilePropertiesByCode(String code){
-        return this.getDirectorys().stream().filter(fileProperties -> code.equals(fileProperties.getCode())).findAny().orElse(null);
+        return this.getDirectorys().stream().filter(fileProperties -> Objects.equals(code, fileProperties.getCode())).findAny().orElse(null);
     }
     /**
      * 使用Code获取文件存储位置

@@ -12,6 +12,7 @@ import net.qrxa.framework.config.email.handler.EmailSender;
 import net.qrxa.model.enums.VerificationCodeType;
 import net.qrxa.model.request.VerificationCodeRequest;
 
+import java.util.Objects;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
@@ -74,7 +75,7 @@ public class EmailVerificationService implements VerificationService, CodeSendin
         String key = generateKey(account);
         String savedCode = redisCache.getCacheObject(key);
 
-        return savedCode != null && savedCode.equals(code);
+        return savedCode != null && Objects.equals(savedCode, code);
     }
 
     @Override
