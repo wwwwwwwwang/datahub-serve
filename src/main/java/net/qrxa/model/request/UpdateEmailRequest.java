@@ -1,13 +1,14 @@
-package net.qrxa.model.dto;
+package net.qrxa.model.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
-import lombok.Data;
 
 @Data
 @Schema(description = "更换邮箱请求参数")
-public class UpdateEmailDTO {
+public class UpdateEmailRequest {
 
     @Schema(description = "旧邮箱地址")
     @NotBlank(message = "旧邮箱不能为空")

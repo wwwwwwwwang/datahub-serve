@@ -21,7 +21,8 @@ public class ResetPasswordRequest {
     
     @Schema(description = "新密码")
     @NotBlank(message = "新密码不能为空")
-//    @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[a-zA-Z\\d]{8,16}$",
-//            message = "密码必须包含大小写字母和数字，长度在8-16之间")
+    // 密码格式验证: 必须包含大小写字母和数字，长度在8-16之间
+    // @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[a-zA-Z\\d]{8,16}$",
+    //         message = "密码必须包含大小写字母和数字，长度在8-16之间")
     private String newPassword;
 } 

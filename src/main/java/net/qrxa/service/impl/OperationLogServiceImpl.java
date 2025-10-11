@@ -1,18 +1,18 @@
 package net.qrxa.service.impl;
 
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.mapper.OperationLogMapper;
-import net.qrxa.model.dto.OperationLogDto;
+import net.qrxa.model.dto.OperationLogDTO;
 import net.qrxa.model.entity.OperationLog;
 import net.qrxa.service.OperationLogService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import cn.hutool.core.util.StrUtil;
 
 import java.util.Objects;
 
@@ -28,7 +28,7 @@ public class OperationLogServiceImpl extends BaseServiceImpl<OperationLogMapper,
      * @return 分页结果
      */
     @Override
-    public Page<OperationLog> page(Page<OperationLog> page, OperationLogDto dto) {
+    public Page<OperationLog> page(Page<OperationLog> page, OperationLogDTO dto) {
         // 创建查询条件构造器
         LambdaQueryWrapper<OperationLog> queryWrapper = Wrappers.lambdaQuery(OperationLog.class);
 

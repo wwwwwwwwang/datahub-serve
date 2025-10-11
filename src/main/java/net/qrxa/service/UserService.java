@@ -2,13 +2,11 @@ package net.qrxa.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import net.qrxa.framework.config.mybatis.service.BaseService;
-import net.qrxa.model.dto.UpdateEmailDTO;
-import net.qrxa.model.dto.UpdatePasswordDto;
 import net.qrxa.model.dto.UserDTO;
 import net.qrxa.model.entity.Role;
 import net.qrxa.model.entity.User;
 import net.qrxa.model.enums.Status;
-import net.qrxa.model.request.RegisterRequest;
+import net.qrxa.model.request.*;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
@@ -98,19 +96,19 @@ public interface UserService extends BaseService<User> {
      * 新增用户
      * 包括基本信息保存和角色分配
      *
-     * @param userDTO 用户信息DTO
+     * @param request 用户信息
      * @return 是否成功
      */
-    void saveUser(UserDTO userDTO);
+    void saveUser(SaveUserRequest request);
 
     /**
      * 更新用户信息
      * 包括基本信息更新和角色更新
      *
-     * @param userDTO 用户信息DTO
+     * @param request 用户信息
      * @return 是否成功
      */
-    void updateUser(UserDTO userDTO);
+    void updateUser(UpdateProfileRequest request);
 
     /**
      * 删除用户
@@ -151,7 +149,7 @@ public interface UserService extends BaseService<User> {
      *
      * @param request 密码更新请求
      */
-    void updatePassword(UpdatePasswordDto request);
+    void updatePassword(UpdatePasswordRequest request);
 
     /**
      * 获取用户认证信息
@@ -204,7 +202,7 @@ public interface UserService extends BaseService<User> {
 
     /**
      * 更新用户邮箱
-     * @param updateEmailDTO 更换邮箱参数
+     * @param request 更换邮箱参数
      */
-    void updateEmail(UpdateEmailDTO updateEmailDTO);
+    void updateEmail(UpdateEmailRequest request);
 } 

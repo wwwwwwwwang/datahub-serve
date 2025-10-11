@@ -20,14 +20,12 @@ import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.mapper.RoleMapper;
 import net.qrxa.mapper.UserMapper;
-import net.qrxa.model.dto.UpdateEmailDTO;
-import net.qrxa.model.dto.UpdatePasswordDto;
 import net.qrxa.model.dto.UserDTO;
 import net.qrxa.model.entity.Role;
 import net.qrxa.model.entity.User;
 import net.qrxa.model.entity.UserRole;
 import net.qrxa.model.enums.Status;
-import net.qrxa.model.request.RegisterRequest;
+import net.qrxa.model.request.*;
 import net.qrxa.service.RoleService;
 import net.qrxa.service.UserRoleService;
 import net.qrxa.service.UserService;
@@ -228,19 +226,19 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
 
     @Override
     @Transactional
-    public void saveUser(UserDTO userDTO) {
-        ServiceAssert.notNull(userDTO, "用户信息不能为空");
-        ServiceAssert.notEmpty(userDTO.getUsername(), "用户名不能为空");
-        ServiceAssert.notEmpty(userDTO.getPassword(), "密码不能为空");
+    public void saveUser(SaveUserRequest request) {
+        ServiceAssert.notNull(request, "用户信息不能为空");
+        ServiceAssert.notEmpty(request.getUsername(), "用户名不能为空");
+        ServiceAssert.notEmpty(request.getPassword(), "密码不能为空");
 
         // 检查用户名是否存在
         ServiceAssert.isNull(
-            getByUsername(userDTO.getUsername()),
+                getByUsername(request.getUsername()),
             "用户名已存在"
         );
         
         User user = new User();
-        BeanUtil.copyProperties(userDTO, user);
+        BeanUtil.copyProperties(request, user);
         
         // 设置默认值
         user.setPassword(SecurityUtils.getPasswordEncoder().encode(user.getPassword()));
@@ -249,21 +247,21 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
 
     @Override
     @Transactional
-    public void updateUser(UserDTO userDTO) {
-        ServiceAssert.notNull(userDTO, "用户信息不能为空");
-        ServiceAssert.notNull(userDTO.getId(), "用户ID不能为空");
+    public void updateUser(UpdateProfileRequest request) {
+        ServiceAssert.notNull(request, "用户信息不能为空");
+        ServiceAssert.notNull(request.getId(), "用户ID不能为空");
 
-        User existUser = getById(userDTO.getId());
+        User existUser = getById(request.getId());
         ServiceAssert.notNull(existUser,"用户不存在");
         
         User user = new User();
-        user.setId(userDTO.getId());
-        user.setNickname(userDTO.getNickname());
-        user.setGender(userDTO.getGender());
+        user.setId(request.getId());
+        user.setNickname(request.getNickname());
+        user.setGender(request.getGender());
         // 设置版本号，用于乐观锁控制
         user.setVersion(existUser.getVersion());
-
-        ServiceAssert.state(updateById(user), ErrorCode.OPERATION_FAILURE.code(),"数据已被他人修改，请刷新后重试");
+        // 更新用户信息
+        updateById(user, true);
     }
 
     @Override
@@ -373,7 +371,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
      */
     @Override
     @Transactional
-    public void updatePassword(UpdatePasswordDto request) {
+    public void updatePassword(UpdatePasswordRequest request) {
         // 确保请求参数不为空，以便进行后续操作
         ServiceAssert.notNull(request, "请求参数不能为空");
         // 确保用户ID不为空，这是查询用户和更新密码所必需的
@@ -557,32 +555,32 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
 
     @Override
     @Transactional
-    public void updateEmail(UpdateEmailDTO updateEmailDTO) {
-        ServiceAssert.notNull(updateEmailDTO, "请求参数不能为空");
-        ServiceAssert.notNull(updateEmailDTO.getUserId(), "用户ID不能为空");
-        ServiceAssert.notEmpty(updateEmailDTO.getOldEmail(), "原邮箱不能为空");
-        ServiceAssert.notEmpty(updateEmailDTO.getNewEmail(), "新邮箱不能为空");
+    public void updateEmail(UpdateEmailRequest request) {
+        ServiceAssert.notNull(request, "请求参数不能为空");
+        ServiceAssert.notNull(request.getUserId(), "用户ID不能为空");
+        ServiceAssert.notEmpty(request.getOldEmail(), "原邮箱不能为空");
+        ServiceAssert.notEmpty(request.getNewEmail(), "新邮箱不能为空");
         
         // 验证新邮箱不能与旧邮箱相同
         ServiceAssert.isFalse(
-                Objects.equals(updateEmailDTO.getOldEmail(), updateEmailDTO.getNewEmail()),
+                Objects.equals(request.getOldEmail(), request.getNewEmail()),
             "新邮箱不能与原邮箱相同"
         );
         
         // 检查用户是否存在
-        User user = getById(updateEmailDTO.getUserId());
+        User user = getById(request.getUserId());
         ServiceAssert.notNull(user, "用户不存在");
         
         // 验证旧邮箱是否正确
         ServiceAssert.isTrue(
-                Objects.equals(updateEmailDTO.getOldEmail(), user.getEmail()),
+                Objects.equals(request.getOldEmail(), user.getEmail()),
             "原邮箱不正确"
         );
         
         // 检查新邮箱是否已被使用
-        User existUser = getByEmail(updateEmailDTO.getNewEmail());
+        User existUser = getByEmail(request.getNewEmail());
         ServiceAssert.isTrue(
-                existUser == null || Objects.equals(existUser.getId(), updateEmailDTO.getUserId()),
+                existUser == null || Objects.equals(existUser.getId(), request.getUserId()),
             "该邮箱已被其他用户使用"
         );
         
@@ -590,9 +588,9 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
         ServiceAssert.state(
                 update(
                         Wrappers.lambdaUpdate(User.class)
-                                .eq(User::getId, updateEmailDTO.getUserId())
+                                .eq(User::getId, request.getUserId())
                                 .eq(User::getVersion, user.getVersion())
-                                .set(User::getEmail, updateEmailDTO.getNewEmail())
+                                .set(User::getEmail, request.getNewEmail())
                 ),
                 "更新邮箱失败"
         );

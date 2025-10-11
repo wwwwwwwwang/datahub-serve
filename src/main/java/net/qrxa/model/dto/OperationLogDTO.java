@@ -16,7 +16,7 @@ import java.util.Date;
  */
 @Data
 @Schema(description = "操作日志查询条件")
-public class OperationLogDto {
+public class OperationLogDTO {
 
     @Schema(description = "操作模块")
     private String title;

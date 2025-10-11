@@ -1,4 +1,4 @@
-package net.qrxa.model.dto;
+package net.qrxa.model.request;
 
 import lombok.Data;
 
@@ -10,7 +10,7 @@ import javax.validation.constraints.NotBlank;
  * @date 2024/01/01
  */
 @Data
-public class UpdatePasswordDto {
+public class UpdatePasswordRequest {
     
     /**
      * 用户ID

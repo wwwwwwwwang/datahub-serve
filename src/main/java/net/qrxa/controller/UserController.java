@@ -13,12 +13,11 @@ import net.qrxa.framework.common.security.utils.SecurityUtils;
 import net.qrxa.framework.common.verification.annotation.VerifyCode;
 import net.qrxa.framework.config.web.controller.BaseController;
 import net.qrxa.framework.config.web.protocol.Result;
-import net.qrxa.model.dto.UpdateEmailDTO;
-import net.qrxa.model.dto.UpdatePasswordDto;
 import net.qrxa.model.dto.UserDTO;
 import net.qrxa.model.entity.User;
 import net.qrxa.model.enums.Status;
 import net.qrxa.model.enums.VerificationCodeType;
+import net.qrxa.model.request.*;
 import net.qrxa.service.UserService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -50,29 +49,29 @@ public class UserController extends BaseController {
 
     /**
      * 设置用户头像
-     * @param userDTO 用户信息
+     * @param request 用户信息
      * @return 操作结果
      */
     @Operation(summary = "设置用户头像")
     @PostMapping("/profile/avatar")
-    public Result<Void> uploadAvatar(@RequestBody UserDTO userDTO) {
-        userService.uploadAvatar(userDTO.getAvatar(), SecurityUtils.getCurrentUserId());
+    public Result<Void> uploadAvatar(@RequestBody UploadAvatarRequest request) {
+        userService.uploadAvatar(request.getAvatar(), SecurityUtils.getCurrentUserId());
         return success("头像设置成功");
     }
 
     /**
      * 修改用户密码
-     * @param updatePasswordDto
+     * @param request
      * @return 是否成功
      */
     @Operation(summary = "修改用户密码")
     @PutMapping("/profile/password")
     @Log(title = "修改用户密码")
     public Result<Void> updatePassword(
-            @Parameter(description = "修改密码参数") @Validated @RequestBody UpdatePasswordDto updatePasswordDto) {
+            @Parameter(description = "修改密码参数") @Validated @RequestBody UpdatePasswordRequest request) {
         // 用户id为当前用户id
-        updatePasswordDto.setUserId(SecurityUtils.getCurrentUserId());
-        userService.updatePassword(updatePasswordDto);
+        request.setUserId(SecurityUtils.getCurrentUserId());
+        userService.updatePassword(request);
         return success("密码修改成功");
     }
 
@@ -84,9 +83,9 @@ public class UserController extends BaseController {
     @PutMapping("/profile")
     @Log(title = "用户修改个人信息")
     public Result<Boolean> updateProfile(
-            @Parameter(description = "用户个人信息") @RequestBody UserDTO userDTO) {
-        userDTO.setId(SecurityUtils.getCurrentUserId());
-        userService.updateUser(userDTO);
+            @Parameter(description = "用户个人信息") @RequestBody UpdateProfileRequest request) {
+        request.setId(SecurityUtils.getCurrentUserId());
+        userService.updateUser(request);
         return success();
     }
 
@@ -127,8 +126,8 @@ public class UserController extends BaseController {
     @PostMapping("/save")
     @Log(title = "添加用户")
     public Result<Void> save(
-            @Parameter(description = "用户信息") @Validated @RequestBody UserDTO userDTO) {
-        userService.saveUser(userDTO);
+            @Parameter(description = "用户信息") @Validated @RequestBody SaveUserRequest request) {
+        userService.saveUser(request);
         return success("用户添加成功");
     }
 
@@ -191,7 +190,7 @@ public class UserController extends BaseController {
 
     /**
      * 更换邮箱
-     * @param updateEmailDTO 更换邮箱参数
+     * @param request 更换邮箱参数
      * @return 是否成功
      */
     @Operation(summary = "更换邮箱")
@@ -199,12 +198,12 @@ public class UserController extends BaseController {
     @Log(title = "更换邮箱")
     @VerifyCode(type = VerificationCodeType.EMAIL, accountField = "newEmail", codeField = "code")
     public Result<Void> updateEmail(
-            @Parameter(description = "更换邮箱参数") @Validated @RequestBody UpdateEmailDTO updateEmailDTO) {
+            @Parameter(description = "更换邮箱参数") @Validated @RequestBody UpdateEmailRequest request) {
         // 设置当前用户ID
-        updateEmailDTO.setUserId(SecurityUtils.getCurrentUserId());
+        request.setUserId(SecurityUtils.getCurrentUserId());
         
         // 更新邮箱
-        userService.updateEmail(updateEmailDTO);
+        userService.updateEmail(request);
 
         return success("邮箱更新成功");
     }
