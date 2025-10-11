@@ -68,11 +68,12 @@ public class UserController extends BaseController {
     @Operation(summary = "修改用户密码")
     @PutMapping("/profile/password")
     @Log(title = "修改用户密码")
-    public Result<Boolean> updatePassword(
+    public Result<Void> updatePassword(
             @Parameter(description = "修改密码参数") @Validated @RequestBody UpdatePasswordDto updatePasswordDto) {
         // 用户id为当前用户id
         updatePasswordDto.setUserId(SecurityUtils.getCurrentUserId());
-        return success("密码修改成功",userService.updatePassword(updatePasswordDto));
+        userService.updatePassword(updatePasswordDto);
+        return success("密码修改成功");
     }
 
     /**
@@ -143,9 +144,10 @@ public class UserController extends BaseController {
     @Operation(summary = "删除用户")
     @DeleteMapping("/remove/{id}")
     @Log(title = "删除用户")
-    public Result<Boolean> delete(
+    public Result<Void> delete(
             @Parameter(description = "用户ID") @PathVariable Long id) {
-        return success(userService.deleteUser(id));
+        userService.deleteUser(id);
+        return success();
     }
 
     /**
@@ -155,14 +157,15 @@ public class UserController extends BaseController {
     @Operation(summary = "修改用户状态", description = "启用或禁用用户账号，需要管理员权限")
     @PutMapping("/status/{id}/{status}")
     @Log(title = "修改用户状态")
-    public Result<Boolean> updateStatus(
+    public Result<Void> updateStatus(
             @Parameter(description = "用户ID") @PathVariable Long id,
             @Parameter(
                 description = "状态", 
                 schema = @Schema(implementation = Status.class)
             ) 
             @PathVariable Status status) {
-        return success(String.format("用户%s成功", status.getDesc()),userService.updateStatus(id, status));
+        userService.updateStatus(id, status);
+        return success(String.format("用户%s成功", status.getDesc()));
     }
 
     @Operation(summary = "重置密码")
@@ -182,12 +185,8 @@ public class UserController extends BaseController {
     public Result<Void> assignRoles(
             @Parameter(description = "用户ID") @PathVariable Long id,
             @Parameter(description = "角色ID列表") @RequestBody List<Long> roleIds) {
-        boolean result = userService.assignRoles(id, roleIds);
-        if (result){
-            return success("角色分配成功");
-        }else {
-            return failure("角色分配失败");
-        }
+        userService.assignRoles(id, roleIds);
+        return success("角色分配成功");
     }
 
     /**
@@ -199,14 +198,14 @@ public class UserController extends BaseController {
     @PutMapping("/profile/email")
     @Log(title = "更换邮箱")
     @VerifyCode(type = VerificationCodeType.EMAIL, accountField = "newEmail", codeField = "code")
-    public Result<Boolean> updateEmail(
+    public Result<Void> updateEmail(
             @Parameter(description = "更换邮箱参数") @Validated @RequestBody UpdateEmailDTO updateEmailDTO) {
         // 设置当前用户ID
         updateEmailDTO.setUserId(SecurityUtils.getCurrentUserId());
         
         // 更新邮箱
-        boolean result = userService.updateEmail(updateEmailDTO);
-        
-        return success("邮箱更新成功", result);
+        userService.updateEmail(updateEmailDTO);
+
+        return success("邮箱更新成功");
     }
 } 
