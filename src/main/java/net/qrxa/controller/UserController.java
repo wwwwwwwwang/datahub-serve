@@ -126,19 +126,19 @@ public class UserController extends BaseController {
     @Operation(summary = "添加用户")
     @PostMapping("/save")
     @Log(title = "添加用户")
-    public Result<Boolean> save(
+    public Result<Void> save(
             @Parameter(description = "用户信息") @Validated @RequestBody UserDTO userDTO) {
         userService.saveUser(userDTO);
-        return success();
+        return success("用户添加成功");
     }
 
     @Operation(summary = "修改用户")
     @PutMapping("/update")
     @Log(title = "修改用户")
-    public Result<Boolean> update(
+    public Result<Void> update(
             @Parameter(description = "用户信息") @Validated @RequestBody User user) {
         userService.updateById(user);
-        return success();
+        return success("用户修改成功");
     }
 
     @Operation(summary = "删除用户")
@@ -147,7 +147,7 @@ public class UserController extends BaseController {
     public Result<Void> delete(
             @Parameter(description = "用户ID") @PathVariable Long id) {
         userService.deleteUser(id);
-        return success();
+        return success("用户删除成功");
     }
 
     /**
