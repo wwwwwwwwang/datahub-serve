@@ -1,7 +1,6 @@
 package net.qrxa.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -12,17 +11,15 @@ import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.mapper.DataFieldMapper;
 import net.qrxa.model.entity.DataField;
-import net.qrxa.model.entity.DataSetField;
 import net.qrxa.model.request.DataFieldCreateRequest;
 import net.qrxa.model.request.DataFieldQueryRequest;
 import net.qrxa.model.request.DataFieldUpdateRequest;
 import net.qrxa.service.DataFieldService;
-import net.qrxa.service.DataSetFieldService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * 数据字段服务实现类
@@ -34,8 +31,6 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class DataFieldServiceImpl extends BaseServiceImpl<DataFieldMapper, DataField> implements DataFieldService {
-
-    private final DataSetFieldService dataSetFieldService;
 
     /**
      * 创建数据字段
@@ -149,127 +144,4 @@ public class DataFieldServiceImpl extends BaseServiceImpl<DataFieldMapper, DataF
         log.info("删除数据字段成功: {}", dataField.getName());
     }
 
-    /**
-     * 根据数据集ID获取字段列表（融合字段配置）
-     * 通过DataSetField关联查询，优先使用字段配置，如果字段配置没有配置则使用字段默认配置
-     *
-     * @param dataSetId 数据集ID，用于查询关联的字段信息
-     * @return List<DataField> 包含字段详细信息的列表，按字段配置排序顺序返回
-     */
-    @Override
-    public List<DataField> getByDataSetId(Long dataSetId) {
-        // 先查询数据集字段获取字段ID列表
-        List<DataSetField> templates = dataSetFieldService.list(
-                Wrappers.lambdaQuery(DataSetField.class)
-                        .eq(DataSetField::getDataSetId, dataSetId)
-                        .orderByAsc(DataSetField::getSort)
-        );
-
-        if (CollUtil.isEmpty(templates)) {
-            return new ArrayList<>();
-        }
-
-        // 提取字段ID列表
-        List<Long> fieldIds = templates.stream()
-                .map(DataSetField::getFieldId)
-                .collect(Collectors.toList());
-
-        // 查询字段信息
-        List<DataField> fields = this.listByIds(fieldIds);
-        Map<Long, DataField> fieldMap = fields.stream()
-                .collect(Collectors.toMap(DataField::getId, field -> field));
-
-        // 直接构建字段列表（按字段配置排序），优先使用字段配置覆盖字段默认值
-        return templates.stream()
-                .filter(template -> fieldMap.containsKey(template.getFieldId()))
-                .map(template -> {
-                    DataField field = fieldMap.get(template.getFieldId());
-
-                    // 优先使用字段配置覆盖字段默认配置
-                    if (Objects.nonNull(template.getRequired())) {
-                        field.setRequired(template.getRequired());
-                    }
-                    if (Objects.nonNull(template.getSort())) {
-                        field.setSort(template.getSort());
-                    }
-                    if (Objects.nonNull(template.getDefaultValue())) {
-                        field.setDefaultValue(template.getDefaultValue());
-                    }
-
-                    return field;
-                })
-                .collect(Collectors.toList());
-    }
-
-    /**
-     * 批量根据数据集ID获取字段列表（融合字段配置）
-     * 通过DataSetField关联查询
-     *
-     * @param dataSetIds 数据集ID列表
-     * @return 数据集ID到融合了字段配置的字段列表的映射
-     */
-    @Override
-    public Map<Long, List<DataField>> getByDataSetIds(List<Long> dataSetIds) {
-        if (CollUtil.isEmpty(dataSetIds)) {
-            return new HashMap<>();
-        }
-
-        // 先查询所有相关的数据集字段
-        List<DataSetField> allTemplates = dataSetFieldService.list(
-                Wrappers.lambdaQuery(DataSetField.class)
-                        .in(DataSetField::getDataSetId, dataSetIds)
-                        .orderByAsc(DataSetField::getDataSetId)
-                        .orderByAsc(DataSetField::getSort)
-        );
-
-        if (CollUtil.isEmpty(allTemplates)) {
-            // 为所有数据集设置空列表
-            Map<Long, List<DataField>> emptyResult = new HashMap<>();
-            for (Long dataSetId : dataSetIds) {
-                emptyResult.put(dataSetId, new ArrayList<>());
-            }
-            return emptyResult;
-        }
-
-        // 提取所有字段ID
-        List<Long> fieldIds = allTemplates.stream()
-                .map(DataSetField::getFieldId)
-                .distinct()
-                .collect(Collectors.toList());
-
-        // 查询所有字段信息
-        List<DataField> allFields = this.listByIds(fieldIds);
-        Map<Long, DataField> fieldMap = allFields.stream()
-                .collect(Collectors.toMap(DataField::getId, field -> field));
-
-        // 直接构建字段列表并按数据集ID分组，优先使用字段配置覆盖字段默认值
-        Map<Long, List<DataField>> result = allTemplates.stream()
-                .filter(template -> fieldMap.containsKey(template.getFieldId()))
-                .collect(Collectors.groupingBy(
-                        DataSetField::getDataSetId,
-                        Collectors.mapping(template -> {
-                            DataField field = fieldMap.get(template.getFieldId());
-
-                            // 优先使用字段配置覆盖字段默认配置
-                            if (Objects.nonNull(template.getRequired())) {
-                                field.setRequired(template.getRequired());
-                            }
-                            if (Objects.nonNull(template.getSort())) {
-                                field.setSort(template.getSort());
-                            }
-                            if (Objects.nonNull(template.getDefaultValue())) {
-                                field.setDefaultValue(template.getDefaultValue());
-                            }
-
-                            return field;
-                        }, Collectors.toList())
-                ));
-
-        // 为没有字段的数据集设置空列表
-        for (Long dataSetId : dataSetIds) {
-            result.putIfAbsent(dataSetId, new ArrayList<>());
-        }
-
-        return result;
-    }
 }

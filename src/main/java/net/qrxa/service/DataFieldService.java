@@ -8,7 +8,6 @@ import net.qrxa.model.request.DataFieldQueryRequest;
 import net.qrxa.model.request.DataFieldUpdateRequest;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * 数据字段服务接口
@@ -72,21 +71,4 @@ public interface DataFieldService extends BaseService<DataField> {
      */
     void deleteDataField(Long id);
 
-    /**
-     * 根据数据集ID获取字段列表（融合字段配置）
-     * 通过DataSetField关联查询，优先使用字段配置覆盖字段默认配置
-     *
-     * @param dataSetId 数据集ID
-     * @return 融合了字段配置的字段列表
-     */
-    List<DataField> getByDataSetId(Long dataSetId);
-
-    /**
-     * 批量根据数据集ID获取字段列表（融合字段配置）
-     * 通过DataSetField关联查询，优先使用字段配置覆盖字段默认配置
-     *
-     * @param dataSetIds 数据集ID列表
-     * @return 数据集ID到融合了字段配置的字段列表的映射
-     */
-    Map<Long, List<DataField>> getByDataSetIds(List<Long> dataSetIds);
 }

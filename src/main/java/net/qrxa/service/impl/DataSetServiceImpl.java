@@ -17,8 +17,8 @@ import net.qrxa.model.entity.DataSet;
 import net.qrxa.model.request.DataSetCreateRequest;
 import net.qrxa.model.request.DataSetQueryRequest;
 import net.qrxa.model.request.DataSetUpdateRequest;
-import net.qrxa.service.DataFieldService;
 import net.qrxa.service.DataItemService;
+import net.qrxa.service.DataSetFieldService;
 import net.qrxa.service.DataSetService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
 public class DataSetServiceImpl extends BaseServiceImpl<DataSetMapper, DataSet> implements DataSetService {
 
     private final DataItemService dataItemService;
-    private final DataFieldService dataFieldService;
+    private final DataSetFieldService dataSetFieldService;
 
     /**
      * 创建数据集
@@ -100,7 +100,7 @@ public class DataSetServiceImpl extends BaseServiceImpl<DataSetMapper, DataSet> 
         dto.setItemCount(itemCount);
 
         // 获取字段列表（融合字段配置）
-        List<DataField> fields = dataFieldService.getByDataSetId(id);
+        List<DataField> fields = dataSetFieldService.getByDataSetId(id);
         dto.setFields(fields);
 
         return dto;
@@ -172,7 +172,7 @@ public class DataSetServiceImpl extends BaseServiceImpl<DataSetMapper, DataSet> 
         Map<Long, Long> itemCountMap = dataItemService.countByDataSetIds(dataSetIds);
 
         // 批量查询字段列表（融合字段配置）
-        Map<Long, List<DataField>> fieldsMap = dataFieldService.getByDataSetIds(dataSetIds);
+        Map<Long, List<DataField>> fieldsMap = dataSetFieldService.getByDataSetIds(dataSetIds);
 
         // 转换为DTO并设置额外信息
         return dataSets.stream().map(dataSet -> {
