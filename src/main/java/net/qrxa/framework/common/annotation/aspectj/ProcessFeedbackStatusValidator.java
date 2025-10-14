@@ -5,6 +5,7 @@ import net.qrxa.model.enums.FeedbackStatus;
 
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
+import java.util.Objects;
 
 /**
  * 处理反馈状态验证器
@@ -23,7 +24,7 @@ public class ProcessFeedbackStatusValidator implements ConstraintValidator<Proce
     @Override
     public boolean isValid(FeedbackStatus value, ConstraintValidatorContext context) {
         // 如果值为空，由其他注解处理必填验证
-        if (value == null) {
+        if (Objects.isNull(value)) {
             return true;
         }
 

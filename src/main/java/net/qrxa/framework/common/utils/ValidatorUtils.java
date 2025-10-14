@@ -5,6 +5,7 @@ import net.qrxa.framework.common.exception.ServiceIllegalArgumentException;
 import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -30,7 +31,7 @@ public class ValidatorUtils {
      * @throws ServiceIllegalArgumentException 验证失败时抛出此异常
      */
     public static <T> void validate(T obj) {
-        if (obj == null) {
+        if (Objects.isNull(obj)) {
             throw new ServiceIllegalArgumentException("验证对象不能为空");
         }
         
@@ -52,7 +53,7 @@ public class ValidatorUtils {
      * @throws ServiceIllegalArgumentException 验证失败时抛出此异常
      */
     public static <T> void validate(T obj, Class<?>... groups) {
-        if (obj == null) {
+        if (Objects.isNull(obj)) {
             throw new ServiceIllegalArgumentException("验证对象不能为空");
         }
         
@@ -74,7 +75,7 @@ public class ValidatorUtils {
      * @throws ServiceIllegalArgumentException 验证失败时抛出此异常
      */
     public static <T> void validateProperty(T obj, String propertyName) {
-        if (obj == null) {
+        if (Objects.isNull(obj)) {
             throw new ServiceIllegalArgumentException("验证对象不能为空");
         }
         

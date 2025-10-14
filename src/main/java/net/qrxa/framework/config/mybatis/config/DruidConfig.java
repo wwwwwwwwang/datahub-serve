@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Configuration;
 
 import javax.servlet.*;
 import java.io.IOException;
+import java.util.Objects;
 
 /**
  * Druid配置类
@@ -30,7 +31,7 @@ public class DruidConfig {
         // 获取 web 监控页面的参数
         DruidStatProperties.StatViewServlet config = properties.getStatViewServlet();
         // 提取 common.js 的配置路径
-        String pattern = config.getUrlPattern() != null ? config.getUrlPattern() : "/druid/*";
+        String pattern = Objects.nonNull(config.getUrlPattern()) ? config.getUrlPattern() : "/druid/*";
         String commonJsPattern = pattern.replaceAll("\\*", "js/common.js");
         
         final String filePath = "support/http/resources/js/common.js";

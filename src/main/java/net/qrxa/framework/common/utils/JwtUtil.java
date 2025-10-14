@@ -5,18 +5,17 @@ import cn.hutool.jwt.JWT;
 import cn.hutool.jwt.JWTUtil;
 import cn.hutool.jwt.signers.JWTSigner;
 import cn.hutool.jwt.signers.JWTSignerUtil;
-import net.qrxa.framework.common.enums.ErrorCode;
-import net.qrxa.framework.common.exception.base.ServiceException;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.enums.ErrorCode;
 import net.qrxa.framework.common.exception.base.ServiceException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import javax.annotation.PostConstruct;
 
+import javax.annotation.PostConstruct;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * JWT工具类
@@ -139,7 +138,7 @@ public class JwtUtil {
 
             // 验证过期时间
             Date expiration = jwt.getPayload().getClaimsJson().getDate(EXPIRATION_KEY);
-            if (expiration == null || expiration.before(new Date())) {
+            if (Objects.isNull(expiration) || expiration.before(new Date())) {
                 log.warn("JWT令牌已过期: {}", token);
                 return false;
             }
@@ -203,7 +202,7 @@ public class JwtUtil {
     public boolean isRefreshToken(String token) {
         try {
             JWT jwt = JWTUtil.parseToken(token);
-            if (jwt == null) {
+            if (Objects.isNull(jwt)) {
                 return false;
             }
             String tokenType = jwt.getPayload().getClaimsJson().getStr(TOKEN_TYPE_KEY);
@@ -223,7 +222,7 @@ public class JwtUtil {
     public boolean isAccessToken(String token) {
         try {
             JWT jwt = JWTUtil.parseToken(token);
-            if (jwt == null) {
+            if (Objects.isNull(jwt)) {
                 return false;
             }
             String tokenType = jwt.getPayload().getClaimsJson().getStr(TOKEN_TYPE_KEY);

@@ -101,9 +101,9 @@ public class ResourceCacheService implements InitializingBean, ApplicationEventP
      */
     public Map<String, Set<String>> getResourceRoles() {
         // 首先检查本地版本号是否存在
-        if (localVersion == null) {
+        if (Objects.isNull(localVersion)) {
             synchronized (this) {
-                if (localVersion == null) {
+                if (Objects.isNull(localVersion)) {
                     localVersion = resourceVersion.getCurrentVersion();
                 }
             }
@@ -111,16 +111,16 @@ public class ResourceCacheService implements InitializingBean, ApplicationEventP
 
         // 获取缓存数据
         Cache cache = cacheManager.getCache(SystemConstants.RESOURCE_ROLES_KEY);
-        Map<String, Set<String>> resourceRoles = cache != null ? 
+        Map<String, Set<String>> resourceRoles = Objects.nonNull(cache) ? 
             cache.get(SystemConstants.RESOURCE_ROLES_KEY, Map.class) : null;
 
         // 如果缓存为空或版本不一致，重新加载
-        if (resourceRoles == null || !resourceVersion.isLatestVersion(localVersion)) {
+        if (Objects.isNull(resourceRoles) || !resourceVersion.isLatestVersion(localVersion)) {
             synchronized (this) {
                 // 双重检查
-                resourceRoles = cache != null ? 
+                resourceRoles = Objects.nonNull(cache) ? 
                     cache.get(SystemConstants.RESOURCE_ROLES_KEY, Map.class) : null;
-                if (resourceRoles == null || !resourceVersion.isLatestVersion(localVersion)) {
+                if (Objects.isNull(resourceRoles) || !resourceVersion.isLatestVersion(localVersion)) {
                     resourceRoles = loadResourceRoles();
                 }
             }
@@ -292,7 +292,7 @@ public class ResourceCacheService implements InitializingBean, ApplicationEventP
      */
     private void updateCache(Map<String, Set<String>> resourceRoles) {
         Cache cache = cacheManager.getCache(SystemConstants.RESOURCE_ROLES_KEY);
-        if (cache != null) {
+        if (Objects.nonNull(cache)) {
             cache.clear();
             cache.put(SystemConstants.RESOURCE_ROLES_KEY, resourceRoles);
             localVersion = resourceVersion.updateVersion();

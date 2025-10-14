@@ -1,5 +1,6 @@
 package net.qrxa.framework.config.jackson;
 
+import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
@@ -47,7 +48,7 @@ public class FlexibleLocalDateTimeDeserializer extends JsonDeserializer<LocalDat
     public LocalDateTime deserialize(JsonParser parser, DeserializationContext context) throws IOException {
         String dateTimeString = parser.getText();
 
-        if (dateTimeString == null || dateTimeString.trim().isEmpty()) {
+        if (StrUtil.isBlank(dateTimeString)) {
             return null;
         }
 

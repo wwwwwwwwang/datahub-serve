@@ -13,10 +13,10 @@ import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.enums.ErrorCode;
 import net.qrxa.framework.common.exception.UploadFileException;
 import net.qrxa.framework.common.exception.base.ServiceException;
-import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.common.storage.properties.FileProperties;
 import net.qrxa.framework.common.storage.properties.StorageProperties;
 import net.qrxa.framework.common.storage.service.FileStorage;
+import net.qrxa.framework.common.utils.ServiceAssert;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -27,6 +27,7 @@ import java.nio.file.Files;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -145,10 +146,10 @@ public class LocalFileStorage implements FileStorage {
 
         // 如果配置中设置了覆盖全局配置
         if (properties.getCover()) {
-            if (fileMinSize == null) {
+            if (Objects.isNull(fileMinSize)) {
                 fileMinSize = storageProperties.getFileMinSize();
             }
-            if (fileMaxSize == null) {
+            if (Objects.isNull(fileMaxSize)) {
                 fileMaxSize = storageProperties.getFileMaxSize();
             }
         }
@@ -281,12 +282,12 @@ public class LocalFileStorage implements FileStorage {
      */
     private void validateFileSize(Long fileSize, Long minSize, Long maxSize) {
         // 检查文件最小大小
-        if (minSize != null && minSize != 0) {
+        if (Objects.nonNull(minSize) && minSize != 0) {
             ServiceAssert.state(fileSize >= minSize * 1024L * 1024L, "上传文件不符合文件最小限制");
         }
 
         // 检查文件最大大小
-        if (maxSize != null && maxSize != 0) {
+        if (Objects.nonNull(maxSize) && maxSize != 0) {
             ServiceAssert.state(fileSize <= maxSize * 1024L * 1024L, "上传文件不符合文件最大限制");
         }
     }

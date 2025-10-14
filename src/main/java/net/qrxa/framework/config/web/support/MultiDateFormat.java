@@ -5,9 +5,9 @@ import java.text.FieldPosition;
 import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 支持多种日期格式的DateFormat实现类
@@ -25,7 +25,7 @@ public class MultiDateFormat extends DateFormat {
      */
     public MultiDateFormat(String... formats) {
         // 如果未提供格式或格式为空，则使用默认的日期格式
-        if (formats == null || formats.length == 0) {
+        if (Objects.isNull(formats) || formats.length == 0) {
             // 使用 DateFormatConstants 中定义的支持格式
             for (String format : DateFormatConstants.SUPPORTED_DATE_PATTERNS) {
                 dateFormats.add(new SimpleDateFormat(format));
@@ -52,7 +52,7 @@ public class MultiDateFormat extends DateFormat {
             try{
                 String res;
                 // 如果格式化成功，则将结果追加到toAppendTo中并返回
-                if ((res = dateFormat.format(date)) != null) {
+                if (Objects.nonNull((res = dateFormat.format(date)))) {
                     toAppendTo.append(res);
                     return toAppendTo;
                 }
@@ -75,7 +75,7 @@ public class MultiDateFormat extends DateFormat {
         Date res = null;
         // 遍历每个日期格式，尝试解析日期字符串
         for (final DateFormat dateFormat : dateFormats) {
-            if ((res = dateFormat.parse(source, pos)) != null) {
+            if (Objects.nonNull((res = dateFormat.parse(source, pos)))) {
                 // 如果解析成功，则返回解析后的日期对象
                 return res;
             }

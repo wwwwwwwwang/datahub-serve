@@ -1,13 +1,13 @@
 package net.qrxa.framework.config.web.protocol;
 
 import cn.hutool.core.util.StrUtil;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
 import net.qrxa.framework.common.enums.BaseErrorStatus;
 import net.qrxa.framework.common.enums.ErrorCode;
-import io.swagger.v3.oas.annotations.media.Schema;
-
-import lombok.Data;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 /**
  * 统一API返回结果封装类
@@ -211,6 +211,6 @@ public class Result<T> implements Serializable {
      */
     @Schema(description = "是否成功")
     public Boolean isSuccess() {
-        return this.code != null && this.code.equals(ErrorCode.SUCCESS.code());
+        return Objects.nonNull(this.code) && this.code.equals(ErrorCode.SUCCESS.code());
     }
 }

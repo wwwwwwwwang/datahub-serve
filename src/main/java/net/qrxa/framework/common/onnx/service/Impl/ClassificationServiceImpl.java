@@ -102,7 +102,7 @@ public class ClassificationServiceImpl implements ClassificationService {
         });
         sessionCache.clear();
 
-        if (ortEnvironment != null) {
+        if (Objects.nonNull(ortEnvironment)) {
             try {
                 ortEnvironment.close();
             } catch (Exception e) {
@@ -240,7 +240,7 @@ public class ClassificationServiceImpl implements ClassificationService {
      * 安全释放资源的工具方法
      */
     private void safeRelease(AutoCloseable resource) {
-        if (resource != null) {
+        if (Objects.nonNull(resource)) {
             try {
                 resource.close();
             } catch (Exception e) {
@@ -250,7 +250,7 @@ public class ClassificationServiceImpl implements ClassificationService {
     }
 
     private void safeRelease(Mat mat) {
-        if (mat != null && !mat.isNull()) {
+        if (Objects.nonNull(mat) && !mat.isNull()) {
             try {
                 mat.release();
             } catch (Exception e) {
@@ -260,7 +260,7 @@ public class ClassificationServiceImpl implements ClassificationService {
     }
 
     private void safeRelease(FloatIndexer indexer) {
-        if (indexer != null) {
+        if (Objects.nonNull(indexer)) {
             try {
                 indexer.release();
             } catch (Exception e) {
@@ -287,7 +287,7 @@ public class ClassificationServiceImpl implements ClassificationService {
 
             // 1. 读取图片
             originalImg = opencv_imgcodecs.imread(imagePath);
-            if (originalImg == null || originalImg.empty()) {
+            if (Objects.isNull(originalImg) || originalImg.empty()) {
                 throw new ServiceException("读取图片失败: " + imagePath);
             }
 

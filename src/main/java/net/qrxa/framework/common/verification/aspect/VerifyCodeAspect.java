@@ -1,5 +1,6 @@
 package net.qrxa.framework.common.verification.aspect;
 
+import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.exception.base.ServiceException;
@@ -12,6 +13,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.springframework.stereotype.Component;
 
 import java.lang.reflect.Field;
+import java.util.Objects;
 
 /**
  * 验证码校验切面
@@ -48,10 +50,10 @@ public class VerifyCodeAspect {
             String code = extractFieldValue(args, verifyCode.codeField());
 
             // 验证参数
-            if (account == null || account.trim().isEmpty()) {
+            if (StrUtil.isBlank(account)) {
                 throw new ServiceException("账号不能为空");
             }
-            if (code == null || code.trim().isEmpty()) {
+            if (StrUtil.isBlank(code)) {
                 throw new ServiceException("验证码不能为空");
             }
 
@@ -120,14 +122,14 @@ public class VerifyCodeAspect {
      */
     private String extractFieldValue(Object[] args, String fieldName) {
         for (Object arg : args) {
-            if (arg != null) {
+            if (Objects.nonNull(arg)) {
                 try {
                     // 尝试获取字段
                     Field field = findField(arg.getClass(), fieldName);
-                    if (field != null) {
+                    if (Objects.nonNull(field)) {
                         field.setAccessible(true);
                         Object value = field.get(arg);
-                        return value != null ? value.toString() : null;
+                        return Objects.nonNull(value) ? value.toString() : null;
                     }
                 } catch (Exception e) {
                     log.debug("无法从对象 {} 中提取字段 {}：{}", arg.getClass().getSimpleName(), fieldName, e.getMessage());
@@ -146,7 +148,7 @@ public class VerifyCodeAspect {
      */
     private Field findField(Class<?> clazz, String fieldName) {
         Class<?> currentClass = clazz;
-        while (currentClass != null && currentClass != Object.class) {
+        while (Objects.nonNull(currentClass) && currentClass != Object.class) {
             try {
                 return currentClass.getDeclaredField(fieldName);
             } catch (NoSuchFieldException e) {

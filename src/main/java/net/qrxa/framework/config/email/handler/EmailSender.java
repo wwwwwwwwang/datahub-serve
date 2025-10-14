@@ -1,5 +1,6 @@
 package net.qrxa.framework.config.email.handler;
 
+import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.enums.ErrorCode;
@@ -20,6 +21,7 @@ import javax.mail.internet.MimeMessage;
 import java.io.IOException;
 import java.util.Base64;
 import java.util.Date;
+import java.util.Objects;
 
 /**
  * 邮件服务实现类
@@ -73,7 +75,7 @@ public class EmailSender {
      */
     public void sendVerificationCodeSync(String to, String code, SendResetCodeAction action) {
         // 提前获取操作描述，避免重复定义
-        String actionDesc = action != null ? action.getDesc() + "验证码" : "验证码";
+        String actionDesc = Objects.nonNull(action) ? action.getDesc() + "验证码" : "验证码";
 
         try {
             // 执行邮件发送
@@ -162,7 +164,7 @@ public class EmailSender {
         context.setVariable("logo", logoBase64);
 
         // 根据不同类型设置不同的标题和内容
-        if (action != null) {
+        if (Objects.nonNull(action)) {
             switch (action) {
                 case REGISTER:
                     context.setVariable("title", "注册验证");
@@ -218,7 +220,7 @@ public class EmailSender {
         if (e instanceof org.springframework.mail.MailSendException) {
             String errorMsg = e.getMessage();
             // 检查是否包含特定的SMTP错误信息
-            if (errorMsg != null && (
+            if (StrUtil.isNotBlank(errorMsg) && (
                 errorMsg.contains("non-existent account") ||
                 errorMsg.contains("550") && errorMsg.contains("recipient") ||
                 errorMsg.contains("550") && errorMsg.contains("mailbox")

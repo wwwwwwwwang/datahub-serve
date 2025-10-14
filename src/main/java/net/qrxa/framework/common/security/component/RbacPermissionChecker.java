@@ -12,6 +12,7 @@ import org.springframework.util.AntPathMatcher;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 @Slf4j
@@ -45,7 +46,7 @@ public class RbacPermissionChecker {
         Map<String, Set<String>> resourceRoles = resourceCacheService.getResourceRoles();
         
         // 如果获取不到权限配置，记录错误并拒绝访问
-        if (resourceRoles == null || resourceRoles.isEmpty()) {
+        if (Objects.isNull(resourceRoles) || resourceRoles.isEmpty()) {
             log.error("无法获取权限配置");
             return false;
         }
@@ -83,7 +84,7 @@ public class RbacPermissionChecker {
             authentication.getAuthorities());
 
         // 如果没有找到匹配的权限配置，拒绝访问
-        if (requiredRoles == null || requiredRoles.isEmpty()) {
+        if (Objects.isNull(requiredRoles) || requiredRoles.isEmpty()) {
             log.warn("请求 {}:{} 未配置权限", requestMethod, requestPath);
             return false;
         }

@@ -1,5 +1,6 @@
 package net.qrxa.framework.common.utils;
 
+import cn.hutool.core.util.StrUtil;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.servlet.http.HttpServletRequest;
@@ -38,29 +39,29 @@ public class IpUtils
      */
     public static String getIpAddr(HttpServletRequest request)
     {
-        if (request == null)
+        if (Objects.isNull(request))
         {
             return "unknown";
         }
         String ip = request.getHeader("x-forwarded-for");
-        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip))
+        if (StrUtil.isBlank(ip) || "unknown".equalsIgnoreCase(ip))
         {
             ip = request.getHeader("Proxy-Client-IP");
         }
-        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip))
+        if (StrUtil.isBlank(ip) || "unknown".equalsIgnoreCase(ip))
         {
             ip = request.getHeader("X-Forwarded-For");
         }
-        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip))
+        if (StrUtil.isBlank(ip) || "unknown".equalsIgnoreCase(ip))
         {
             ip = request.getHeader("WL-Proxy-Client-IP");
         }
-        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip))
+        if (StrUtil.isBlank(ip) || "unknown".equalsIgnoreCase(ip))
         {
             ip = request.getHeader("X-Real-IP");
         }
 
-        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip))
+        if (StrUtil.isBlank(ip) || "unknown".equalsIgnoreCase(ip))
         {
             ip = request.getRemoteAddr();
         }
@@ -254,7 +255,7 @@ public class IpUtils
     public static String getMultistageReverseProxyIp(String ip)
     {
         // 多级反向代理检测
-        if (ip != null && ip.indexOf(",") > 0)
+        if (Objects.nonNull(ip) && ip.indexOf(",") > 0)
         {
             final String[] ips = ip.trim().split(",");
             for (String subIp : ips)

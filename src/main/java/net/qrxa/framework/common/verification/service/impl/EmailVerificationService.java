@@ -75,7 +75,7 @@ public class EmailVerificationService implements VerificationService, CodeSendin
         String key = generateKey(account);
         String savedCode = redisCache.getCacheObject(key);
 
-        return savedCode != null && Objects.equals(savedCode, code);
+        return Objects.nonNull(savedCode) && Objects.equals(savedCode, code);
     }
 
     @Override

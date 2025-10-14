@@ -3,11 +3,12 @@ package net.qrxa.framework.config.mybatis.handler;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.constants.SystemConstants;
-import net.qrxa.framework.config.mybatis.constant.BaseEntityConstant;
 import net.qrxa.framework.common.security.utils.SecurityUtils;
+import net.qrxa.framework.config.mybatis.constant.BaseEntityConstant;
 import org.apache.ibatis.reflection.MetaObject;
 
 import java.util.Date;
+import java.util.Objects;
 
 /**
  * MyBatis-Plus自动填充处理器
@@ -93,7 +94,7 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
     private Long getCurrentUserId() {
         try {
             Long userId = SecurityUtils.getCurrentUserId();
-            if (userId == null) {
+            if (Objects.isNull(userId)) {
                 log.warn("获取当前用户ID为空，使用系统用户ID");
                 return SystemConstants.SYSTEM_USER_ID;
             }

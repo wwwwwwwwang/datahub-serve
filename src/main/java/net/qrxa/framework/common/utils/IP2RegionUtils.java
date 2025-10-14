@@ -8,6 +8,7 @@ import org.springframework.util.FileCopyUtils;
 
 import javax.annotation.PostConstruct;
 import java.io.InputStream;
+import java.util.Objects;
 
 @Slf4j
 @Component
@@ -37,7 +38,7 @@ public class IP2RegionUtils {
      */
     public static String parseIp(String ip) {
         try {
-            if (searcher == null) {
+            if (Objects.isNull(searcher)) {
                 return "";
             }
             // IPv6本地回环地址处理

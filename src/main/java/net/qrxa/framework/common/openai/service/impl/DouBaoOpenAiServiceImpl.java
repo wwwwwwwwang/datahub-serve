@@ -20,6 +20,7 @@ import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -55,11 +56,11 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
             this.dispatcher = new Dispatcher();
 
             // 根据业务需求配置调度器参数
-            int maxRequests = properties.getDispatcher() != null && properties.getDispatcher().getMaxRequests() > 0
+            int maxRequests = Objects.nonNull(properties.getDispatcher()) && properties.getDispatcher().getMaxRequests() > 0
                     ? properties.getDispatcher().getMaxRequests()
                     : 64; // 默认全局最大64个并发请求
 
-            int maxRequestsPerHost = properties.getDispatcher() != null && properties.getDispatcher().getMaxRequestsPerHost() > 0
+            int maxRequestsPerHost = Objects.nonNull(properties.getDispatcher()) && properties.getDispatcher().getMaxRequestsPerHost() > 0
                     ? properties.getDispatcher().getMaxRequestsPerHost()
                     : 5;  // 默认每个主机最大5个并发请求
 
@@ -111,7 +112,7 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
                     .getChoices()
                     .forEach(choice -> {
                         Object contentObj = choice.getMessage().getContent();
-                        if (contentObj != null) {
+                        if (Objects.nonNull(contentObj)) {
                             String content = contentObj.toString();
                             if (StringUtils.hasText(content)) {
                                 result.append(content);
@@ -136,7 +137,7 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
      * @param message 待验证的消息
      */
     private void validateMessage(Message message) {
-        if (message == null) {
+        if (Objects.isNull(message)) {
             throw new ServiceException("消息不能为空");
         }
 
@@ -249,7 +250,7 @@ public class DouBaoOpenAiServiceImpl implements OpenAiService {
     @PreDestroy
     public void destroy() {
         try {
-            if (arkService != null) {
+            if (Objects.nonNull(arkService)) {
                 arkService.shutdownExecutor();
                 log.info("豆包大模型服务资源释放成功");
             }

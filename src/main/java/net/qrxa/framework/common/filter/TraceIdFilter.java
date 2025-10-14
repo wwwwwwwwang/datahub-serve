@@ -15,6 +15,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -46,7 +47,7 @@ public class TraceIdFilter extends OncePerRequestFilter {
             LoginUser user = null;
             try {
                 Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-                if (authentication != null && authentication.getPrincipal() instanceof LoginUser) {
+                if (Objects.nonNull(authentication) && authentication.getPrincipal() instanceof LoginUser) {
                     user = (LoginUser) authentication.getPrincipal();
                 }
             } catch (Exception e) {
@@ -54,8 +55,8 @@ public class TraceIdFilter extends OncePerRequestFilter {
             }
 
             // 设置用户信息，使用安全的默认值
-            String username = user != null ? user.getUsername() : "anonymous";
-            String roles = user != null && user.getRoles() != null ?
+            String username = Objects.nonNull(user) ? user.getUsername() : "anonymous";
+            String roles = Objects.nonNull(user) && Objects.nonNull(user.getRoles()) ?
                     user.getRoles().stream().collect(Collectors.joining(",")) :
                          "-";
             

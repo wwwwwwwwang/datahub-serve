@@ -108,7 +108,7 @@ public class DetectionServiceImpl implements DetectionService {
         });
         sessionCache.clear();
 
-        if (ortEnvironment != null) {
+        if (Objects.nonNull(ortEnvironment)) {
             try {
                 ortEnvironment.close();
             } catch (Exception e) {
@@ -317,7 +317,7 @@ public class DetectionServiceImpl implements DetectionService {
      * 安全释放资源的工具方法
      */
     private void safeRelease(AutoCloseable resource) {
-        if (resource != null) {
+        if (Objects.nonNull(resource)) {
             try {
                 resource.close();
             } catch (Exception e) {
@@ -327,7 +327,7 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     private void safeRelease(Mat mat) {
-        if (mat != null && !mat.isNull()) {
+        if (Objects.nonNull(mat) && !mat.isNull()) {
             try {
                 mat.release();
             } catch (Exception e) {
@@ -337,7 +337,7 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     private void safeRelease(FloatIndexer indexer) {
-        if (indexer != null) {
+        if (Objects.nonNull(indexer)) {
             try {
                 indexer.release();
             } catch (Exception e) {
@@ -366,7 +366,7 @@ public class DetectionServiceImpl implements DetectionService {
 
             // 1. 读取图片
             originalImg = opencv_imgcodecs.imread(imagePath);
-            if (originalImg == null || originalImg.empty()) {
+            if (Objects.isNull(originalImg) || originalImg.empty()) {
                 throw new ServiceException("读取图片失败: " + imagePath);
             }
 
@@ -408,7 +408,7 @@ public class DetectionServiceImpl implements DetectionService {
                 drawDetections(originalImg, detections);
 
                 // 8. 保存结果
-                if (outputPath != null && !outputPath.trim().isEmpty()) {
+                if (Objects.nonNull(outputPath) && !outputPath.trim().isEmpty()) {
                     opencv_imgcodecs.imwrite(outputPath, originalImg);
                     log.info("检测完成，结果已保存到：{}", outputPath);
                 }

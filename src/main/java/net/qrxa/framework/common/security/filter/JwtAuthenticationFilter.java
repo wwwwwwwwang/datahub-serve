@@ -24,6 +24,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * JWT认证过滤器
@@ -97,7 +98,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 } catch (ExpiredJwtException e) {
                     log.warn("Token已过期");
                     // 清除过期的token
-                    if (username != null) {
+                    if (Objects.nonNull(username)) {
                         tokenUtil.removeToken(username, token);
                     }
                     sendErrorResponse(response, "Token已过期");
@@ -110,7 +111,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
             // 验证token
-            if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (Objects.nonNull(username) && Objects.isNull(SecurityContextHolder.getContext().getAuthentication())) {
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(

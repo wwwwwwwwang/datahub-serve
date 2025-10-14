@@ -1,15 +1,14 @@
 package net.qrxa.framework.config.web;
 
-import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.info.Info;
-import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Contact;
+import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.GroupedOpenApi;
-import org.springdoc.core.SpringDocConfigProperties;
 import org.springdoc.core.SpringDocConfiguration;
 import org.springdoc.core.customizers.OpenApiCustomiser;
 import org.springdoc.webmvc.ui.SwaggerConfig;
@@ -17,7 +16,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 
-import java.util.Map;
+import java.util.Objects;
 
 /**
  * Knife4j和OpenAPI配置类
@@ -94,11 +93,11 @@ public class Knife4jConfig {
             // 获取所有模型的schemas
             openApi.getComponents().getSchemas().forEach((key, schema) -> {
                 // 处理所有属性
-                if (schema.getProperties() != null) {
+                if (Objects.nonNull(schema.getProperties())) {
                     // 如果是Result类，特殊处理data字段
                     if (key.startsWith("Result")) {
                         Schema dataSchema = (Schema) schema.getProperties().get("data");
-                        if (dataSchema != null && dataSchema.get$ref() == null) {
+                        if (Objects.nonNull(dataSchema) && Objects.isNull(dataSchema.get$ref())) {
                             // 设置additionalProperties为true，允许显示动态属性
                             dataSchema.setAdditionalProperties(true);
                         }

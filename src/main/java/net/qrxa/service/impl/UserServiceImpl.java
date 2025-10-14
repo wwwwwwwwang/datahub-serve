@@ -580,7 +580,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
         // 检查新邮箱是否已被使用
         User existUser = getByEmail(request.getNewEmail());
         ServiceAssert.isTrue(
-                existUser == null || Objects.equals(existUser.getId(), request.getUserId()),
+                Objects.isNull(existUser) || Objects.equals(existUser.getId(), request.getUserId()),
             "该邮箱已被其他用户使用"
         );
         

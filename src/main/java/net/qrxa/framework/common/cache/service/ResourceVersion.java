@@ -1,9 +1,10 @@
 package net.qrxa.framework.common.cache.service;
 
-import net.qrxa.framework.common.utils.RedisCache;
 import lombok.RequiredArgsConstructor;
+import net.qrxa.framework.common.utils.RedisCache;
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -63,7 +64,7 @@ public class ResourceVersion {
      */
     public boolean isLatestVersion(String currentVersion) {
         String latestVersion = redisCache.getCacheObject(VERSION_KEY);
-        return currentVersion != null && currentVersion.equals(latestVersion);
+        return Objects.nonNull(currentVersion) && currentVersion.equals(latestVersion);
     }
     
     /**
@@ -103,7 +104,7 @@ public class ResourceVersion {
      */
     public String getCurrentVersion() {
         String version = redisCache.getCacheObject(VERSION_KEY);
-        if (version == null) {
+        if (Objects.isNull(version)) {
             version = updateVersion();
         }
         return version;

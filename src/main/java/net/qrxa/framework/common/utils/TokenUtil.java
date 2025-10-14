@@ -2,16 +2,17 @@ package net.qrxa.framework.common.utils;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import net.qrxa.framework.common.security.service.JwtBlacklistService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.Date;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import net.qrxa.framework.common.security.service.JwtBlacklistService;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * Token工具类
@@ -262,7 +263,7 @@ public class TokenUtil {
 
         // 获取用户所有刷新token
         Set<String> refreshTokens = redisTemplate.opsForSet().members(userRefreshTokensKey);
-        if (refreshTokens != null) {
+        if (Objects.nonNull(refreshTokens)) {
             // 删除所有刷新token
             refreshTokens.forEach(token -> redisTemplate.delete(REFRESH_TOKEN_KEY_PREFIX + token));
         }
@@ -363,7 +364,7 @@ public class TokenUtil {
         // 获取名为"authorization"的请求头
         String bearerToken = request.getHeader(AUTHORIZATION_HEADER);
         // 检查令牌是否以"Bearer "开头，并返回去掉前缀后的令牌
-        if (bearerToken != null && bearerToken.startsWith(BEARER_PREFIX)) {
+        if (Objects.nonNull(bearerToken) && bearerToken.startsWith(BEARER_PREFIX)) {
             return bearerToken.substring(BEARER_PREFIX.length());
         }
         return null;
@@ -385,7 +386,7 @@ public class TokenUtil {
             Date expiration = jwtUtil.getExpirationDateFromToken(token);
 
             // 将token加入黑名单
-            if (expiration != null) {
+            if (Objects.nonNull(expiration)) {
                 jwtBlacklistService.addToBlacklist(token, expiration);
                 log.info("Token已加入黑名单");
             }
@@ -410,7 +411,7 @@ public class TokenUtil {
      */
     public boolean invalidateToken(HttpServletRequest request, String username) {
         String token = getToken(request);
-        if (token != null) {
+        if (Objects.nonNull(token)) {
             return invalidateToken(token, username);
         }
         return false;
@@ -426,7 +427,7 @@ public class TokenUtil {
 
         // 获取用户所有token
         Set<String> tokens = redisTemplate.opsForSet().members(userTokensKey);
-        if (tokens != null) {
+        if (Objects.nonNull(tokens)) {
             // 删除所有token
             tokens.forEach(token -> redisTemplate.delete(TOKEN_KEY_PREFIX + token));
         }

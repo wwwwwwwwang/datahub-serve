@@ -156,7 +156,7 @@ public abstract class ServiceAssert {
      * @throws ServiceIllegalArgumentException 当对象不为null时抛出此异常
      */
     public static void isNull(@Nullable Object object, String message) {
-        if (object != null) {
+        if (Objects.nonNull(object)) {
             throw new ServiceIllegalArgumentException(message);
         }
     }
@@ -169,7 +169,7 @@ public abstract class ServiceAssert {
      * @throws ServiceIllegalArgumentException 当对象不为null时抛出此异常
      */
     public static void isNull(@Nullable Object object, Supplier<String> messageSupplier) {
-        if (object != null) {
+        if (Objects.nonNull(object)) {
             throw new ServiceIllegalArgumentException(nullSafeGet(messageSupplier));
         }
     }
@@ -183,7 +183,7 @@ public abstract class ServiceAssert {
      * @throws ServiceIllegalArgumentException 当对象为null时抛出此异常
      */
     public static void notNull(@Nullable Object object, String message) {
-        if (object == null) {
+        if (Objects.isNull(object)) {
             throw new ServiceIllegalArgumentException(message);
         }
     }
@@ -196,7 +196,7 @@ public abstract class ServiceAssert {
      * @throws ServiceIllegalArgumentException 当对象为null时抛出此异常
      */
     public static void notNull(@Nullable Object object, Supplier<String> messageSupplier) {
-        if (object == null) {
+        if (Objects.isNull(object)) {
             throw new ServiceIllegalArgumentException(nullSafeGet(messageSupplier));
         }
     }
@@ -336,9 +336,9 @@ public abstract class ServiceAssert {
      * @throws ServiceIllegalArgumentException 当数组包含null元素时抛出此异常
      */
     public static void noNullElements(@Nullable Object[] array, String message) {
-        if (array != null) {
+        if (Objects.nonNull(array)) {
             for (Object element : array) {
-                if (element == null) {
+                if (Objects.isNull(element)) {
                     throw new ServiceIllegalArgumentException(message);
                 }
             }
@@ -353,9 +353,9 @@ public abstract class ServiceAssert {
      * @throws ServiceIllegalArgumentException 当数组包含null元素时抛出此异常
      */
     public static void noNullElements(@Nullable Object[] array, Supplier<String> messageSupplier) {
-        if (array != null) {
+        if (Objects.nonNull(array)) {
             for (Object element : array) {
-                if (element == null) {
+                if (Objects.isNull(element)) {
                     throw new ServiceIllegalArgumentException(nullSafeGet(messageSupplier));
                 }
             }
@@ -468,7 +468,7 @@ public abstract class ServiceAssert {
      */
     public static void isAssignable(Class<?> superType, @Nullable Class<?> subType, String message) {
         notNull(superType, "Super type to check against must not be null");
-        if (subType == null || !superType.isAssignableFrom(subType)) {
+        if (Objects.isNull(subType) || !superType.isAssignableFrom(subType)) {
             assignableCheckFailed(superType, subType, message);
         }
     }
@@ -483,7 +483,7 @@ public abstract class ServiceAssert {
      */
     public static void isAssignable(Class<?> superType, @Nullable Class<?> subType, Supplier<String> messageSupplier) {
         notNull(superType, "Super type to check against must not be null");
-        if (subType == null || !superType.isAssignableFrom(subType)) {
+        if (Objects.isNull(subType) || !superType.isAssignableFrom(subType)) {
             assignableCheckFailed(superType, subType, nullSafeGet(messageSupplier));
         }
     }
@@ -505,7 +505,7 @@ public abstract class ServiceAssert {
      * 处理实例检查失败的情况
      */
     private static void instanceCheckFailed(Class<?> type, @Nullable Object obj, @Nullable String msg) {
-        String className = (obj != null ? obj.getClass().getName() : "null");
+        String className = (Objects.nonNull(obj) ? obj.getClass().getName() : "null");
         String result = "";
         boolean defaultMessage = true;
         if (StringUtils.hasLength(msg)) {
@@ -563,7 +563,7 @@ public abstract class ServiceAssert {
      */
     @Nullable
     private static String nullSafeGet(@Nullable Supplier<String> messageSupplier) {
-        return (messageSupplier != null ? messageSupplier.get() : null);
+        return (Objects.nonNull(messageSupplier) ? messageSupplier.get() : null);
     }
 
     // ==================== 业务特定断言方法 ====================
@@ -704,7 +704,7 @@ public abstract class ServiceAssert {
      * @param message 错误消息
      */
     public static void isValidEmail(String email, String message) {
-        if (email == null || !EMAIL_PATTERN.matcher(email).matches()) {
+        if (Objects.isNull(email) || !EMAIL_PATTERN.matcher(email).matches()) {
             throw new ServiceIllegalArgumentException(message);
         }
     }
@@ -716,7 +716,7 @@ public abstract class ServiceAssert {
      * @param message 错误消息
      */
     public static void isValidPhone(String phone, String message) {
-        if (phone == null || !PHONE_PATTERN.matcher(phone).matches()) {
+        if (Objects.isNull(phone) || !PHONE_PATTERN.matcher(phone).matches()) {
             throw new ServiceIllegalArgumentException(message);
         }
     }
@@ -729,7 +729,7 @@ public abstract class ServiceAssert {
      * @param message 错误消息
      */
     public static void isBefore(Date time, Date reference, String message) {
-        if (time == null || reference == null || !time.before(reference)) {
+        if (Objects.isNull(time) || Objects.isNull(reference) || !time.before(reference)) {
             throw new ServiceIllegalArgumentException(message);
         }
     }
@@ -742,7 +742,7 @@ public abstract class ServiceAssert {
      * @param message 错误消息
      */
     public static void isAfter(Date time, Date reference, String message) {
-        if (time == null || reference == null || !time.after(reference)) {
+        if (Objects.isNull(time) || Objects.isNull(reference) || !time.after(reference)) {
             throw new ServiceIllegalArgumentException(message);
         }
     }
@@ -755,7 +755,7 @@ public abstract class ServiceAssert {
      * @param message 错误消息
      */
     public static void isBefore(LocalDateTime time, LocalDateTime reference, String message) {
-        if (time == null || reference == null || !time.isBefore(reference)) {
+        if (Objects.isNull(time) || Objects.isNull(reference) || !time.isBefore(reference)) {
             throw new ServiceIllegalArgumentException(message);
         }
     }
@@ -768,7 +768,7 @@ public abstract class ServiceAssert {
      * @param message 错误消息
      */
     public static void isAfter(LocalDateTime time, LocalDateTime reference, String message) {
-        if (time == null || reference == null || !time.isAfter(reference)) {
+        if (Objects.isNull(time) || Objects.isNull(reference) || !time.isAfter(reference)) {
             throw new ServiceIllegalArgumentException(message);
         }
     }
@@ -782,7 +782,7 @@ public abstract class ServiceAssert {
      * @param message 错误消息
      */
     public static void hasSize(Collection<?> collection, int minSize, int maxSize, String message) {
-        if (collection == null || collection.size() < minSize || collection.size() > maxSize) {
+        if (Objects.isNull(collection) || collection.size() < minSize || collection.size() > maxSize) {
             throw new ServiceIllegalArgumentException(message);
         }
     }

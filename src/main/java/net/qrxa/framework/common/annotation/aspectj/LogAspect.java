@@ -33,6 +33,7 @@ import java.lang.reflect.Method;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -67,8 +68,8 @@ public class LogAspect {
     protected void handleLog(final JoinPoint joinPoint, Log controllerLog, final Exception e, Object jsonResult) {
         try {
             OperationLog operLog = new OperationLog();
-            operLog.setStatus(e != null ? OperationLogStatus.ERROR : OperationLogStatus.SUCCESS);
-            operLog.setErrorMsg(e != null ? StrUtil.sub(e.getMessage(), 0, 2000) : "");
+            operLog.setStatus(Objects.nonNull(e) ? OperationLogStatus.ERROR : OperationLogStatus.SUCCESS);
+            operLog.setErrorMsg(Objects.nonNull(e) ? StrUtil.sub(e.getMessage(), 0, 2000) : "");
             
             // 设置方法名称
             String className = joinPoint.getTarget().getClass().getName();
@@ -89,7 +90,7 @@ public class LogAspect {
             String roles = "未登录";
             try {
                 loginUser = SecurityUtils.getCurrentUser();
-                if (loginUser != null) {
+                if (Objects.nonNull(loginUser)) {
                     username = loginUser.getUsername();
                     roles = loginUser.getRoles().stream()
                             .collect(Collectors.joining(","));
@@ -148,7 +149,7 @@ public class LogAspect {
         // 找到PostMapping, PutMapping, DeleteMapping
         for (Annotation annotation : annotations) {
             BusinessType businessType = getBusinessType(annotation);
-            if (businessType != null){
+            if (Objects.nonNull(businessType)) {
                 operLog.setBusinessType(businessType);
                 break;
             }
@@ -160,7 +161,7 @@ public class LogAspect {
             setRequestValue(joinPoint, operLog);
         }
         // 是否需要保存response，参数和值
-        if (log.isSaveResponseData() && jsonResult != null) {
+        if (log.isSaveResponseData() && Objects.nonNull(jsonResult)) {
             operLog.setResponseResult(StrUtil.sub(JSONUtil.toJsonStr(jsonResult), 0, 2000));
         }
     }
@@ -215,7 +216,7 @@ public class LogAspect {
         if (HttpMethod.PUT.name().equals(requestMethod) || HttpMethod.POST.name().equals(requestMethod)) {
             // 获取请求体参数
             Object[] args = joinPoint.getArgs();
-            if (args != null && args.length > 0) {
+            if (Objects.nonNull(args) && args.length > 0) {
                 String bodyParams = argsArrayToString(args);
                 if (StrUtil.isNotEmpty(bodyParams)) {
                     if (params.length() > 0) {
@@ -231,7 +232,7 @@ public class LogAspect {
         if (!parameterMap.isEmpty()) {
             StringBuilder urlParams = new StringBuilder();
             parameterMap.forEach((key, values) -> {
-                if (values != null && values.length > 0) {
+                if (Objects.nonNull(values) && values.length > 0) {
                     urlParams.append(key).append("=");
                     if (values.length == 1) {
                         urlParams.append(values[0]);
@@ -260,13 +261,13 @@ public class LogAspect {
      * 参数拼装
      */
     private String argsArrayToString(Object[] paramsArray) {
-        if (paramsArray == null || paramsArray.length == 0) {
+        if (Objects.isNull(paramsArray) || paramsArray.length == 0) {
             return "";
         }
 
         StringBuilder params = new StringBuilder();
         for (Object param : paramsArray) {
-            if (param != null && !isFilterObject(param)) {
+            if (Objects.nonNull(param) && !isFilterObject(param)) {
                 try {
                     String jsonStr = JSONUtil.toJsonStr(param);
                     // 如果已经是JSON格式且不为空对象，直接添加

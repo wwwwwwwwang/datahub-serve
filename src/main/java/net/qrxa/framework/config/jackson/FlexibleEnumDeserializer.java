@@ -1,5 +1,6 @@
 package net.qrxa.framework.config.jackson;
 
+import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.BeanProperty;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -11,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.lang.reflect.Method;
+import java.util.Objects;
 
 /**
  * 灵活的枚举反序列化器
@@ -38,7 +40,7 @@ public class FlexibleEnumDeserializer extends StdScalarDeserializer<Enum<?>> imp
     @SuppressWarnings({"unchecked", "rawtypes"})
     public Enum<?> deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
         String value = p.getValueAsString();
-        if (value == null || value.isEmpty()) {
+        if (StrUtil.isBlank(value)) {
             return null;
         }
 
@@ -57,7 +59,7 @@ public class FlexibleEnumDeserializer extends StdScalarDeserializer<Enum<?>> imp
             int code = Integer.parseInt(value);
             // 查找getCode方法
             Method getCode = findMethod(enumClass, "getCode");
-            if (getCode != null) {
+            if (Objects.nonNull(getCode)) {
                 for (Enum<?> enumConstant : enumClass.getEnumConstants()) {
                     Object enumCode = getCode.invoke(enumConstant);
                     if (enumCode instanceof Number && ((Number) enumCode).intValue() == code) {
@@ -73,10 +75,10 @@ public class FlexibleEnumDeserializer extends StdScalarDeserializer<Enum<?>> imp
         // 3. 尝试通过description匹配
         try {
             Method getDescription = findMethod(enumClass, "getDescription");
-            if (getDescription != null) {
+            if (Objects.nonNull(getDescription)) {
                 for (Enum<?> enumConstant : enumClass.getEnumConstants()) {
                     Object description = getDescription.invoke(enumConstant);
-                    if (description != null && description.toString().equalsIgnoreCase(value)) {
+                    if (Objects.nonNull(description) && description.toString().equalsIgnoreCase(value)) {
                         log.debug("通过描述匹配成功: {} -> {}", value, enumConstant);
                         return enumConstant;
                     }

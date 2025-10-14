@@ -5,6 +5,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
+import java.util.Objects;
+
 /**
  * 安全工具类
  * 提供获取当前登录用户信息的工具方法
@@ -45,7 +47,7 @@ public class SecurityUtils {
      */
     public static LoginUser getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof LoginUser) {
+        if (Objects.nonNull(authentication) && authentication.getPrincipal() instanceof LoginUser) {
             return (LoginUser) authentication.getPrincipal();
         }
         throw new IllegalStateException("当前用户未登录");
@@ -58,7 +60,7 @@ public class SecurityUtils {
      */
     public static boolean isAdmin() {
         LoginUser user = getCurrentUser();
-        return user != null && user.getIsAdmin() != null && user.getIsAdmin();
+        return Objects.nonNull(user) && Objects.nonNull(user.getIsAdmin()) && user.getIsAdmin();
     }
 
     /**

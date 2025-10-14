@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -70,7 +71,7 @@ public class VerificationSecurityAspect {
 
         // 检查IP黑名单
         String clientIp = getClientIp();
-        if (clientIp != null) {
+        if (Objects.nonNull(clientIp)) {
             String ipKey = "blacklist:ip:" + clientIp;
             Boolean isIpBlacklisted = redisCache.getCacheObject(ipKey);
             ServiceAssert.isFalse(Boolean.TRUE.equals(isIpBlacklisted),
@@ -90,7 +91,7 @@ public class VerificationSecurityAspect {
         String accountKey = "rate_limit:account:" + account;
         Integer accountCount = redisCache.getCacheObject(accountKey);
 
-        if (accountCount == null) {
+        if (Objects.isNull(accountCount)) {
             // 第一次发送，设置计数为1，过期时间1小时
             redisCache.setCacheObject(accountKey, 1, 1, TimeUnit.HOURS);
         } else if (accountCount >= hourlyLimit) {
@@ -102,12 +103,12 @@ public class VerificationSecurityAspect {
 
         // 检查IP维度的频率限制（限制更宽松，防止同一IP下多用户受影响）
         String clientIp = getClientIp();
-        if (clientIp != null) {
+        if (Objects.nonNull(clientIp)) {
             String ipKey = "rate_limit:ip:" + clientIp;
             Integer ipCount = redisCache.getCacheObject(ipKey);
             int ipHourlyLimit = hourlyLimit * 5; // IP限制是账号限制的5倍
 
-            if (ipCount == null) {
+            if (Objects.isNull(ipCount)) {
                 redisCache.setCacheObject(ipKey, 1, 1, TimeUnit.HOURS);
             } else if (ipCount >= ipHourlyLimit) {
                 throw new ServiceException("该IP发送频率过高，请稍后再试");
@@ -125,7 +126,7 @@ public class VerificationSecurityAspect {
     private String getClientIp() {
         try {
             ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            if (attributes != null) {
+            if (Objects.nonNull(attributes)) {
                 return IpUtils.getIpAddr(attributes.getRequest());
             }
         } catch (Exception e) {

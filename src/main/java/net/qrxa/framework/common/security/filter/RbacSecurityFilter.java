@@ -1,7 +1,7 @@
 package net.qrxa.framework.common.security.filter;
 
-import net.qrxa.framework.common.security.component.RbacPermissionChecker;
 import lombok.RequiredArgsConstructor;
+import net.qrxa.framework.common.security.component.RbacPermissionChecker;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -12,6 +12,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Objects;
 
 /**
  * RBAC权限过滤器，用于检查用户是否具有访问请求资源的权限
@@ -41,7 +42,7 @@ public class RbacSecurityFilter extends OncePerRequestFilter {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         // 如果认证信息存在且用户已通过身份验证
-        if (authentication != null && authentication.isAuthenticated()) {
+        if (Objects.nonNull(authentication) && authentication.isAuthenticated()) {
             // 检查用户是否具有访问当前请求资源的权限
             boolean hasPermission = permissionChecker.hasPermission(request, authentication);
             // 如果没有权限，返回403错误码，并终止请求处理

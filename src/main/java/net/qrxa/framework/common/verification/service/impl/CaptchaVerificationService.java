@@ -16,6 +16,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.util.Base64;
+import java.util.Objects;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -52,7 +53,7 @@ public class CaptchaVerificationService implements VerificationService, CaptchaG
     
     @Override
     public boolean verifyCode(String account, String code, VerificationCodeType type) {
-        if (account == null || code == null) {
+        if (Objects.isNull(account) || Objects.isNull(code)) {
             return false;
         }
 
@@ -60,7 +61,7 @@ public class CaptchaVerificationService implements VerificationService, CaptchaG
         String key = SystemConstants.VerificationCode.CAPTCHA_PREFIX + account;
         String savedCode = redisCache.getCacheObject(key);
 
-        if (savedCode != null && savedCode.equalsIgnoreCase(code)) {
+        if (Objects.nonNull(savedCode) && savedCode.equalsIgnoreCase(code)) {
             // 验证成功后立即删除验证码
             redisCache.deleteObject(key);
             return true;
@@ -70,7 +71,7 @@ public class CaptchaVerificationService implements VerificationService, CaptchaG
     
     @Override
     public void removeCode(String account, VerificationCodeType type) {
-        if (account != null) {
+        if (Objects.nonNull(account)) {
             // 对于图形验证码，account参数是UUID
             String key = SystemConstants.VerificationCode.CAPTCHA_PREFIX + account;
             redisCache.deleteObject(key);
