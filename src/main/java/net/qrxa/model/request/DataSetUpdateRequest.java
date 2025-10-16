@@ -33,6 +33,7 @@ public class DataSetUpdateRequest {
     @Schema(description = "描述说明", example = "寄生虫相关数据的集合")
     private String description;
 
+    @NotNull(message = "状态不能为空")
     @Schema(description = "状态", example = "ENABLED")
     private Status status;
 }
