@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import net.qrxa.framework.config.mybatis.entity.BaseEntity;
+import net.qrxa.model.enums.ComponentType;
 
 /**
  * 数据字段实体类
@@ -30,10 +31,10 @@ public class DataField extends BaseEntity {
     private String code;
 
     /**
-     * 前端组件类型，如 input、textarea、select、upload
+     * 前端组件类型
      */
     @Schema(description = "前端组件类型")
-    private String component;
+    private ComponentType component;
 
     /**
      * 是否必填
