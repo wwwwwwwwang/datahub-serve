@@ -82,9 +82,9 @@ public class DataItemController extends BaseController {
     }
 
     @Operation(summary = "统计数据项数量", description = "统计指定数据集下的数据项数量")
-    @GetMapping("/count")
+    @GetMapping("/count/{dataSetId}")
     public Result<Long> countDataItems(
-            @Parameter(description = "数据集ID", required = true) @RequestParam Long dataSetId) {
+            @Parameter(description = "数据集ID", required = true) @PathVariable Long dataSetId) {
         Long count = dataItemService.countByDataSetId(dataSetId);
         return success(count);
     }
