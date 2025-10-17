@@ -81,6 +81,7 @@ qrxa:
       model: model
       detect: detect
       userFeedback: userFeedback
+      dateItem: dateItem
     directorys:
       - code: ${qrxa.storage.code.avatar}
         directory: user/${date,'yyyyMM'}
@@ -104,6 +105,10 @@ qrxa:
         cover: false
         fileSuffix: bmp,jpg,png,tif,gif,pcx,tga,exif,fpx,svg,psd,cdr,pcd,dxf,ufo,eps,ai,raw,WMF,webp,jpeg
       - code: ${qrxa.storage.code.userFeedback}
+        directory: user/${date,'yyyyMM'}
+        cover: false
+        fileSuffix: bmp,jpg,png,tif,gif,pcx,tga,exif,fpx,svg,psd,cdr,pcd,dxf,ufo,eps,ai,raw,WMF,webp,jpeg
+      - code: ${qrxa.storage.code.dateItem}
         directory: user/${date,'yyyyMM'}
         cover: false
         fileSuffix: bmp,jpg,png,tif,gif,pcx,tga,exif,fpx,svg,psd,cdr,pcd,dxf,ufo,eps,ai,raw,WMF,webp,jpeg
