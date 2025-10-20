@@ -7,6 +7,7 @@ import net.qrxa.model.entity.DataItemFieldValue;
 import net.qrxa.model.entity.DataSetField;
 import net.qrxa.model.request.DataSetFieldAddRequest;
 import net.qrxa.model.request.DataSetFieldRemoveRequest;
+import net.qrxa.model.request.DataSetFieldUpdateRequest;
 
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,14 @@ public interface DataSetFieldService extends BaseService<DataSetField> {
      * @param request 移除请求
      */
     void removeFields(DataSetFieldRemoveRequest request);
+
+    /**
+     * 更新数据集字段配置
+     * 更新指定字段在数据集中的配置信息（是否必填、排序、默认值、备注）
+     *
+     * @param request 更新请求
+     */
+    void updateFieldConfig(DataSetFieldUpdateRequest request);
 
     /**
      * 根据数据集ID获取字段列表（融合字段配置）

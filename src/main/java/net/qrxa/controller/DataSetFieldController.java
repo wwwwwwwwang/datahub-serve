@@ -10,6 +10,7 @@ import net.qrxa.framework.config.web.protocol.Result;
 import net.qrxa.model.entity.DataField;
 import net.qrxa.model.request.DataSetFieldAddRequest;
 import net.qrxa.model.request.DataSetFieldRemoveRequest;
+import net.qrxa.model.request.DataSetFieldUpdateRequest;
 import net.qrxa.service.DataSetFieldService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -56,5 +57,14 @@ public class DataSetFieldController extends BaseController {
     public Result<Void> removeFields(@Validated @RequestBody DataSetFieldRemoveRequest request) {
         dataSetFieldService.removeFields(request);
         return success("移除字段成功");
+    }
+
+    @Operation(summary = "更新数据集字段配置",
+            description = "更新指定字段在数据集中的配置信息，包括是否必填、排序、默认值、备注等")
+    @PostMapping("/update")
+    @Log(title = "更新数据集字段配置")
+    public Result<Void> updateFieldConfig(@Validated @RequestBody DataSetFieldUpdateRequest request) {
+        dataSetFieldService.updateFieldConfig(request);
+        return success("更新字段配置成功");
     }
 }

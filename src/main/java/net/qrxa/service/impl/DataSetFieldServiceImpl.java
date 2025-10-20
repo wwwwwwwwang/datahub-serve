@@ -16,6 +16,7 @@ import net.qrxa.model.entity.DataItemFieldValue;
 import net.qrxa.model.entity.DataSetField;
 import net.qrxa.model.request.DataSetFieldAddRequest;
 import net.qrxa.model.request.DataSetFieldRemoveRequest;
+import net.qrxa.model.request.DataSetFieldUpdateRequest;
 import net.qrxa.service.DataSetFieldService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -144,6 +145,54 @@ public class DataSetFieldServiceImpl extends BaseServiceImpl<DataSetFieldMapper,
         ServiceAssert.state(result, "移除字段失败");
 
         log.info("从数据集[{}]移除字段成功，实际删除{}个关联", request.getDataSetId(), existingFields.size());
+    }
+
+    /**
+     * 更新数据集字段配置
+     * 更新指定字段在数据集中的配置信息（是否必填、排序、默认值、备注）
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateFieldConfig(DataSetFieldUpdateRequest request) {
+        ServiceAssert.notNull(request, "更新请求不能为空");
+        ServiceAssert.notNull(request.getDataSetId(), "数据集ID不能为空");
+        ServiceAssert.notNull(request.getFieldId(), "字段ID不能为空");
+
+        // 查询数据集字段关联关系
+        LambdaQueryWrapper<DataSetField> wrapper = Wrappers.lambdaQuery(DataSetField.class)
+                .eq(DataSetField::getDataSetId, request.getDataSetId())
+                .eq(DataSetField::getFieldId, request.getFieldId());
+        DataSetField dataSetField = this.getOne(wrapper);
+        ServiceAssert.notNull(dataSetField, "数据集与字段的关联关系不存在");
+
+        // 更新字段配置（只更新非空字段）
+        boolean needUpdate = false;
+        if (Objects.nonNull(request.getRequired())) {
+            dataSetField.setRequired(request.getRequired());
+            needUpdate = true;
+        }
+        if (Objects.nonNull(request.getSort())) {
+            dataSetField.setSort(request.getSort());
+            needUpdate = true;
+        }
+        if (Objects.nonNull(request.getDefaultValue())) {
+            dataSetField.setDefaultValue(request.getDefaultValue());
+            needUpdate = true;
+        }
+        if (Objects.nonNull(request.getRemark())) {
+            dataSetField.setRemark(request.getRemark());
+            needUpdate = true;
+        }
+
+        if (!needUpdate) {
+            log.warn("数据集[{}]字段[{}]无需更新任何配置", request.getDataSetId(), request.getFieldId());
+            return;
+        }
+
+        // 执行更新
+        this.updateById(dataSetField, true);
+
+        log.info("更新数据集[{}]字段[{}]配置成功", request.getDataSetId(), request.getFieldId());
     }
 
     /**
