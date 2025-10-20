@@ -2,8 +2,11 @@ package net.qrxa.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.utils.ServiceAssert;
@@ -11,9 +14,11 @@ import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.mapper.DataFieldMapper;
 import net.qrxa.mapper.DataSetFieldMapper;
 import net.qrxa.model.dto.DataItemFieldValueDto;
+import net.qrxa.model.dto.FieldOption;
 import net.qrxa.model.entity.DataField;
 import net.qrxa.model.entity.DataItemFieldValue;
 import net.qrxa.model.entity.DataSetField;
+import net.qrxa.model.enums.ComponentType;
 import net.qrxa.model.request.DataSetFieldAddRequest;
 import net.qrxa.model.request.DataSetFieldRemoveRequest;
 import net.qrxa.model.request.DataSetFieldUpdateRequest;
@@ -36,6 +41,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DataSetFieldServiceImpl extends BaseServiceImpl<DataSetFieldMapper, DataSetField> implements DataSetFieldService {
 
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    
     private final DataFieldMapper dataFieldMapper;
 
     /**
@@ -165,6 +172,10 @@ public class DataSetFieldServiceImpl extends BaseServiceImpl<DataSetFieldMapper,
         DataSetField dataSetField = this.getOne(wrapper);
         ServiceAssert.notNull(dataSetField, "数据集与字段的关联关系不存在");
 
+        // 如果要更新 defaultValue，需要校验其是否符合字段规则
+        if (Objects.nonNull(request.getDefaultValue()) && StrUtil.isNotBlank(request.getDefaultValue())) {
+        }
+
         // 更新字段配置（只更新非空字段）
         boolean needUpdate = false;
         if (Objects.nonNull(request.getRequired())) {
@@ -175,7 +186,9 @@ public class DataSetFieldServiceImpl extends BaseServiceImpl<DataSetFieldMapper,
             dataSetField.setSort(request.getSort());
             needUpdate = true;
         }
-        if (Objects.nonNull(request.getDefaultValue())) {
+        if (StrUtil.isNotBlank(request.getDefaultValue())) {
+            // 校验默认值是否符合字段规则
+            validateDefaultValue(request.getFieldId(), request.getDefaultValue());
             dataSetField.setDefaultValue(request.getDefaultValue());
             needUpdate = true;
         }
@@ -193,6 +206,44 @@ public class DataSetFieldServiceImpl extends BaseServiceImpl<DataSetFieldMapper,
         this.updateById(dataSetField, true);
 
         log.info("更新数据集[{}]字段[{}]配置成功", request.getDataSetId(), request.getFieldId());
+    }
+
+    /**
+     * 校验默认值是否符合字段规则
+     * 对于 SELECT 组件，默认值必须是 options 中的某个值
+     *
+     * @param fieldId      字段ID
+     * @param defaultValue 默认值
+     */
+    private void validateDefaultValue(Long fieldId, String defaultValue) {
+        // 查询字段信息
+        DataField field = dataFieldMapper.selectById(fieldId);
+        ServiceAssert.notNull(field, "字段不存在");
+
+        // 如果不是 SELECT 组件，无需校验
+        if (!ComponentType.SELECT.equals(field.getComponent())) {
+            return;
+        }
+
+        // SELECT 组件必须有 options
+        ServiceAssert.isTrue(StrUtil.isNotBlank(field.getOptions()), "下拉选择框组件的可选项不能为空");
+
+        // 解析 options
+        List<FieldOption> optionList;
+        try {
+            optionList = OBJECT_MAPPER.readValue(field.getOptions(), new TypeReference<List<FieldOption>>() {
+            });
+        } catch (Exception e) {
+            log.error("解析字段可选项失败: fieldId={}", fieldId, e);
+            throw new IllegalArgumentException("字段可选项格式不正确");
+        }
+
+        ServiceAssert.isTrue(CollUtil.isNotEmpty(optionList), "下拉选择框组件至少需要一个可选项");
+
+        // 校验 defaultValue 是否在 options 中
+        boolean found = optionList.stream()
+                .anyMatch(option -> defaultValue.equals(option.getValue()));
+        ServiceAssert.isTrue(found, "默认值必须是可选项中的某个值");
     }
 
     /**
