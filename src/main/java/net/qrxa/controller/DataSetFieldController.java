@@ -33,11 +33,11 @@ public class DataSetFieldController extends BaseController {
     private final DataSetFieldService dataSetFieldService;
 
     @Operation(summary = "获取数据集的字段列表",
-            description = "返回数据集已关联的字段详细信息")
+            description = "返回数据集已关联的字段详细信息，优先使用数据集字段配置覆盖全局字段配置")
     @GetMapping("/dataset/{dataSetId}")
     public Result<List<DataField>> getFieldsByDataSetId(
             @Parameter(description = "数据集ID", required = true) @PathVariable Long dataSetId) {
-        List<DataField> fields = dataSetFieldService.getFieldsByDataSetId(dataSetId);
+        List<DataField> fields = dataSetFieldService.getByDataSetId(dataSetId);
         return success(fields);
     }
 

@@ -46,36 +46,6 @@ public class DataSetFieldServiceImpl extends BaseServiceImpl<DataSetFieldMapper,
     private final DataFieldMapper dataFieldMapper;
 
     /**
-     * 获取数据集的字段列表
-     * 返回数据集已关联的字段详细信息
-     */
-    @Override
-    public List<DataField> getFieldsByDataSetId(Long dataSetId) {
-        ServiceAssert.notNull(dataSetId, "数据集ID不能为空");
-
-        // 查询数据集字段关联
-        LambdaQueryWrapper<DataSetField> wrapper = Wrappers.lambdaQuery(DataSetField.class)
-                .eq(DataSetField::getDataSetId, dataSetId)
-                .orderByAsc(DataSetField::getSort);
-        List<DataSetField> dataSetFields = this.list(wrapper);
-
-        if (CollUtil.isEmpty(dataSetFields)) {
-            return new ArrayList<>();
-        }
-
-        // 提取字段ID列表
-        List<Long> fieldIds = dataSetFields.stream()
-                .map(DataSetField::getFieldId)
-                .collect(Collectors.toList());
-
-        // 查询字段详情
-        List<DataField> fields = dataFieldMapper.selectBatchIds(fieldIds);
-
-        log.info("获取数据集[{}]的字段列表成功，共{}个字段", dataSetId, fields.size());
-        return fields;
-    }
-
-    /**
      * 添加字段到数据集
      * 只创建基本的关联关系，其他配置字段后续单独设置
      * 支持单个或批量添加
@@ -248,13 +218,22 @@ public class DataSetFieldServiceImpl extends BaseServiceImpl<DataSetFieldMapper,
 
     /**
      * 根据数据集ID获取字段列表（融合字段配置）
-     * 通过DataSetField关联查询，优先使用字段配置，如果字段配置没有配置则使用字段默认配置
+     * 通过 DataSetField 关联查询，优先使用数据集字段配置覆盖全局字段配置
      *
-     * @param dataSetId 数据集ID，用于查询关联的字段信息
-     * @return List<DataField> 包含字段详细信息的列表，按字段配置排序顺序返回
+     * <p>配置覆盖规则：
+     * <ul>
+     *   <li>required: 优先使用 DataSetField.required，未配置则使用 DataField.required</li>
+     *   <li>sort: 优先使用 DataSetField.sort，未配置则使用 DataField.sort</li>
+     *   <li>defaultValue: 优先使用 DataSetField.defaultValue，未配置则使用 DataField.defaultValue</li>
+     * </ul>
+     *
+     * @param dataSetId 数据集ID
+     * @return 包含字段详细信息的列表，按数据集字段配置的排序顺序返回
      */
     @Override
     public List<DataField> getByDataSetId(Long dataSetId) {
+        ServiceAssert.notNull(dataSetId, "数据集ID不能为空");
+        
         // 先查询数据集字段获取字段ID列表
         List<DataSetField> templates = this.list(
                 Wrappers.lambdaQuery(DataSetField.class)
@@ -263,6 +242,7 @@ public class DataSetFieldServiceImpl extends BaseServiceImpl<DataSetFieldMapper,
         );
 
         if (CollUtil.isEmpty(templates)) {
+            log.info("数据集[{}]未配置任何字段", dataSetId);
             return new ArrayList<>();
         }
 
@@ -277,10 +257,12 @@ public class DataSetFieldServiceImpl extends BaseServiceImpl<DataSetFieldMapper,
                 .collect(Collectors.toMap(DataField::getId, field -> field));
 
         // 直接构建字段列表（按字段配置排序），优先使用字段配置覆盖字段默认值
-        return templates.stream()
+        List<DataField> result = templates.stream()
                 .filter(template -> fieldMap.containsKey(template.getFieldId()))
                 .map(template -> {
-                    DataField field = fieldMap.get(template.getFieldId());
+                    DataField originalField = fieldMap.get(template.getFieldId());
+                    // 创建新对象，避免修改原始数据
+                    DataField field = BeanUtil.copyProperties(originalField, DataField.class);
 
                     // 优先使用字段配置覆盖字段默认配置
                     if (Objects.nonNull(template.getRequired())) {
@@ -296,6 +278,9 @@ public class DataSetFieldServiceImpl extends BaseServiceImpl<DataSetFieldMapper,
                     return field;
                 })
                 .collect(Collectors.toList());
+
+        log.info("获取数据集[{}]的字段列表成功，共{}个字段", dataSetId, result.size());
+        return result;
     }
 
     /**
@@ -345,7 +330,9 @@ public class DataSetFieldServiceImpl extends BaseServiceImpl<DataSetFieldMapper,
                 .collect(Collectors.groupingBy(
                         DataSetField::getDataSetId,
                         Collectors.mapping(template -> {
-                            DataField field = fieldMap.get(template.getFieldId());
+                            DataField originalField = fieldMap.get(template.getFieldId());
+                            // 创建新对象，避免修改原始数据（多个数据集可能引用同一个字段）
+                            DataField field = BeanUtil.copyProperties(originalField, DataField.class);
 
                             // 优先使用字段配置覆盖字段默认配置
                             if (Objects.nonNull(template.getRequired())) {

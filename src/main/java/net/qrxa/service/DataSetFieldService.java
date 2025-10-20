@@ -22,15 +22,6 @@ import java.util.Map;
 public interface DataSetFieldService extends BaseService<DataSetField> {
 
     /**
-     * 获取数据集的字段列表
-     * 返回数据集已关联的字段详细信息
-     *
-     * @param dataSetId 数据集ID
-     * @return 字段列表
-     */
-    List<DataField> getFieldsByDataSetId(Long dataSetId);
-
-    /**
      * 添加字段到数据集
      * 只创建基本的关联关系，其他配置字段后续单独设置
      * 支持单个或批量添加
