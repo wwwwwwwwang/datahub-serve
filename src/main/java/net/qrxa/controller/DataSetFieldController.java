@@ -61,7 +61,7 @@ public class DataSetFieldController extends BaseController {
 
     @Operation(summary = "更新数据集字段配置",
             description = "更新指定字段在数据集中的配置信息，包括是否必填、排序、默认值、备注等")
-    @PostMapping("/update")
+    @PutMapping("/update")
     @Log(title = "更新数据集字段配置")
     public Result<Void> updateFieldConfig(@Validated @RequestBody DataSetFieldUpdateRequest request) {
         dataSetFieldService.updateFieldConfig(request);
