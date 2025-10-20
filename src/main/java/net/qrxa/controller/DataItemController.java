@@ -12,6 +12,7 @@ import net.qrxa.model.entity.DataItem;
 import net.qrxa.model.request.DataItemCreateRequest;
 import net.qrxa.model.request.DataItemQueryRequest;
 import net.qrxa.model.request.DataItemUpdateRequest;
+import net.qrxa.model.response.DataItemDetailResponse;
 import net.qrxa.service.DataItemService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -49,10 +50,13 @@ public class DataItemController extends BaseController {
         return success("数据项更新成功");
     }
 
-    @Operation(summary = "获取数据项详情", description = "根据ID获取数据项详情及其字段值")
+    @Operation(
+            summary = "获取数据项详情",
+            description = "根据ID获取数据项详情及其字段值。返回的字段值列表包含字段ID、字段名称、字段编码和字段值，前端无需额外查询字段信息"
+    )
     @GetMapping("/detail/{id}")
-    public Result<DataItemCreateRequest> getDataItem(@Parameter(description = "数据项ID") @PathVariable Long id) {
-        DataItemCreateRequest dataItem = dataItemService.getDataItemById(id);
+    public Result<DataItemDetailResponse> getDataItem(@Parameter(description = "数据项ID") @PathVariable Long id) {
+        DataItemDetailResponse dataItem = dataItemService.getDataItemDetail(id);
         return success(dataItem);
     }
 

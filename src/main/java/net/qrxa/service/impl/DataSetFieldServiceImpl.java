@@ -1,5 +1,6 @@
 package net.qrxa.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -9,7 +10,9 @@ import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.mapper.DataFieldMapper;
 import net.qrxa.mapper.DataSetFieldMapper;
+import net.qrxa.model.dto.DataItemFieldValueDto;
 import net.qrxa.model.entity.DataField;
+import net.qrxa.model.entity.DataItemFieldValue;
 import net.qrxa.model.entity.DataSetField;
 import net.qrxa.model.request.DataSetFieldAddRequest;
 import net.qrxa.model.request.DataSetFieldRemoveRequest;
@@ -264,6 +267,50 @@ public class DataSetFieldServiceImpl extends BaseServiceImpl<DataSetFieldMapper,
             result.putIfAbsent(dataSetId, new ArrayList<>());
         }
 
+        return result;
+    }
+
+    /**
+     * 将字段值列表转换为包含完整字段信息的 DTO 列表
+     * 该方法封装了字段值到 DTO 的转换逻辑，遵循单一职责原则
+     *
+     * @param dataSetId   数据集ID
+     * @param fieldValues 字段值列表
+     * @return 包含完整字段信息的 DTO 列表
+     */
+    @Override
+    public List<DataItemFieldValueDto> convertToFieldValueDtos(Long dataSetId, List<DataItemFieldValue> fieldValues) {
+        // 1. 参数校验
+        if (CollUtil.isEmpty(fieldValues)) {
+            return new ArrayList<>();
+        }
+
+        // 2. 获取数据集的所有字段配置
+        List<DataField> dataSetFields = this.getByDataSetId(dataSetId);
+        if (CollUtil.isEmpty(dataSetFields)) {
+            log.warn("数据集[{}]未配置任何字段", dataSetId);
+            return new ArrayList<>();
+        }
+
+        // 3. 构建字段ID到字段对象的映射，便于快速查找
+        Map<Long, DataField> fieldMap = dataSetFields.stream()
+                .collect(Collectors.toMap(DataField::getId, field -> field));
+
+        // 4. 转换字段值列表为 DTO 列表
+        List<DataItemFieldValueDto> result = fieldValues.stream()
+                .filter(fv -> fieldMap.containsKey(fv.getFieldId())) // 过滤已删除的字段
+                .map(fv -> {
+                    DataField field = fieldMap.get(fv.getFieldId());
+                    // 使用 BeanUtil 自动复制所有匹配的字段
+                    DataItemFieldValueDto dto = BeanUtil.copyProperties(field, DataItemFieldValueDto.class);
+                    // 设置 DTO 特有的字段
+                    dto.setValue(fv.getValue());
+                    return dto;
+                })
+                .sorted(Comparator.comparing(DataItemFieldValueDto::getSort)) // 按排序字段排序
+                .collect(Collectors.toList());
+
+        log.debug("数据集[{}]字段值转换成功，共{}个字段", dataSetId, result.size());
         return result;
     }
 }

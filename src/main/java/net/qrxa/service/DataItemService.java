@@ -6,6 +6,7 @@ import net.qrxa.model.entity.DataItem;
 import net.qrxa.model.request.DataItemCreateRequest;
 import net.qrxa.model.request.DataItemQueryRequest;
 import net.qrxa.model.request.DataItemUpdateRequest;
+import net.qrxa.model.response.DataItemDetailResponse;
 
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,16 @@ public interface DataItemService extends BaseService<DataItem> {
      * @return 包含字段值的数据项
      */
     DataItemCreateRequest getDataItemById(Long id);
+
+    /**
+     * 根据ID获取数据项详情（包含完整的字段信息）
+     * 返回的字段值列表包含字段ID、字段名称、字段编码和字段值
+     * 适用于前端直接展示，无需额外查询字段信息
+     *
+     * @param id 数据项ID
+     * @return 数据项详情响应，包含完整的字段信息
+     */
+    DataItemDetailResponse getDataItemDetail(Long id);
 
     /**
      * 分页查询数据项

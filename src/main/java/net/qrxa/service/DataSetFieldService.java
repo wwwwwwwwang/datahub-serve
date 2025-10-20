@@ -1,7 +1,9 @@
 package net.qrxa.service;
 
 import net.qrxa.framework.config.mybatis.service.BaseService;
+import net.qrxa.model.dto.DataItemFieldValueDto;
 import net.qrxa.model.entity.DataField;
+import net.qrxa.model.entity.DataItemFieldValue;
 import net.qrxa.model.entity.DataSetField;
 import net.qrxa.model.request.DataSetFieldAddRequest;
 import net.qrxa.model.request.DataSetFieldRemoveRequest;
@@ -61,4 +63,18 @@ public interface DataSetFieldService extends BaseService<DataSetField> {
      * @return 数据集ID到融合了字段配置的字段列表的映射
      */
     Map<Long, List<DataField>> getByDataSetIds(List<Long> dataSetIds);
+
+    /**
+     * 将字段值列表转换为包含完整字段信息的 DTO 列表
+     * 该方法负责：
+     * 1. 获取数据集的所有字段配置
+     * 2. 将字段值与字段定义进行关联
+     * 3. 构建包含完整字段元数据的 DTO
+     * 4. 过滤已删除的字段并按排序返回
+     *
+     * @param dataSetId   数据集ID
+     * @param fieldValues 字段值列表
+     * @return 包含完整字段信息的 DTO 列表
+     */
+    List<DataItemFieldValueDto> convertToFieldValueDtos(Long dataSetId, List<DataItemFieldValue> fieldValues);
 }

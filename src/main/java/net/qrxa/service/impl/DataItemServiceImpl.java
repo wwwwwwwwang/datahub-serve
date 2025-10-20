@@ -11,12 +11,14 @@ import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.mapper.DataItemMapper;
+import net.qrxa.model.dto.DataItemFieldValueDto;
 import net.qrxa.model.entity.DataItem;
 import net.qrxa.model.entity.DataItemFieldValue;
 import net.qrxa.model.entity.DataSetField;
 import net.qrxa.model.request.DataItemCreateRequest;
 import net.qrxa.model.request.DataItemQueryRequest;
 import net.qrxa.model.request.DataItemUpdateRequest;
+import net.qrxa.model.response.DataItemDetailResponse;
 import net.qrxa.service.DataItemFieldValueService;
 import net.qrxa.service.DataItemService;
 import net.qrxa.service.DataSetFieldService;
@@ -103,6 +105,35 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
         result.setFieldValues(fieldValueMap);
 
         return result;
+    }
+
+    /**
+     * 根据ID获取数据项详情（包含完整的字段信息）
+     * 一次性返回数据项的所有信息，包括字段ID、字段名称、字段编码和字段值
+     * 避免前端需要额外调用接口查询字段信息
+     */
+    @Override
+    public DataItemDetailResponse getDataItemDetail(Long id) {
+        // 1. 获取数据项基本信息
+        DataItem dataItem = this.getById(id);
+        ServiceAssert.notNull(dataItem, "数据项不存在");
+
+        DataItemDetailResponse response = new DataItemDetailResponse();
+        BeanUtil.copyProperties(dataItem, response);
+
+        // 2. 获取数据项的所有字段值
+        List<DataItemFieldValue> fieldValues = dataItemFieldValueService.getByDataItemId(id);
+
+        // 3. 将字段值转换为包含完整字段信息的 DTO（委托给 DataSetFieldService 处理）
+        List<DataItemFieldValueDto> fieldValueDtos = dataSetFieldService.convertToFieldValueDtos(
+                dataItem.getDataSetId(),
+                fieldValues
+        );
+
+        response.setFieldValues(fieldValueDtos);
+        log.debug("获取数据项[{}]详情成功，共{}个字段值", id, fieldValueDtos.size());
+
+        return response;
     }
 
     /**
