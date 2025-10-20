@@ -274,43 +274,52 @@ public class DataSetFieldServiceImpl extends BaseServiceImpl<DataSetFieldMapper,
      * 将字段值列表转换为包含完整字段信息的 DTO 列表
      * 该方法封装了字段值到 DTO 的转换逻辑，遵循单一职责原则
      *
+     * 重要：返回数据集配置的所有字段，包括没有填写值的字段（value 为 null）
+     * 这样前端可以：
+     * 1. 显示完整的表单结构
+     * 2. 知道哪些字段未填写
+     * 3. 正确进行表单验证
+     *
      * @param dataSetId   数据集ID
-     * @param fieldValues 字段值列表
-     * @return 包含完整字段信息的 DTO 列表
+     * @param fieldValues 字段值列表（可能为空或部分字段有值）
+     * @return 包含完整字段信息的 DTO 列表（包括无值字段）
      */
     @Override
     public List<DataItemFieldValueDto> convertToFieldValueDtos(Long dataSetId, List<DataItemFieldValue> fieldValues) {
-        // 1. 参数校验
-        if (CollUtil.isEmpty(fieldValues)) {
-            return new ArrayList<>();
-        }
-
-        // 2. 获取数据集的所有字段配置
+        // 1. 获取数据集的所有字段配置
         List<DataField> dataSetFields = this.getByDataSetId(dataSetId);
         if (CollUtil.isEmpty(dataSetFields)) {
             log.warn("数据集[{}]未配置任何字段", dataSetId);
             return new ArrayList<>();
         }
 
-        // 3. 构建字段ID到字段对象的映射，便于快速查找
-        Map<Long, DataField> fieldMap = dataSetFields.stream()
-                .collect(Collectors.toMap(DataField::getId, field -> field));
+        // 2. 构建字段ID到字段值的映射，便于快速查找
+        Map<Long, String> valueMap = new HashMap<>();
+        if (CollUtil.isNotEmpty(fieldValues)) {
+            valueMap = fieldValues.stream()
+                    .collect(Collectors.toMap(
+                            DataItemFieldValue::getFieldId,
+                            DataItemFieldValue::getValue,
+                            (v1, v2) -> v1 // 如果有重复，保留第一个
+                    ));
+        }
 
-        // 4. 转换字段值列表为 DTO 列表
-        List<DataItemFieldValueDto> result = fieldValues.stream()
-                .filter(fv -> fieldMap.containsKey(fv.getFieldId())) // 过滤已删除的字段
-                .map(fv -> {
-                    DataField field = fieldMap.get(fv.getFieldId());
+        // 3. 遍历所有字段配置，构建完整的 DTO 列表
+        // 关键：遍历的是 dataSetFields（所有字段），而不是 fieldValues（有值的字段）
+        Map<Long, String> finalValueMap = valueMap;
+        List<DataItemFieldValueDto> result = dataSetFields.stream()
+                .map(field -> {
                     // 使用 BeanUtil 自动复制所有匹配的字段
                     DataItemFieldValueDto dto = BeanUtil.copyProperties(field, DataItemFieldValueDto.class);
-                    // 设置 DTO 特有的字段
-                    dto.setValue(fv.getValue());
+                    // 设置字段值（如果该字段有值则填充，没有值则为 null）
+                    dto.setValue(finalValueMap.get(field.getId()));
                     return dto;
                 })
                 .sorted(Comparator.comparing(DataItemFieldValueDto::getSort)) // 按排序字段排序
                 .collect(Collectors.toList());
 
-        log.debug("数据集[{}]字段值转换成功，共{}个字段", dataSetId, result.size());
+        log.debug("数据集[{}]字段值转换成功，配置{}个字段，填写{}个字段",
+                dataSetId, dataSetFields.size(), valueMap.size());
         return result;
     }
 }
