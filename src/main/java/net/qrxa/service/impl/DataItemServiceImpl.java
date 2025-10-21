@@ -17,6 +17,7 @@ import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.framework.config.redis.manager.GenericCacheManager;
 import net.qrxa.mapper.DataItemMapper;
+import net.qrxa.mapper.DataSetMapper;
 import net.qrxa.model.dto.DataItemFieldValueDto;
 import net.qrxa.model.entity.*;
 import net.qrxa.model.request.DataItemCreateRequest;
@@ -30,7 +31,6 @@ import net.qrxa.model.vo.DataItemImportVO;
 import net.qrxa.service.DataItemFieldValueService;
 import net.qrxa.service.DataItemService;
 import net.qrxa.service.DataSetFieldService;
-import net.qrxa.service.DataSetService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -54,7 +54,7 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
 
     private final DataItemFieldValueService dataItemFieldValueService;
     private final DataSetFieldService dataSetFieldService;
-    private final DataSetService dataSetService;
+    private final DataSetMapper dataSetMapper;
     private final GenericCacheManager cacheManager;
 
     /**
@@ -375,7 +375,7 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
     public void generateImportTemplate(Long dataSetId, HttpServletResponse response) {
         try {
             // 1. 查询数据集信息（用于文件命名）
-            DataSet dataSet = dataSetService.getById(dataSetId);
+            DataSet dataSet = dataSetMapper.selectById(dataSetId);
             ServiceAssert.notNull(dataSet, "数据集不存在");
 
             // 2. 查询数据集关联的字段
@@ -563,7 +563,7 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
             ServiceAssert.notNull(request.getDataSetId(), "导出数据时数据集ID不能为空");
 
             // 1. 查询数据集信息（用于文件命名）
-            DataSet dataSet = dataSetService.getById(request.getDataSetId());
+            DataSet dataSet = dataSetMapper.selectById(request.getDataSetId());
             ServiceAssert.notNull(dataSet, "数据集不存在");
 
             // 2. 查询数据集字段
