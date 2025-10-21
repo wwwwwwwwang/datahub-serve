@@ -1,17 +1,20 @@
 package net.qrxa.framework.common.excel.listener;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.event.AnalysisEventListener;
 import com.alibaba.excel.metadata.data.ReadCellData;
 import lombok.extern.slf4j.Slf4j;
+import net.qrxa.model.dto.FieldOption;
 import net.qrxa.model.entity.DataField;
+import net.qrxa.model.enums.ComponentType;
 import net.qrxa.model.vo.DataItemImportVO;
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 数据项导入监听器
@@ -37,6 +40,12 @@ public class DataItemImportListener extends AnalysisEventListener<Map<Integer, S
      * 字段编码到字段的映射
      */
     private final Map<String, DataField> fieldCodeMap;
+
+    /**
+     * SELECT字段的有效选项缓存
+     * key: 字段编码, value: label到value的映射
+     */
+    private final Map<String, Map<String, String>> selectOptionsCache;
     /**
      * 解析结果列表
      */
@@ -50,8 +59,18 @@ public class DataItemImportListener extends AnalysisEventListener<Map<Integer, S
     public DataItemImportListener(List<DataField> fields) {
         this.fields = fields;
         this.fieldCodeMap = new HashMap<>();
+        this.selectOptionsCache = new HashMap<>();
+        
         for (DataField field : fields) {
             fieldCodeMap.put(field.getCode(), field);
+
+            // 缓存SELECT字段的有效选项（label到value的映射）
+            if (Objects.equals(field.getComponent(), ComponentType.SELECT) && StrUtil.isNotBlank(field.getOptions())) {
+                Map<String, String> labelToValueMap = parseOptionsToMap(field.getOptions());
+                if (Objects.nonNull(labelToValueMap) && !labelToValueMap.isEmpty()) {
+                    selectOptionsCache.put(field.getCode(), labelToValueMap);
+                }
+            }
         }
     }
 
@@ -89,7 +108,26 @@ public class DataItemImportListener extends AnalysisEventListener<Map<Integer, S
                     importVO.setValid(false);
                 }
 
-                fieldValues.put(field.getCode(), value);
+                // 验证SELECT类型字段的值必须在options中，并将label转换为value
+                String finalValue = value;
+                if (StringUtils.isNotBlank(value) && Objects.equals(field.getComponent(), ComponentType.SELECT)) {
+                    Map<String, String> labelToValueMap = selectOptionsCache.get(field.getCode());
+                    if (Objects.nonNull(labelToValueMap) && !labelToValueMap.isEmpty()) {
+                        String trimmedValue = value.trim();
+                        if (labelToValueMap.containsKey(trimmedValue)) {
+                            // 将label转换为value存储
+                            finalValue = labelToValueMap.get(trimmedValue);
+                        } else {
+                            // 值不在有效选项中
+                            String validLabels = String.join(", ", labelToValueMap.keySet());
+                            errorMsg.append(String.format("[%s]的值[%s]不在允许的选项中，有效选项: %s; ",
+                                    field.getName(), trimmedValue, validLabels));
+                            importVO.setValid(false);
+                        }
+                    }
+                }
+
+                fieldValues.put(field.getCode(), finalValue);
             }
             importVO.setFieldValues(fieldValues);
 
@@ -151,6 +189,39 @@ public class DataItemImportListener extends AnalysisEventListener<Map<Integer, S
      */
     public int getErrorRows() {
         return (int) resultList.stream().filter(vo -> !vo.getValid()).count();
+    }
+
+    /**
+     * 解析options字段为label到value的映射
+     * JSON格式示例: [{"label":"人","value":"human"},{"label":"猪","value":"pig"}]
+     *
+     * @param options options JSON字符串
+     * @return label到value的映射
+     */
+    private Map<String, String> parseOptionsToMap(String options) {
+        try {
+            if (StrUtil.isBlank(options)) {
+                return null;
+            }
+
+            // 解析为FieldOption对象列表
+            List<FieldOption> fieldOptions = JSONUtil.toList(options, FieldOption.class);
+
+            if (CollUtil.isEmpty(fieldOptions)) {
+                return null;
+            }
+
+            // 构建label到value的映射
+            return fieldOptions.stream()
+                    .filter(option -> Objects.nonNull(option)
+                            && StrUtil.isNotBlank(option.getLabel())
+                            && StrUtil.isNotBlank(option.getValue()))
+                    .collect(Collectors.toMap(FieldOption::getLabel, FieldOption::getValue, (v1, v2) -> v1));
+
+        } catch (Exception e) {
+            log.error("解析options失败: {}", options, e);
+            return null;
+        }
     }
 }
 

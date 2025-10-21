@@ -396,11 +396,11 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
             }
             dataList.add(exampleRow);
 
-            // 5. 写入Excel，文件名包含数据集信息
+            // 5. 写入Excel，文件名包含数据集信息，并为SELECT类型字段添加下拉约束
             String filename = String.format("数据项导入模板_%s", dataSet.getName());
-            ExcelUtils.writeExcel(response, filename, "数据项", headList, dataList);
+            ExcelUtils.writeExcel(response, filename, "数据项", headList, dataList, fields);
 
-            log.info("生成数据集[{}]导入模板成功，文件名: {}", dataSet.getName(), filename);
+            log.info("生成数据集[{}]导入模板成功，文件名: {}，包含{}个字段", dataSet.getName(), filename, fields.size());
         } catch (IOException e) {
             log.error("生成导入模板失败", e);
             throw new RuntimeException("生成导入模板失败: " + e.getMessage());

@@ -2,6 +2,7 @@ package net.qrxa.framework.common.excel.utils;
 
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
+import com.alibaba.excel.write.builder.ExcelWriterBuilder;
 import com.alibaba.excel.write.metadata.WriteSheet;
 import com.alibaba.excel.write.metadata.WriteTable;
 import com.alibaba.excel.write.metadata.style.WriteCellStyle;
@@ -9,6 +10,7 @@ import com.alibaba.excel.write.metadata.style.WriteFont;
 import com.alibaba.excel.write.style.HorizontalCellStyleStrategy;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.excel.handler.CustomColumnWidthStyleStrategy;
+import net.qrxa.framework.common.excel.handler.SelectDropdownHandler;
 import net.qrxa.model.entity.DataField;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
@@ -144,7 +146,7 @@ public class ExcelUtils {
     }
 
     /**
-     * 写入Excel到响应流
+     * 写入Excel到响应流（不带下拉约束）
      *
      * @param response  HTTP响应
      * @param filename  文件名
@@ -154,15 +156,37 @@ public class ExcelUtils {
      */
     public static void writeExcel(HttpServletResponse response, String filename, String sheetName,
                                   List<List<String>> head, List<List<Object>> dataList) throws IOException {
+        writeExcel(response, filename, sheetName, head, dataList, null);
+    }
+
+    /**
+     * 写入Excel到响应流（支持下拉约束）
+     *
+     * @param response  HTTP响应
+     * @param filename  文件名
+     * @param sheetName Sheet名称
+     * @param head      表头
+     * @param dataList  数据列表
+     * @param fields    字段列表（用于添加下拉约束，可为null）
+     */
+    public static void writeExcel(HttpServletResponse response, String filename, String sheetName,
+                                  List<List<String>> head, List<List<Object>> dataList, List<DataField> fields) throws IOException {
         setExcelResponseHeader(response, filename);
 
         ExcelWriter excelWriter = null;
         try {
-            excelWriter = EasyExcel.write(response.getOutputStream())
+            // 构建Excel写入器
+            ExcelWriterBuilder builder = EasyExcel.write(response.getOutputStream())
                     .registerWriteHandler(getStyleStrategy())
                     // 自适应列宽（根据内容自动调整列宽，限制最小10字符，最大50字符）
-                    .registerWriteHandler(new CustomColumnWidthStyleStrategy())
-                    .build();
+                    .registerWriteHandler(new CustomColumnWidthStyleStrategy());
+
+            // 如果提供了字段列表，添加下拉约束处理器
+            if (fields != null && !fields.isEmpty()) {
+                builder.registerWriteHandler(new SelectDropdownHandler(fields));
+            }
+
+            excelWriter = builder.build();
 
             WriteSheet writeSheet = EasyExcel.writerSheet(sheetName).build();
             WriteTable writeTable = EasyExcel.writerTable(0).head(head).build();
