@@ -7,12 +7,16 @@ import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.event.AnalysisEventListener;
 import com.alibaba.excel.metadata.data.ReadCellData;
 import lombok.extern.slf4j.Slf4j;
+import net.qrxa.framework.common.excel.constant.ExcelConstants;
 import net.qrxa.model.dto.FieldOption;
 import net.qrxa.model.entity.DataField;
 import net.qrxa.model.enums.ComponentType;
 import net.qrxa.model.vo.DataItemImportVO;
 import org.apache.commons.lang3.StringUtils;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -28,10 +32,11 @@ public class DataItemImportListener extends AnalysisEventListener<Map<Integer, S
     /**
      * 固定列索引
      */
-    private static final int NAME_INDEX = 0;
-    private static final int IMAGE_PATH_INDEX = 1;
-    private static final int REMARK_INDEX = 2;
-    private static final int DYNAMIC_FIELD_START_INDEX = 3;
+    private static final int NAME_INDEX = ExcelConstants.ColumnIndex.NAME;
+    private static final int IMAGE_PATH_INDEX = ExcelConstants.ColumnIndex.IMAGE_PATH;
+    private static final int REMARK_INDEX = ExcelConstants.ColumnIndex.REMARK;
+    private static final int DYNAMIC_FIELD_START_INDEX = ExcelConstants.ColumnIndex.DYNAMIC_FIELD_START;
+    
     /**
      * 数据集关联的字段列表
      */
@@ -124,6 +129,22 @@ public class DataItemImportListener extends AnalysisEventListener<Map<Integer, S
                                     field.getName(), trimmedValue, validLabels));
                             importVO.setValid(false);
                         }
+                    }
+                }
+
+                // 验证DATETIME类型字段的格式
+                if (StringUtils.isNotBlank(value) && Objects.equals(field.getComponent(), ComponentType.DATETIME)) {
+                    String trimmedValue = value.trim();
+                    String standardizedDateTime = validateAndStandardizeDateTime(trimmedValue);
+                    if (Objects.isNull(standardizedDateTime)) {
+                        errorMsg.append(String.format("[%s]的日期时间格式不正确，支持格式: %s 或 %s; ",
+                                field.getName(),
+                                ExcelConstants.DateTime.STANDARD_FORMAT,
+                                ExcelConstants.DateTime.STANDARD_DATE_FORMAT));
+                        importVO.setValid(false);
+                    } else {
+                        // 使用标准化后的日期时间格式
+                        finalValue = standardizedDateTime;
                     }
                 }
 
@@ -222,6 +243,49 @@ public class DataItemImportListener extends AnalysisEventListener<Map<Integer, S
             log.error("解析options失败: {}", options, e);
             return null;
         }
+    }
+
+    /**
+     * 验证并标准化日期时间格式
+     * 支持多种常见格式，统一转换为 yyyy-MM-dd HH:mm:ss 格式
+     *
+     * @param dateTimeStr 日期时间字符串
+     * @return 标准化后的日期时间字符串，格式错误返回null
+     */
+    private String validateAndStandardizeDateTime(String dateTimeStr) {
+        if (StrUtil.isBlank(dateTimeStr)) {
+            return null;
+        }
+
+        String trimmed = dateTimeStr.trim();
+
+        // 尝试使用各种格式解析
+        for (DateTimeFormatter formatter : ExcelConstants.DateTime.SUPPORTED_FORMATTERS) {
+            try {
+                LocalDateTime dateTime;
+
+                // 判断是否只有日期没有时间
+                if (trimmed.length() == 10 && (trimmed.contains("-") || trimmed.contains("/"))) {
+                    // 只有日期，补充时间为 00:00:00
+                    String normalizedDate = trimmed.replace("/", "-") + ExcelConstants.DateTime.DEFAULT_TIME_SUFFIX;
+                    dateTime = LocalDateTime.parse(normalizedDate, ExcelConstants.DateTime.STANDARD_FORMATTER);
+                } else {
+                    // 有完整的日期时间
+                    dateTime = LocalDateTime.parse(trimmed, formatter);
+                }
+
+                // 转换为标准格式
+                return dateTime.format(ExcelConstants.DateTime.STANDARD_FORMATTER);
+
+            } catch (DateTimeParseException e) {
+                // 当前格式不匹配，尝试下一个
+                continue;
+            }
+        }
+
+        // 所有格式都不匹配
+        log.debug("日期时间格式验证失败: {}", dateTimeStr);
+        return null;
     }
 }
 

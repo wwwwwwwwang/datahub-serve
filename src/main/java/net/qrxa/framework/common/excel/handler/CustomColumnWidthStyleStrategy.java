@@ -4,6 +4,7 @@ import com.alibaba.excel.metadata.Head;
 import com.alibaba.excel.metadata.data.WriteCellData;
 import com.alibaba.excel.write.metadata.holder.WriteSheetHolder;
 import com.alibaba.excel.write.style.column.AbstractColumnWidthStyleStrategy;
+import net.qrxa.framework.common.excel.constant.ExcelConstants;
 import org.apache.poi.ss.usermodel.Cell;
 
 import java.util.HashMap;
@@ -21,12 +22,12 @@ public class CustomColumnWidthStyleStrategy extends AbstractColumnWidthStyleStra
     /**
      * 最小列宽（字符数）
      */
-    private static final int MIN_COLUMN_WIDTH = 10;
+    private static final int MIN_COLUMN_WIDTH = ExcelConstants.Column.MIN_COLUMN_WIDTH;
 
     /**
      * 最大列宽（字符数）
      */
-    private static final int MAX_COLUMN_WIDTH = 50;
+    private static final int MAX_COLUMN_WIDTH = ExcelConstants.Column.MAX_COLUMN_WIDTH;
 
     /**
      * 缓存每列的最大宽度

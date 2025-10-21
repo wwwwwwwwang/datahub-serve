@@ -3,7 +3,6 @@ package net.qrxa.framework.common.excel.handler;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
-import com.alibaba.excel.write.handler.SheetWriteHandler;
 import com.alibaba.excel.write.metadata.holder.WriteSheetHolder;
 import com.alibaba.excel.write.metadata.holder.WriteWorkbookHolder;
 import lombok.extern.slf4j.Slf4j;
@@ -26,65 +25,43 @@ import java.util.Objects;
  * @author qrxa
  */
 @Slf4j
-public class SelectDropdownHandler implements SheetWriteHandler {
-
-    /**
-     * 固定列数量（数据项名称、图片路径、备注）
-     */
-    private static final int FIXED_COLUMN_COUNT = 3;
-
-    /**
-     * 下拉约束起始行（从第2行开始，第1行是表头）
-     */
-    private static final int FIRST_ROW = 1;
-
-    /**
-     * 下拉约束结束行（默认1000行）
-     */
-    private static final int LAST_ROW = 1000;
-
-    /**
-     * 字段列表
-     */
-    private final List<DataField> fields;
+public class SelectDropdownHandler extends AbstractFieldHandler {
 
     public SelectDropdownHandler(List<DataField> fields) {
-        this.fields = fields;
+        super(fields);
     }
 
     @Override
-    public void afterSheetCreate(WriteWorkbookHolder writeWorkbookHolder, WriteSheetHolder writeSheetHolder) {
+    protected boolean canHandle(DataField field) {
+        // 只处理SELECT类型且有options的字段
+        return Objects.equals(field.getComponent(), ComponentType.SELECT)
+                && StrUtil.isNotBlank(field.getOptions());
+    }
+
+    @Override
+    protected void handleField(WriteWorkbookHolder writeWorkbookHolder,
+                               WriteSheetHolder writeSheetHolder,
+                               DataField field,
+                               int columnIndex) {
         Sheet sheet = writeSheetHolder.getSheet();
-        DataValidationHelper helper = sheet.getDataValidationHelper();
 
-        // 遍历字段，为SELECT类型添加下拉约束
-        for (int i = 0; i < fields.size(); i++) {
-            DataField field = fields.get(i);
+        // 解析options为FieldOption对象列表
+        List<FieldOption> fieldOptions = parseOptions(field.getOptions());
 
-            // 只处理SELECT类型且有options的字段
-            if (Objects.equals(field.getComponent(), ComponentType.SELECT) && StrUtil.isNotBlank(field.getOptions())) {
-                try {
-                    // 解析options为FieldOption对象列表
-                    List<FieldOption> fieldOptions = parseOptions(field.getOptions());
-
-                    if (CollUtil.isNotEmpty(fieldOptions)) {
-                        // 列索引 = 固定列数 + 当前字段索引
-                        int columnIndex = FIXED_COLUMN_COUNT + i;
-
-                        // 创建下拉约束（使用label作为显示选项）
-                        String[] optionLabels = fieldOptions.stream()
-                                .map(FieldOption::getLabel)
-                                .toArray(String[]::new);
-
-                        addDropdownValidation(sheet, helper, columnIndex, optionLabels, field.getName());
-
-                        log.debug("为字段[{}]添加下拉约束，选项数量: {}", field.getName(), fieldOptions.size());
-                    }
-                } catch (Exception e) {
-                    log.error("为字段[{}]添加下拉约束失败: {}", field.getName(), e.getMessage(), e);
-                }
-            }
+        if (CollUtil.isEmpty(fieldOptions)) {
+            return;
         }
+
+        // 创建下拉约束（使用label作为显示选项）
+        String[] optionLabels = fieldOptions.stream()
+                .map(FieldOption::getLabel)
+                .toArray(String[]::new);
+
+        // 添加下拉验证
+        DataValidationHelper helper = sheet.getDataValidationHelper();
+        addDropdownValidation(sheet, helper, columnIndex, optionLabels, field.getName());
+
+        log.debug("为字段[{}]添加下拉约束，选项数量: {}", field.getName(), fieldOptions.size());
     }
 
     /**

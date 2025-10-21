@@ -20,6 +20,7 @@ import net.qrxa.mapper.DataItemMapper;
 import net.qrxa.mapper.DataSetMapper;
 import net.qrxa.model.dto.DataItemFieldValueDto;
 import net.qrxa.model.entity.*;
+import net.qrxa.model.enums.ComponentType;
 import net.qrxa.model.request.DataItemCreateRequest;
 import net.qrxa.model.request.DataItemImportConfirmRequest;
 import net.qrxa.model.request.DataItemQueryRequest;
@@ -392,7 +393,14 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
             exampleRow.add("/images/example.jpg");
             exampleRow.add("这是示例备注");
             for (DataField field : fields) {
-                exampleRow.add("示例" + field.getName());
+                // 根据字段类型提供不同的示例数据
+                if (Objects.equals(field.getComponent(), ComponentType.DATETIME)) {
+                    exampleRow.add("2024-01-01 12:00:00");
+                } else if (Objects.equals(field.getComponent(), ComponentType.SELECT)) {
+                    exampleRow.add("请从下拉列表选择");
+                } else {
+                    exampleRow.add("示例" + field.getName());
+                }
             }
             dataList.add(exampleRow);
 

@@ -10,6 +10,7 @@ import com.alibaba.excel.write.metadata.style.WriteFont;
 import com.alibaba.excel.write.style.HorizontalCellStyleStrategy;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.excel.handler.CustomColumnWidthStyleStrategy;
+import net.qrxa.framework.common.excel.handler.DateTimeFormatHandler;
 import net.qrxa.framework.common.excel.handler.SelectDropdownHandler;
 import net.qrxa.model.entity.DataField;
 import org.apache.poi.ss.usermodel.BorderStyle;
@@ -181,9 +182,12 @@ public class ExcelUtils {
                     // 自适应列宽（根据内容自动调整列宽，限制最小10字符，最大50字符）
                     .registerWriteHandler(new CustomColumnWidthStyleStrategy());
 
-            // 如果提供了字段列表，添加下拉约束处理器
+            // 如果提供了字段列表，添加特殊字段处理器
             if (fields != null && !fields.isEmpty()) {
+                // SELECT类型：添加下拉约束
                 builder.registerWriteHandler(new SelectDropdownHandler(fields));
+                // DATETIME类型：设置日期时间格式
+                builder.registerWriteHandler(new DateTimeFormatHandler(fields));
             }
 
             excelWriter = builder.build();
