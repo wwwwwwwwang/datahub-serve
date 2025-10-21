@@ -18,10 +18,7 @@ import net.qrxa.framework.config.mybatis.service.impl.BaseServiceImpl;
 import net.qrxa.framework.config.redis.manager.GenericCacheManager;
 import net.qrxa.mapper.DataItemMapper;
 import net.qrxa.model.dto.DataItemFieldValueDto;
-import net.qrxa.model.entity.DataField;
-import net.qrxa.model.entity.DataItem;
-import net.qrxa.model.entity.DataItemFieldValue;
-import net.qrxa.model.entity.DataSetField;
+import net.qrxa.model.entity.*;
 import net.qrxa.model.request.DataItemCreateRequest;
 import net.qrxa.model.request.DataItemImportConfirmRequest;
 import net.qrxa.model.request.DataItemQueryRequest;
@@ -33,6 +30,7 @@ import net.qrxa.model.vo.DataItemImportVO;
 import net.qrxa.service.DataItemFieldValueService;
 import net.qrxa.service.DataItemService;
 import net.qrxa.service.DataSetFieldService;
+import net.qrxa.service.DataSetService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -56,6 +54,7 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
 
     private final DataItemFieldValueService dataItemFieldValueService;
     private final DataSetFieldService dataSetFieldService;
+    private final DataSetService dataSetService;
     private final GenericCacheManager cacheManager;
 
     /**
@@ -375,14 +374,18 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
     @Override
     public void generateImportTemplate(Long dataSetId, HttpServletResponse response) {
         try {
-            // 1. 查询数据集关联的字段
+            // 1. 查询数据集信息（用于文件命名）
+            DataSet dataSet = dataSetService.getById(dataSetId);
+            ServiceAssert.notNull(dataSet, "数据集不存在");
+
+            // 2. 查询数据集关联的字段
             List<DataField> fields = dataSetFieldService.getByDataSetId(dataSetId);
             ServiceAssert.notEmpty(fields, "数据集未配置任何字段，无法生成导入模板");
 
-            // 2. 生成表头
+            // 3. 生成表头
             List<List<String>> headList = ExcelUtils.generateImportTemplateHead(fields);
 
-            // 3. 准备示例数据（可选）
+            // 4. 准备示例数据（可选）
             List<List<Object>> dataList = new ArrayList<>();
             List<Object> exampleRow = new ArrayList<>();
             exampleRow.add("示例数据");
@@ -393,10 +396,11 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
             }
             dataList.add(exampleRow);
 
-            // 4. 写入Excel
-            ExcelUtils.writeExcel(response, "数据项导入模板", "数据项", headList, dataList);
+            // 5. 写入Excel，文件名包含数据集信息
+            String filename = String.format("数据项导入模板_%s", dataSet.getName());
+            ExcelUtils.writeExcel(response, filename, "数据项", headList, dataList);
 
-            log.info("生成数据集[{}]导入模板成功", dataSetId);
+            log.info("生成数据集[{}]导入模板成功，文件名: {}", dataSet.getName(), filename);
         } catch (IOException e) {
             log.error("生成导入模板失败", e);
             throw new RuntimeException("生成导入模板失败: " + e.getMessage());
@@ -557,21 +561,25 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
         try {
             // 导出功能必须指定数据集ID，因为需要获取字段定义
             ServiceAssert.notNull(request.getDataSetId(), "导出数据时数据集ID不能为空");
-            
-            // 1. 查询数据集字段
+
+            // 1. 查询数据集信息（用于文件命名）
+            DataSet dataSet = dataSetService.getById(request.getDataSetId());
+            ServiceAssert.notNull(dataSet, "数据集不存在");
+
+            // 2. 查询数据集字段
             List<DataField> fields = dataSetFieldService.getByDataSetId(request.getDataSetId());
             ServiceAssert.notEmpty(fields, "数据集未配置任何字段");
 
-            // 2. 构建字段ID到字段编码的映射
+            // 3. 构建字段ID到字段编码的映射
             Map<Long, String> fieldIdToCodeMap = fields.stream()
                     .collect(Collectors.toMap(DataField::getId, DataField::getCode));
 
-            // 3. 查询数据项（使用与page接口相同的查询条件）
+            // 4. 查询数据项（使用与page接口相同的查询条件）
             LambdaQueryWrapper<DataItem> wrapper = buildDataItemQueryWrapper(request);
             List<DataItem> dataItems = this.list(wrapper);
             ServiceAssert.notEmpty(dataItems, "没有可导出的数据");
 
-            // 4. 查询所有数据项的字段值
+            // 5. 查询所有数据项的字段值
             List<Long> dataItemIds = dataItems.stream().map(DataItem::getId).collect(Collectors.toList());
             List<DataItemFieldValue> allFieldValues = dataItemFieldValueService.list(
                     Wrappers.lambdaQuery(DataItemFieldValue.class)
@@ -588,7 +596,7 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
                 }
             }
 
-            // 5. 构建Excel数据
+            // 6. 构建Excel数据
             List<List<String>> headList = ExcelUtils.generateExportHead(fields);
             List<List<Object>> dataList = new ArrayList<>();
 
@@ -608,10 +616,11 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
                 dataList.add(row);
             }
 
-            // 6. 写入Excel
-            ExcelUtils.writeExcel(response, "数据项导出", "数据项", headList, dataList);
+            // 7. 写入Excel，文件名包含数据集信息
+            String filename = String.format("数据项导出_%s", dataSet.getName());
+            ExcelUtils.writeExcel(response, filename, "数据项", headList, dataList);
 
-            log.info("导出数据集[{}]数据项成功，共{}条", request.getDataSetId(), dataItems.size());
+            log.info("导出数据集[{}]数据项成功，共{}条，文件名: {}", dataSet.getName(), dataItems.size(), filename);
         } catch (IOException e) {
             log.error("导出数据失败", e);
             throw new RuntimeException("导出数据失败: " + e.getMessage());
