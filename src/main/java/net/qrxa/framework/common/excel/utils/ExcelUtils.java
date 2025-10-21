@@ -8,6 +8,7 @@ import com.alibaba.excel.write.metadata.style.WriteCellStyle;
 import com.alibaba.excel.write.metadata.style.WriteFont;
 import com.alibaba.excel.write.style.HorizontalCellStyleStrategy;
 import lombok.extern.slf4j.Slf4j;
+import net.qrxa.framework.common.excel.handler.CustomColumnWidthStyleStrategy;
 import net.qrxa.model.entity.DataField;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
@@ -159,6 +160,8 @@ public class ExcelUtils {
         try {
             excelWriter = EasyExcel.write(response.getOutputStream())
                     .registerWriteHandler(getStyleStrategy())
+                    // 自适应列宽（根据内容自动调整列宽，限制最小10字符，最大50字符）
+                    .registerWriteHandler(new CustomColumnWidthStyleStrategy())
                     .build();
 
             WriteSheet writeSheet = EasyExcel.writerSheet(sheetName).build();
