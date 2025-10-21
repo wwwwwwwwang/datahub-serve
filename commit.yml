@@ -3,30 +3,42 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid 'db70e16357950fc6cc348e893b9af62a6d0a2f6c'
-    oldFile: !uuid 'cf25538e4ed24f431b11f6ae3b26998a13c3f4af'
+    newFile: !uuid 'ad6a764fca43990d72f91bb0986971b8ab70b44c'
+    oldFile: !uuid 'db70e16357950fc6cc348e893b9af62a6d0a2f6c'
   /src/main:
-    newFile: !uuid '2dc09786851c913ea457b1ee08ce505eb66554b4'
-    oldFile: !uuid '30d10e25180a99b6f2fe9d7095af9933c4dc090c'
+    newFile: !uuid 'b72378cf5a95e87dc965675da61cd5e0a2ac4926'
+    oldFile: !uuid '2dc09786851c913ea457b1ee08ce505eb66554b4'
   /src/main/java:
-    newFile: !uuid 'bf267673e4120fcea3727c0f46bef62ce4329849'
-    oldFile: !uuid '761074ce897d27d3e567b968c5695e44c2e09fff'
+    newFile: !uuid '80fc90fb26c3abe7975dedecee486fadfffcd4cf'
+    oldFile: !uuid 'bf267673e4120fcea3727c0f46bef62ce4329849'
   /src/main/java/net:
-    newFile: !uuid '70ba830b611b89f4bffdb9c54221e097df0f661e'
-    oldFile: !uuid '98fe8c9c9f93f0fe2563473a1371ef39bf3986e4'
+    newFile: !uuid '904e5d8fd9f24f97446cf59d4352666d26b89548'
+    oldFile: !uuid '70ba830b611b89f4bffdb9c54221e097df0f661e'
   /src/main/java/net/qrxa:
-    newFile: !uuid '58bbd1ee9b7308542112b6cfc51292ecead71d69'
-    oldFile: !uuid '18b11cb5119866e72d1171e6a045abfe084baa0f'
-  /src/main/java/net/qrxa/service:
-    newFile: !uuid 'da3d2a6a57d680e71cff6a03707d68725d09466c'
-    oldFile: !uuid '241c44d18e86f83de3d40890662c78d9542742ce'
-  /src/main/java/net/qrxa/service/impl:
-    newFile: !uuid 'dc1e703612ca02b8edb226d98048afbc2fad466f'
-    oldFile: !uuid '9415a747666ff3210300a06d5f054509a0deea67'
-  /src/main/java/net/qrxa/service/impl/DataItemServiceImpl.java:
-    newFile: !uuid '3853dd0128eccdd7f43210fc58d2ea06d2c90b32'
-    oldFile: !uuid 'b03af7e1085fd8b643f7d65cb553c58f96577cab'
-gitCommitId: !uuid 'b7b902f9c2270d502d66015623ba4d7a4925d307'
+    newFile: !uuid '2775b375c9e7b032e16618bb812b94685c286226'
+    oldFile: !uuid '58bbd1ee9b7308542112b6cfc51292ecead71d69'
+  /src/main/java/net/qrxa/framework:
+    newFile: !uuid 'dac344b5525f22bb8b2e3bbbd5111eae14330074'
+    oldFile: !uuid 'b99c25c6201091fa9a5b24ad1a24c9306cdd22e4'
+  /src/main/java/net/qrxa/framework/common:
+    newFile: !uuid '6f6f25f201b644c8490150d8c74c3e8e87a19c68'
+    oldFile: !uuid '7662eb44bd292d1a7bbc7ade2f5ea408295d3fc5'
+  /src/main/java/net/qrxa/framework/common/excel:
+    newFile: !uuid '83446342703a20b06f5f5ff3d44d4551c0bb9270'
+    oldFile: !uuid '7cc0059e5bfb30dfdf2b941158b472fa55a7acb2'
+  /src/main/java/net/qrxa/framework/common/excel/handler:
+    newFile: !uuid '6c9fcf951060eaf0c113674765aa99158ac2a9b4'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/excel/handler/CustomColumnWidthStyleStrategy.java:
+    newFile: !uuid 'f6a4cee0de3ad90e127631c555ff0481692f1cec'
+    oldFile: null
+  /src/main/java/net/qrxa/framework/common/excel/utils:
+    newFile: !uuid '5de58a6f12df0811dee2c3ec21805969fc7f46a0'
+    oldFile: !uuid '7a7e73299c97a6287a7c354efa084d730a1486d9'
+  /src/main/java/net/qrxa/framework/common/excel/utils/ExcelUtils.java:
+    newFile: !uuid 'a4a678b5c827322ddd0d6623c9f9beef75af1eae'
+    oldFile: !uuid 'b0196a7ce0288bfe5ac9dde8a7fe65afc6b2f369'
+gitCommitId: !uuid 'f66b46203b3c11848ca2ad76443dbe9a3d1a3d5e'
 renames: {
   }
-revisionId: 158
+revisionId: 159
