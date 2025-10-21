@@ -3,8 +3,6 @@ package net.qrxa.model.request;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotNull;
-
 /**
  * 数据项查询请求
  * 用于查询数据项的参数封装
@@ -15,8 +13,7 @@ import javax.validation.constraints.NotNull;
 @Schema(description = "数据项查询请求")
 public class DataItemQueryRequest {
 
-    @NotNull(message = "数据集ID不能为空")
-    @Schema(description = "数据集ID", example = "1", required = true)
+    @Schema(description = "数据集ID", example = "1")
     private Long dataSetId;
 
     @Schema(description = "搜索关键词（仅搜索动态字段值）", example = "5mm")

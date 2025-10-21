@@ -213,7 +213,8 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
         LambdaQueryWrapper<DataItem> wrapper = Wrappers.lambdaQuery(DataItem.class);
 
         if (Objects.nonNull(request)) {
-            wrapper.eq(DataItem::getDataSetId, request.getDataSetId());
+            // 数据集ID过滤（可选）
+            wrapper.eq(Objects.nonNull(request.getDataSetId()), DataItem::getDataSetId, request.getDataSetId());
 
             // 1. 关键词搜索：仅搜索动态字段值
             if (StrUtil.isNotBlank(request.getKeyword())) {
@@ -554,6 +555,9 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
     @Override
     public void exportDataItems(DataItemQueryRequest request, HttpServletResponse response) {
         try {
+            // 导出功能必须指定数据集ID，因为需要获取字段定义
+            ServiceAssert.notNull(request.getDataSetId(), "导出数据时数据集ID不能为空");
+            
             // 1. 查询数据集字段
             List<DataField> fields = dataSetFieldService.getByDataSetId(request.getDataSetId());
             ServiceAssert.notEmpty(fields, "数据集未配置任何字段");
