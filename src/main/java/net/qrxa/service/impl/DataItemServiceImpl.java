@@ -249,10 +249,11 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
             // 4. 是否有图片过滤
             if (Objects.nonNull(request.getHasImage())) {
                 if (request.getHasImage()) {
-                    wrapper.isNotNull(DataItem::getImagePath)
-                            .ne(DataItem::getImagePath, "");
+                    // 有图片：imagePath 不为 null
+                    wrapper.isNotNull(DataItem::getImagePath);
                 } else {
-                    wrapper.and(w -> w.isNull(DataItem::getImagePath).or().eq(DataItem::getImagePath, ""));
+                    // 无图片：imagePath 为 null
+                    wrapper.isNull(DataItem::getImagePath);
                 }
             }
         }
