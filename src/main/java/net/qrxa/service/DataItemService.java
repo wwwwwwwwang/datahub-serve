@@ -129,8 +129,9 @@ public interface DataItemService extends BaseService<DataItem> {
      * 导出数据项
      * 根据查询条件导出数据项到Excel
      *
-     * @param request  查询条件
+     * @param page     分页参数（当request.exportAll=false或未设置时使用，默认导出当前页）
+     * @param request  查询条件及导出设置（通过exportAll字段控制导出范围，默认false）
      * @param response HTTP响应
      */
-    void exportDataItems(DataItemQueryRequest request, HttpServletResponse response);
+    void exportDataItems(Page<DataItem> page, DataItemQueryRequest request, HttpServletResponse response);
 }

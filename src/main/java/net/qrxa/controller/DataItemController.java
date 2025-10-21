@@ -137,14 +137,16 @@ public class DataItemController extends BaseController {
 
     @Operation(
             summary = "导出数据项",
-            description = "根据查询条件导出数据项到Excel。导出条件与分页查询接口保持一致，" +
-                    "包括数据集ID、关键词、数据项名称、是否有图片等筛选条件"
+            description = "根据查询条件导出数据项到Excel。支持导出当前页数据或全部数据。" +
+                    "导出条件与分页查询接口保持一致，包括数据集ID、关键词、数据项名称、是否有图片等筛选条件。" +
+                    "通过request.exportAll控制导出范围（true=全部，false=当前页，默认false导出当前页）"
     )
     @GetMapping("/export")
     @Log(title = "导出数据项")
     public void exportDataItems(
-            @Parameter(description = "查询条件") @Validated DataItemQueryRequest request,
+            @Parameter(description = "分页参数（仅在request.exportAll=false时生效）") Page<DataItem> page,
+            @Parameter(description = "查询条件及导出设置") @Validated DataItemQueryRequest request,
             HttpServletResponse response) {
-        dataItemService.exportDataItems(request, response);
+        dataItemService.exportDataItems(page, request, response);
     }
 }

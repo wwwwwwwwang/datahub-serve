@@ -27,4 +27,14 @@ public class DataItemQueryRequest {
 
     @Schema(description = "是否有图片", example = "true")
     private Boolean hasImage;
+
+    /**
+     * 导出模式标识（仅用于导出接口）
+     * true - 导出符合条件的所有数据
+     * false - 仅导出当前页数据
+     * 默认为false（导出当前页）
+     */
+    @Schema(description = "是否导出全部数据（仅用于导出接口，true=导出符合条件的所有数据，false=仅导出当前页，默认为false）",
+            example = "false")
+    private Boolean exportAll;
 }

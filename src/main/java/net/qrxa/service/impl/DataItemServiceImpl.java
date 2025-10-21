@@ -565,7 +565,7 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
      * 导出数据项
      */
     @Override
-    public void exportDataItems(DataItemQueryRequest request, HttpServletResponse response) {
+    public void exportDataItems(Page<DataItem> page, DataItemQueryRequest request, HttpServletResponse response) {
         try {
             // 导出功能必须指定数据集ID，因为需要获取字段定义
             ServiceAssert.notNull(request.getDataSetId(), "导出数据时数据集ID不能为空");
@@ -582,9 +582,24 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
             Map<Long, String> fieldIdToCodeMap = fields.stream()
                     .collect(Collectors.toMap(DataField::getId, DataField::getCode));
 
-            // 4. 查询数据项（使用与page接口相同的查询条件）
+            // 4. 查询数据项
+            List<DataItem> dataItems;
             LambdaQueryWrapper<DataItem> wrapper = buildDataItemQueryWrapper(request);
-            List<DataItem> dataItems = this.list(wrapper);
+
+            // 根据 request.exportAll 参数决定导出范围（默认为false，导出当前页）
+            Boolean exportAll = request.getExportAll();
+            if (Boolean.TRUE.equals(exportAll)) {
+                // 导出符合条件的全部数据（忽略分页参数）
+                dataItems = this.list(wrapper);
+                log.info("导出全部数据，共{}条", dataItems.size());
+            } else {
+                // 仅导出当前页数据（使用前端传入的分页参数）
+                Page<DataItem> pageResult = this.page(page, wrapper);
+                dataItems = pageResult.getRecords();
+                log.info("导出当前页数据，第{}页，每页{}条，实际{}条",
+                        page.getCurrent(), page.getSize(), dataItems.size());
+            }
+            
             ServiceAssert.notEmpty(dataItems, "没有可导出的数据");
 
             // 5. 查询所有数据项的字段值
