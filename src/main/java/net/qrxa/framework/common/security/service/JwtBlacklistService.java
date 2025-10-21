@@ -2,8 +2,8 @@ package net.qrxa.framework.common.security.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.qrxa.framework.config.redis.manager.GenericCacheManager;
 import net.qrxa.framework.properties.QrxaProperties;
-import net.qrxa.framework.common.utils.RedisCache;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class JwtBlacklistService {
 
-    private final RedisCache redisCache;
+    private final GenericCacheManager cacheManager;
     private final QrxaProperties qrxaProperties;
     
     /**
@@ -46,7 +46,7 @@ public class JwtBlacklistService {
             // 生成黑名单键
             String key = prefix + token;
             // 将令牌加入Redis，设置过期时间与令牌剩余有效期相同
-            redisCache.setCacheObject(key, "1", (int)(remainingTime / 1000), TimeUnit.SECONDS);
+            cacheManager.set(key, "1", (int) (remainingTime / 1000), TimeUnit.SECONDS);
             log.info("JWT令牌已加入黑名单，剩余有效期: {}ms", remainingTime);
         }
     }
@@ -68,6 +68,6 @@ public class JwtBlacklistService {
         // 生成黑名单键
         String key = prefix + token;
         // 检查键是否存在于Redis中
-        return redisCache.hasKey(key);
+        return cacheManager.hasKey(key);
     }
 } 

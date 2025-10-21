@@ -1,0 +1,156 @@
+package net.qrxa.framework.common.excel.listener;
+
+import com.alibaba.excel.context.AnalysisContext;
+import com.alibaba.excel.event.AnalysisEventListener;
+import com.alibaba.excel.metadata.data.ReadCellData;
+import lombok.extern.slf4j.Slf4j;
+import net.qrxa.model.entity.DataField;
+import net.qrxa.model.vo.DataItemImportVO;
+import org.apache.commons.lang3.StringUtils;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 数据项导入监听器
+ * 用于处理Excel读取事件和数据验证
+ *
+ * @author qrxa
+ */
+@Slf4j
+public class DataItemImportListener extends AnalysisEventListener<Map<Integer, String>> {
+
+    /**
+     * 固定列索引
+     */
+    private static final int NAME_INDEX = 0;
+    private static final int IMAGE_PATH_INDEX = 1;
+    private static final int REMARK_INDEX = 2;
+    private static final int DYNAMIC_FIELD_START_INDEX = 3;
+    /**
+     * 数据集关联的字段列表
+     */
+    private final List<DataField> fields;
+    /**
+     * 字段编码到字段的映射
+     */
+    private final Map<String, DataField> fieldCodeMap;
+    /**
+     * 解析结果列表
+     */
+    private final List<DataItemImportVO> resultList = new ArrayList<>();
+
+    /**
+     * 当前行号
+     */
+    private int currentRowNum = 0;
+
+    public DataItemImportListener(List<DataField> fields) {
+        this.fields = fields;
+        this.fieldCodeMap = new HashMap<>();
+        for (DataField field : fields) {
+            fieldCodeMap.put(field.getCode(), field);
+        }
+    }
+
+    @Override
+    public void invokeHead(Map<Integer, ReadCellData<?>> headMap, AnalysisContext context) {
+        // 验证表头
+        log.info("解析到表头数据: {}", headMap);
+    }
+
+    @Override
+    public void invoke(Map<Integer, String> data, AnalysisContext context) {
+        currentRowNum++;
+
+        DataItemImportVO importVO = new DataItemImportVO();
+        importVO.setRowNum(currentRowNum);
+        importVO.setValid(true);
+
+        StringBuilder errorMsg = new StringBuilder();
+
+        try {
+            // 解析固定列
+            importVO.setName(data.get(NAME_INDEX));
+            importVO.setImagePath(data.get(IMAGE_PATH_INDEX));
+            importVO.setRemark(data.get(REMARK_INDEX));
+
+            // 解析动态字段列
+            Map<String, String> fieldValues = new HashMap<>();
+            for (int i = 0; i < fields.size(); i++) {
+                DataField field = fields.get(i);
+                String value = data.get(DYNAMIC_FIELD_START_INDEX + i);
+
+                // 验证必填字段
+                if (Boolean.TRUE.equals(field.getRequired()) && StringUtils.isBlank(value)) {
+                    errorMsg.append(String.format("[%s]不能为空; ", field.getName()));
+                    importVO.setValid(false);
+                }
+
+                fieldValues.put(field.getCode(), value);
+            }
+            importVO.setFieldValues(fieldValues);
+
+            // 验证数据项名称
+            if (StringUtils.isBlank(importVO.getName())) {
+                errorMsg.append("数据项名称不能为空; ");
+                importVO.setValid(false);
+            } else if (importVO.getName().length() > 200) {
+                errorMsg.append("数据项名称长度不能超过200个字符; ");
+                importVO.setValid(false);
+            }
+
+            // 验证图片路径长度
+            if (StringUtils.isNotBlank(importVO.getImagePath()) && importVO.getImagePath().length() > 500) {
+                errorMsg.append("图片路径长度不能超过500个字符; ");
+                importVO.setValid(false);
+            }
+
+            // 验证备注长度
+            if (StringUtils.isNotBlank(importVO.getRemark()) && importVO.getRemark().length() > 1000) {
+                errorMsg.append("备注长度不能超过1000个字符; ");
+                importVO.setValid(false);
+            }
+
+            if (errorMsg.length() > 0) {
+                importVO.setErrorMsg(errorMsg.toString());
+            }
+
+        } catch (Exception e) {
+            log.error("解析第{}行数据失败: {}", currentRowNum, e.getMessage());
+            importVO.setValid(false);
+            importVO.setErrorMsg("数据解析失败: " + e.getMessage());
+        }
+
+        resultList.add(importVO);
+    }
+
+    @Override
+    public void doAfterAllAnalysed(AnalysisContext context) {
+        log.info("所有数据解析完成，共{}行", resultList.size());
+    }
+
+    /**
+     * 获取解析结果
+     */
+    public List<DataItemImportVO> getResultList() {
+        return resultList;
+    }
+
+    /**
+     * 获取有效行数
+     */
+    public int getValidRows() {
+        return (int) resultList.stream().filter(DataItemImportVO::getValid).count();
+    }
+
+    /**
+     * 获取错误行数
+     */
+    public int getErrorRows() {
+        return (int) resultList.stream().filter(vo -> !vo.getValid()).count();
+    }
+}
+

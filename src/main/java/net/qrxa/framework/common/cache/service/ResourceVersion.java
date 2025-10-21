@@ -1,7 +1,7 @@
 package net.qrxa.framework.common.cache.service;
 
 import lombok.RequiredArgsConstructor;
-import net.qrxa.framework.common.utils.RedisCache;
+import net.qrxa.framework.config.redis.manager.GenericCacheManager;
 import org.springframework.stereotype.Component;
 
 import java.util.Objects;
@@ -45,7 +45,7 @@ public class ResourceVersion {
      * Redis缓存操作工具类
      * 通过构造器注入，用于操作Redis中的版本号
      */
-    private final RedisCache redisCache;
+    private final GenericCacheManager cacheManager;
     
     /**
      * 检查当前版本是否是最新版本
@@ -63,7 +63,7 @@ public class ResourceVersion {
      * @return 如果是最新版本返回true，否则返回false
      */
     public boolean isLatestVersion(String currentVersion) {
-        String latestVersion = redisCache.getCacheObject(VERSION_KEY);
+        String latestVersion = cacheManager.get(VERSION_KEY);
         return Objects.nonNull(currentVersion) && currentVersion.equals(latestVersion);
     }
     
@@ -85,7 +85,7 @@ public class ResourceVersion {
     public String updateVersion() {
         String newVersion = UUID.randomUUID().toString();
         // 设置版本号，同时指定过期时间
-        redisCache.setCacheObject(VERSION_KEY, newVersion, VERSION_EXPIRE_DAYS, TimeUnit.DAYS);
+        cacheManager.set(VERSION_KEY, newVersion, VERSION_EXPIRE_DAYS, TimeUnit.DAYS);
         return newVersion;
     }
     
@@ -103,7 +103,7 @@ public class ResourceVersion {
      * @return 当前版本号，如果不存在则生成新的版本号
      */
     public String getCurrentVersion() {
-        String version = redisCache.getCacheObject(VERSION_KEY);
+        String version = cacheManager.get(VERSION_KEY);
         if (Objects.isNull(version)) {
             version = updateVersion();
         }

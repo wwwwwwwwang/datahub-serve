@@ -33,6 +33,7 @@
         <onnxruntime.version>1.16.0</onnxruntime.version>
         <opencv.version>4.0.1-1.5</opencv.version>
         <volcengine-java-sdk-ark-runtime.version>0.2.31</volcengine-java-sdk-ark-runtime.version>
+        <easyexcel.version>3.3.2</easyexcel.version>
     </properties>
 
     <dependencies>
@@ -155,6 +156,13 @@
             <groupId>com.alibaba.fastjson2</groupId>
             <artifactId>fastjson2-extension-spring5</artifactId>
             <version>${fastjson2.version}</version>
+        </dependency>
+
+        <!-- EasyExcel -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>easyexcel</artifactId>
+            <version>${easyexcel.version}</version>
         </dependency>
 
         <!-- Druid连接池 -->

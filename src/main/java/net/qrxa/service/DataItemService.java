@@ -4,10 +4,15 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import net.qrxa.framework.config.mybatis.service.BaseService;
 import net.qrxa.model.entity.DataItem;
 import net.qrxa.model.request.DataItemCreateRequest;
+import net.qrxa.model.request.DataItemImportConfirmRequest;
 import net.qrxa.model.request.DataItemQueryRequest;
 import net.qrxa.model.request.DataItemUpdateRequest;
 import net.qrxa.model.response.DataItemDetailResponse;
+import net.qrxa.model.response.DataItemImportPreviewResponse;
+import net.qrxa.model.response.DataItemImportResultResponse;
+import org.springframework.web.multipart.MultipartFile;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
 
@@ -91,4 +96,41 @@ public interface DataItemService extends BaseService<DataItem> {
      * @return 数据集ID到数据项数量的映射
      */
     Map<Long, Long> countByDataSetIds(List<Long> dataSetIds);
+
+    /**
+     * 生成数据项导入模板
+     * 根据数据集ID查询关联的字段，生成Excel导入模板
+     *
+     * @param dataSetId 数据集ID
+     * @param response  HTTP响应
+     */
+    void generateImportTemplate(Long dataSetId, HttpServletResponse response);
+
+    /**
+     * 预览导入数据
+     * 解析上传的Excel文件，验证数据和字段的合法性，返回给前端确认
+     *
+     * @param dataSetId 数据集ID
+     * @param file      Excel文件
+     * @return 导入预览响应
+     */
+    DataItemImportPreviewResponse previewImport(Long dataSetId, MultipartFile file);
+
+    /**
+     * 确认导入数据
+     * 将用户确认后的数据批量入库
+     *
+     * @param request 导入确认请求
+     * @return 导入结果响应
+     */
+    DataItemImportResultResponse confirmImport(DataItemImportConfirmRequest request);
+
+    /**
+     * 导出数据项
+     * 根据查询条件导出数据项到Excel
+     *
+     * @param request  查询条件
+     * @param response HTTP响应
+     */
+    void exportDataItems(DataItemQueryRequest request, HttpServletResponse response);
 }

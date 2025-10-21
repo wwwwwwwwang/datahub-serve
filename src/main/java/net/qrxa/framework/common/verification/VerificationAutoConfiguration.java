@@ -1,11 +1,11 @@
 package net.qrxa.framework.common.verification;
 
 import lombok.RequiredArgsConstructor;
-import net.qrxa.framework.common.utils.RedisCache;
 import net.qrxa.framework.common.verification.properties.VerificationProperties;
 import net.qrxa.framework.common.verification.service.impl.CaptchaVerificationService;
 import net.qrxa.framework.common.verification.service.impl.EmailVerificationService;
 import net.qrxa.framework.config.email.handler.EmailSender;
+import net.qrxa.framework.config.redis.manager.GenericCacheManager;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,7 +24,7 @@ import org.springframework.context.annotation.EnableAspectJAutoProxy;
 @RequiredArgsConstructor
 public class VerificationAutoConfiguration {
 
-    private final RedisCache redisCache;
+    private final GenericCacheManager cacheManager;
     private final VerificationProperties properties;
 
     /**
@@ -32,7 +32,7 @@ public class VerificationAutoConfiguration {
      */
     @Bean
     public CaptchaVerificationService captchaVerificationService() {
-        return new CaptchaVerificationService(redisCache, properties);
+        return new CaptchaVerificationService(cacheManager, properties);
     }
 
     /**
@@ -40,7 +40,7 @@ public class VerificationAutoConfiguration {
      */
     @Bean
     public EmailVerificationService emailVerificationService(EmailSender emailSender) {
-        return new EmailVerificationService(redisCache, emailSender);
+        return new EmailVerificationService(cacheManager, emailSender);
     }
 
 

@@ -4,9 +4,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.exception.base.ServiceException;
 import net.qrxa.framework.common.utils.IpUtils;
-import net.qrxa.framework.common.utils.RedisCache;
 import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.common.verification.properties.VerificationProperties;
+import net.qrxa.framework.config.redis.manager.GenericCacheManager;
 import net.qrxa.model.request.VerificationCodeRequest;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -31,7 +31,7 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class VerificationSecurityAspect {
 
-    private final RedisCache redisCache;
+    private final GenericCacheManager cacheManager;
     private final VerificationProperties properties;
 
     /**
@@ -65,7 +65,7 @@ public class VerificationSecurityAspect {
     private void checkBlacklist(String account) {
         // 检查邮箱/手机号黑名单
         String accountKey = "blacklist:account:" + account;
-        Boolean isAccountBlacklisted = redisCache.getCacheObject(accountKey);
+        Boolean isAccountBlacklisted = cacheManager.get(accountKey);
         ServiceAssert.isFalse(Boolean.TRUE.equals(isAccountBlacklisted),
                 String.format("账号[%s]已被加入黑名单", account));
 
@@ -73,7 +73,7 @@ public class VerificationSecurityAspect {
         String clientIp = getClientIp();
         if (Objects.nonNull(clientIp)) {
             String ipKey = "blacklist:ip:" + clientIp;
-            Boolean isIpBlacklisted = redisCache.getCacheObject(ipKey);
+            Boolean isIpBlacklisted = cacheManager.get(ipKey);
             ServiceAssert.isFalse(Boolean.TRUE.equals(isIpBlacklisted),
                     String.format("IP[%s]已被加入黑名单", clientIp));
         }
@@ -89,31 +89,31 @@ public class VerificationSecurityAspect {
 
         // 检查账号维度的频率限制
         String accountKey = "rate_limit:account:" + account;
-        Integer accountCount = redisCache.getCacheObject(accountKey);
+        Integer accountCount = cacheManager.get(accountKey);
 
         if (Objects.isNull(accountCount)) {
             // 第一次发送，设置计数为1，过期时间1小时
-            redisCache.setCacheObject(accountKey, 1, 1, TimeUnit.HOURS);
+            cacheManager.set(accountKey, 1, 1L, TimeUnit.HOURS);
         } else if (accountCount >= hourlyLimit) {
             throw new ServiceException(String.format("发送频率过高，每小时最多发送%d次，请稍后再试", hourlyLimit));
         } else {
             // 增加计数
-            redisCache.setCacheObject(accountKey, accountCount + 1, 1, TimeUnit.HOURS);
+            cacheManager.set(accountKey, accountCount + 1, 1L, TimeUnit.HOURS);
         }
 
         // 检查IP维度的频率限制（限制更宽松，防止同一IP下多用户受影响）
         String clientIp = getClientIp();
         if (Objects.nonNull(clientIp)) {
             String ipKey = "rate_limit:ip:" + clientIp;
-            Integer ipCount = redisCache.getCacheObject(ipKey);
+            Integer ipCount = cacheManager.get(ipKey);
             int ipHourlyLimit = hourlyLimit * 5; // IP限制是账号限制的5倍
 
             if (Objects.isNull(ipCount)) {
-                redisCache.setCacheObject(ipKey, 1, 1, TimeUnit.HOURS);
+                cacheManager.set(ipKey, 1, 1L, TimeUnit.HOURS);
             } else if (ipCount >= ipHourlyLimit) {
                 throw new ServiceException("该IP发送频率过高，请稍后再试");
             } else {
-                redisCache.setCacheObject(ipKey, ipCount + 1, 1, TimeUnit.HOURS);
+                cacheManager.set(ipKey, ipCount + 1, 1L, TimeUnit.HOURS);
             }
         }
     }

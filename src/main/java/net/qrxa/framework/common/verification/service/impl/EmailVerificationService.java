@@ -4,11 +4,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.constants.SystemConstants;
 import net.qrxa.framework.common.exception.base.ServiceException;
-import net.qrxa.framework.common.utils.RedisCache;
 import net.qrxa.framework.common.utils.ServiceAssert;
 import net.qrxa.framework.common.verification.service.base.CodeSendingService;
 import net.qrxa.framework.common.verification.service.base.VerificationService;
 import net.qrxa.framework.config.email.handler.EmailSender;
+import net.qrxa.framework.config.redis.manager.GenericCacheManager;
 import net.qrxa.model.enums.VerificationCodeType;
 import net.qrxa.model.request.VerificationCodeRequest;
 
@@ -29,7 +29,7 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class EmailVerificationService implements VerificationService, CodeSendingService {
 
-    private final RedisCache redisCache;
+    private final GenericCacheManager cacheManager;
     private final EmailSender emailSender;
 
     private static final Random RANDOM = new Random();
@@ -73,7 +73,7 @@ public class EmailVerificationService implements VerificationService, CodeSendin
 
 
         String key = generateKey(account);
-        String savedCode = redisCache.getCacheObject(key);
+        String savedCode = cacheManager.get(key);
 
         return Objects.nonNull(savedCode) && Objects.equals(savedCode, code);
     }
@@ -85,7 +85,7 @@ public class EmailVerificationService implements VerificationService, CodeSendin
 
 
         String key = generateKey(account);
-        redisCache.deleteObject(key);
+        cacheManager.delete(key);
     }
 
     @Override
@@ -108,7 +108,7 @@ public class EmailVerificationService implements VerificationService, CodeSendin
 
         // 将验证码存入Redis，设置过期时间
         String key = generateKey(email);
-        redisCache.setCacheObject(key, code, SystemConstants.VerificationCode.CODE_EXPIRE_MINUTES, TimeUnit.MINUTES);
+        cacheManager.set(key, code, SystemConstants.VerificationCode.CODE_EXPIRE_MINUTES, TimeUnit.MINUTES);
 
         return code;
     }

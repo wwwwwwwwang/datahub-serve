@@ -4,10 +4,10 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.constants.SystemConstants;
-import net.qrxa.framework.common.utils.RedisCache;
 import net.qrxa.framework.common.verification.properties.VerificationProperties;
 import net.qrxa.framework.common.verification.service.base.CaptchaGenerationService;
 import net.qrxa.framework.common.verification.service.base.VerificationService;
+import net.qrxa.framework.config.redis.manager.GenericCacheManager;
 import net.qrxa.model.enums.VerificationCodeType;
 import net.qrxa.model.response.VerificationCodeResponse;
 
@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class CaptchaVerificationService implements VerificationService, CaptchaGenerationService {
 
-    private final RedisCache redisCache;
+    private final GenericCacheManager cacheManager;
     private final VerificationProperties verificationProperties;
 
     private static final Random RANDOM = new Random();
@@ -59,11 +59,11 @@ public class CaptchaVerificationService implements VerificationService, CaptchaG
 
         // 对于图形验证码，account参数是UUID
         String key = SystemConstants.VerificationCode.CAPTCHA_PREFIX + account;
-        String savedCode = redisCache.getCacheObject(key);
+        String savedCode = cacheManager.get(key);
 
         if (Objects.nonNull(savedCode) && savedCode.equalsIgnoreCase(code)) {
             // 验证成功后立即删除验证码
-            redisCache.deleteObject(key);
+            cacheManager.delete(key);
             return true;
         }
         return false;
@@ -74,7 +74,7 @@ public class CaptchaVerificationService implements VerificationService, CaptchaG
         if (Objects.nonNull(account)) {
             // 对于图形验证码，account参数是UUID
             String key = SystemConstants.VerificationCode.CAPTCHA_PREFIX + account;
-            redisCache.deleteObject(key);
+            cacheManager.delete(key);
         }
     }
     
@@ -131,7 +131,7 @@ public class CaptchaVerificationService implements VerificationService, CaptchaG
         // 将验证码存入Redis
         String key = SystemConstants.VerificationCode.CAPTCHA_PREFIX + uuid;
         int expiration = verificationProperties.getCaptcha().getExpiration();
-        redisCache.setCacheObject(key, result, expiration, TimeUnit.MINUTES);
+        cacheManager.set(key, result, expiration, TimeUnit.MINUTES);
 
         // 将图片转换为Base64
         String base64Image = imageToBase64(image);

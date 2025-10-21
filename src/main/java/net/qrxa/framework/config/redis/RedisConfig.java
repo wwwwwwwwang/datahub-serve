@@ -1,8 +1,8 @@
 package net.qrxa.framework.config.redis;
 
+import lombok.RequiredArgsConstructor;
 import net.qrxa.framework.common.constants.SystemConstants;
 import net.qrxa.framework.config.redis.serializer.FastJson2JsonRedisSerializer;
-import lombok.RequiredArgsConstructor;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
@@ -51,11 +51,11 @@ public class RedisConfig {
     /**
      * 配置RedisTemplate
      * 使用FastJson2作为序列化方案
+     * Key使用String类型,Value使用Object类型(支持任意对象)
      */
     @Bean
-    @SuppressWarnings(value = { "unchecked", "rawtypes" })
-    public RedisTemplate<Object, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
-        RedisTemplate<Object, Object> template = new RedisTemplate<>();
+    public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
+        RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(connectionFactory);
 
         // 使用自定义序列化器

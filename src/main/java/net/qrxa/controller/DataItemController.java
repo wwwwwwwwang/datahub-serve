@@ -10,13 +10,18 @@ import net.qrxa.framework.config.web.controller.BaseController;
 import net.qrxa.framework.config.web.protocol.Result;
 import net.qrxa.model.entity.DataItem;
 import net.qrxa.model.request.DataItemCreateRequest;
+import net.qrxa.model.request.DataItemImportConfirmRequest;
 import net.qrxa.model.request.DataItemQueryRequest;
 import net.qrxa.model.request.DataItemUpdateRequest;
 import net.qrxa.model.response.DataItemDetailResponse;
+import net.qrxa.model.response.DataItemImportPreviewResponse;
+import net.qrxa.model.response.DataItemImportResultResponse;
 import net.qrxa.service.DataItemService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -91,5 +96,55 @@ public class DataItemController extends BaseController {
             @Parameter(description = "数据集ID", required = true) @PathVariable Long dataSetId) {
         Long count = dataItemService.countByDataSetId(dataSetId);
         return success(count);
+    }
+
+    @Operation(
+            summary = "生成导入模板",
+            description = "根据数据集ID查询关联的字段，生成Excel导入模板。模板包含所有字段列，必填字段会在表头标注"
+    )
+    @GetMapping("/import/template/{dataSetId}")
+    public void generateImportTemplate(
+            @Parameter(description = "数据集ID", required = true) @PathVariable Long dataSetId,
+            HttpServletResponse response) {
+        dataItemService.generateImportTemplate(dataSetId, response);
+    }
+
+    @Operation(
+            summary = "预览导入数据",
+            description = "上传Excel文件，解析数据并验证字段合法性，返回预览数据供用户确认。" +
+                    "系统会自动验证必填字段、字段长度等，并标记错误数据"
+    )
+    @PostMapping("/import/preview")
+    @Log(title = "预览导入数据")
+    public Result<DataItemImportPreviewResponse> previewImport(
+            @Parameter(description = "数据集ID", required = true) @RequestParam Long dataSetId,
+            @Parameter(description = "Excel文件", required = true) @RequestParam("file") MultipartFile file) {
+        DataItemImportPreviewResponse response = dataItemService.previewImport(dataSetId, file);
+        return success(response);
+    }
+
+    @Operation(
+            summary = "确认导入数据",
+            description = "将用户确认后的数据批量入库。支持对预览数据进行编辑后再导入"
+    )
+    @PostMapping("/import/confirm")
+    @Log(title = "确认导入数据")
+    public Result<DataItemImportResultResponse> confirmImport(
+            @Validated @RequestBody DataItemImportConfirmRequest request) {
+        DataItemImportResultResponse response = dataItemService.confirmImport(request);
+        return success(response);
+    }
+
+    @Operation(
+            summary = "导出数据项",
+            description = "根据查询条件导出数据项到Excel。导出条件与分页查询接口保持一致，" +
+                    "包括数据集ID、关键词、数据项名称、是否有图片等筛选条件"
+    )
+    @GetMapping("/export")
+    @Log(title = "导出数据项")
+    public void exportDataItems(
+            @Parameter(description = "查询条件") @Validated DataItemQueryRequest request,
+            HttpServletResponse response) {
+        dataItemService.exportDataItems(request, response);
     }
 }
