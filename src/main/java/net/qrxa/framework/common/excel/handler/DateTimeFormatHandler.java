@@ -75,26 +75,15 @@ public class DateTimeFormatHandler extends AbstractFieldHandler {
 
     /**
      * 为指定列应用日期时间格式
+     * 通过设置列的默认样式来实现，避免提前创建大量行导致冲突
      *
      * @param sheet         工作表
      * @param columnIndex   列索引
      * @param dateTimeStyle 日期时间样式
      */
     private void applyDateTimeFormat(Sheet sheet, int columnIndex, CellStyle dateTimeStyle) {
-        // 为数据行（第2行到第1000行）设置样式
-        for (int rowIndex = FIRST_ROW; rowIndex <= LAST_ROW; rowIndex++) {
-            Row row = sheet.getRow(rowIndex);
-            if (Objects.isNull(row)) {
-                row = sheet.createRow(rowIndex);
-            }
-
-            Cell cell = row.getCell(columnIndex);
-            if (Objects.isNull(cell)) {
-                cell = row.createCell(columnIndex);
-            }
-
-            cell.setCellStyle(dateTimeStyle);
-        }
+        // 设置列的默认样式（所有该列的单元格都会应用此样式）
+        sheet.setDefaultColumnStyle(columnIndex, dateTimeStyle);
     }
 }
 
