@@ -65,6 +65,14 @@ public interface DataSetFieldService extends BaseService<DataSetField> {
     Map<Long, List<DataField>> getByDataSetIds(List<Long> dataSetIds);
 
     /**
+     * 批量统计数据集的字段数量
+     *
+     * @param dataSetIds 数据集ID列表
+     * @return 数据集ID到字段数量的映射
+     */
+    Map<Long, Long> countByDataSetIds(List<Long> dataSetIds);
+
+    /**
      * 将字段值列表转换为包含完整字段信息的 DTO 列表
      * 该方法负责：
      * 1. 获取数据集的所有字段配置

@@ -42,6 +42,9 @@ public class DataSetDTO {
     @Schema(description = "关联的字段列表（已融合字段配置）")
     private List<DataField> fields;
 
+    @Schema(description = "字段数量")
+    private Long fieldCount;
+
     @Schema(description = "数据项数量")
     private Long itemCount;
 }

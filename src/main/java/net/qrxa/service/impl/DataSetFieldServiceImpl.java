@@ -358,6 +358,36 @@ public class DataSetFieldServiceImpl extends BaseServiceImpl<DataSetFieldMapper,
     }
 
     /**
+     * 批量统计数据集的字段数量
+     */
+    @Override
+    public Map<Long, Long> countByDataSetIds(List<Long> dataSetIds) {
+        if (CollUtil.isEmpty(dataSetIds)) {
+            return new HashMap<>();
+        }
+
+        // 查询所有相关的数据集字段，按数据集ID分组统计
+        List<DataSetField> allFields = this.list(
+                Wrappers.lambdaQuery(DataSetField.class)
+                        .in(DataSetField::getDataSetId, dataSetIds)
+        );
+
+        // 按数据集ID分组统计数量
+        Map<Long, Long> countMap = allFields.stream()
+                .collect(Collectors.groupingBy(
+                        DataSetField::getDataSetId,
+                        Collectors.counting()
+                ));
+
+        // 为没有字段的数据集设置数量为0
+        for (Long dataSetId : dataSetIds) {
+            countMap.putIfAbsent(dataSetId, 0L);
+        }
+
+        return countMap;
+    }
+
+    /**
      * 将字段值列表转换为包含完整字段信息的 DTO 列表
      * 该方法封装了字段值到 DTO 的转换逻辑，遵循单一职责原则
      *

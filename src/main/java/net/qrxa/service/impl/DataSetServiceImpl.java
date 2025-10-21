@@ -137,16 +137,18 @@ public class DataSetServiceImpl extends BaseServiceImpl<DataSetMapper, DataSet> 
         // 转换为DTO
         Page<DataSetDTO> dtoPage = PageUtils.convert(page, DataSetDTO.class);
 
-        // 批量查询数据项数量，避免N+1查询问题
+        // 批量查询数据项数量和字段数量，避免N+1查询问题
         List<Long> dataSetIds = dtoPage.getRecords().stream()
                 .map(DataSetDTO::getId)
                 .collect(Collectors.toList());
 
         Map<Long, Long> itemCountMap = dataItemService.countByDataSetIds(dataSetIds);
+        Map<Long, Long> fieldCountMap = dataSetFieldService.countByDataSetIds(dataSetIds);
 
-        // 为每个DTO设置数据项数量（分页列表不需要加载字段详情）
+        // 为每个DTO设置数据项数量和字段数量（分页列表不需要加载字段详情）
         for (DataSetDTO dto : dtoPage.getRecords()) {
             dto.setItemCount(itemCountMap.getOrDefault(dto.getId(), 0L));
+            dto.setFieldCount(fieldCountMap.getOrDefault(dto.getId(), 0L));
         }
 
         return dtoPage;
@@ -171,6 +173,9 @@ public class DataSetServiceImpl extends BaseServiceImpl<DataSetMapper, DataSet> 
         // 批量查询数据项数量
         Map<Long, Long> itemCountMap = dataItemService.countByDataSetIds(dataSetIds);
 
+        // 批量查询字段数量
+        Map<Long, Long> fieldCountMap = dataSetFieldService.countByDataSetIds(dataSetIds);
+
         // 批量查询字段列表（融合字段配置）
         Map<Long, List<DataField>> fieldsMap = dataSetFieldService.getByDataSetIds(dataSetIds);
 
@@ -179,6 +184,7 @@ public class DataSetServiceImpl extends BaseServiceImpl<DataSetMapper, DataSet> 
             DataSetDTO dto = new DataSetDTO();
             BeanUtil.copyProperties(dataSet, dto);
             dto.setItemCount(itemCountMap.getOrDefault(dataSet.getId(), 0L));
+            dto.setFieldCount(fieldCountMap.getOrDefault(dataSet.getId(), 0L));
             dto.setFields(fieldsMap.getOrDefault(dataSet.getId(), new ArrayList<>()));
             return dto;
         }).collect(Collectors.toList());
