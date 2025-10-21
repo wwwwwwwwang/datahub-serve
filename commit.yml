@@ -3,57 +3,39 @@ branches: {
   }
 fileChange:
   /src:
-    newFile: !uuid '66a9db85fac73bda288b4025fa5e79d5004ba2ea'
-    oldFile: !uuid 'de9d96f66f4da37ef5c170898b2a03ceceb565f3'
+    newFile: !uuid 'c117836bb2f024a9beb0d3f59993edc7e84b2008'
+    oldFile: !uuid '66a9db85fac73bda288b4025fa5e79d5004ba2ea'
   /src/main:
-    newFile: !uuid 'f05284fa01bb33aa7cff49e7a5c9c82bb51fad18'
-    oldFile: !uuid 'a6f25d81f479d32517df64d2624478a7ea194273'
+    newFile: !uuid 'caafaaa90a97e6b257853ad4a3fe722d0795e408'
+    oldFile: !uuid 'f05284fa01bb33aa7cff49e7a5c9c82bb51fad18'
   /src/main/java:
-    newFile: !uuid 'b77201c332ab816e828b04f46ec23da8e8fba11e'
-    oldFile: !uuid '6c9be06429e0dd0016691faa4adecfde793029f1'
+    newFile: !uuid 'eed39ece674bbfeabd1e76b107d89873334a757c'
+    oldFile: !uuid 'b77201c332ab816e828b04f46ec23da8e8fba11e'
   /src/main/java/net:
-    newFile: !uuid 'c25770b4079927ab3244b1cb124803c20f8be543'
-    oldFile: !uuid '33f3f2cd02008f95505b2dc8e6a309b15d7a5a0b'
+    newFile: !uuid '86a4bb68c0f88417b2f862add3e8dbe5a7c3f8aa'
+    oldFile: !uuid 'c25770b4079927ab3244b1cb124803c20f8be543'
   /src/main/java/net/qrxa:
-    newFile: !uuid '71a97a1ae7465fec013c9c596639077880bc07c6'
-    oldFile: !uuid '578289d6930dce14807a5b8dffb34440e3fe3753'
-  /src/main/java/net/qrxa/framework:
-    newFile: !uuid 'b99c25c6201091fa9a5b24ad1a24c9306cdd22e4'
-    oldFile: !uuid '590b08205041db283c91ef2cc205c5dfc4fa76a4'
-  /src/main/java/net/qrxa/framework/config:
-    newFile: !uuid 'ec8f43c86c9cf6f556004c4ca0ed5367679160eb'
-    oldFile: !uuid '3cd05585714e07526a73b5e473c0f58efa1b88c5'
-  /src/main/java/net/qrxa/framework/config/mybatis:
-    newFile: !uuid 'f773fc86f54fe52f16d9767f4f72d9ed6dbb3314'
-    oldFile: !uuid '4051f037521a33c69493857eb78fce775b30ff67'
-  /src/main/java/net/qrxa/framework/config/mybatis/MybatisAutoConfiguration.java:
-    newFile: !uuid '34ebe1515d54f9823f7f624558b0faa6f9aece0b'
-    oldFile: !uuid 'ab637a7696dce25526bd504d4072c36a0c0f7286'
+    newFile: !uuid 'b18ceea352a128f7c4f9053040db808163f25b22'
+    oldFile: !uuid '71a97a1ae7465fec013c9c596639077880bc07c6'
   /src/main/java/net/qrxa/model:
-    newFile: !uuid '320ddd2b71b925528bcc7876253ecae0518d4a0d'
-    oldFile: !uuid 'b3d45610c200e8e98c3367a8cab520151b3b6c93'
-  /src/main/java/net/qrxa/model/entity:
-    newFile: !uuid 'b06e94f67b1c0a29877587b8965c6ad1fcc6a533'
-    oldFile: !uuid '9c8d9c8d5b4a9f1591fb3e8be7c7e1509db0ead1'
-  /src/main/java/net/qrxa/model/entity/DataItem.java:
-    newFile: !uuid '7d52ba6a52df416d7f48587b563ee9bdeb069231'
-    oldFile: !uuid '2f6dd8c124f767a37d71f450be6acc7b240e0efd'
+    newFile: !uuid '8ffe9e484ee7dc76a98b026cecd46062339f1fb9'
+    oldFile: !uuid '320ddd2b71b925528bcc7876253ecae0518d4a0d'
+  /src/main/java/net/qrxa/model/request:
+    newFile: !uuid '4faa53b4459ce3c06b6ee209832fd9c3463c7158'
+    oldFile: !uuid 'd63dd9f02bbc2605859c782cfd9c73030f749913'
+  /src/main/java/net/qrxa/model/request/DataItemQueryRequest.java:
+    newFile: !uuid 'ba0466d25b372d547aa918f6b02e4ba2473a08d5'
+    oldFile: !uuid '08b1e8ac11d8ff8b9e3fecaef122c241a79b29fa'
   /src/main/java/net/qrxa/service:
-    newFile: !uuid '0d31f74e27d67a1ef3ebd534b2958c072832edb7'
-    oldFile: !uuid 'b775b6b5d1af2ee3a51aec29a95c41052a11ba3a'
+    newFile: !uuid 'c112b5cdd45178f2f63c4d74c0ade2ab988ac060'
+    oldFile: !uuid '0d31f74e27d67a1ef3ebd534b2958c072832edb7'
   /src/main/java/net/qrxa/service/impl:
-    newFile: !uuid 'fc5b45a45b5f8c725807509f97d6f3c0c792ee79'
-    oldFile: !uuid '4a14fdc188668a3f9dc1be998ef7d898041ce1af'
+    newFile: !uuid '2f2e0083fc877aee314f963e0595ac0cf4879279'
+    oldFile: !uuid 'fc5b45a45b5f8c725807509f97d6f3c0c792ee79'
   /src/main/java/net/qrxa/service/impl/DataItemServiceImpl.java:
-    newFile: !uuid 'c1c84e2ec404253446f80cfcacf86b0639f7c788'
-    oldFile: !uuid 'a6f078725bf94ac96d44e102cd8b880d7a555deb'
-  /src/main/resources:
-    newFile: !uuid '319574a3da957879a1118099ba06edb5328bac8c'
-    oldFile: !uuid 'ac66b43c77f38215751dc501b99a15925b0c08de'
-  /src/main/resources/application-mybatis-plus.yml:
-    newFile: !uuid '90c31a3f52650d01e8e924d0e64ff2991b56e193'
-    oldFile: !uuid '8830dc47ccc8eefac74cc6a22c20bd08508cd13a'
-gitCommitId: !uuid '2024e6429800e8d282f7859b784ee2fa0eb54d7b'
+    newFile: !uuid '8242302213e3ed8de3827dd68305d465230ec4a7'
+    oldFile: !uuid 'c1c84e2ec404253446f80cfcacf86b0639f7c788'
+gitCommitId: !uuid '770d850ef683190b43273de7b48b8cd1c72b60ae'
 renames: {
   }
-revisionId: 155
+revisionId: 156
