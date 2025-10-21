@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.constants.CacheConstants;
+import net.qrxa.framework.common.constants.SystemConstants;
 import net.qrxa.framework.common.excel.listener.DataItemImportListener;
 import net.qrxa.framework.common.excel.utils.ExcelUtils;
 import net.qrxa.framework.common.utils.ServiceAssert;
@@ -153,28 +154,15 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
 
     /**
      * 分页查询数据项
-     * 支持按数据集ID、关键词、名称和是否有图片查询
+     * 支持多维度搜索：
+     * - keyword: 专注于动态字段值搜索
+     * - name: 数据项名称模糊匹配
+     * - remark: 备注模糊匹配
+     * - hasImage: 是否有图片过滤
      */
     @Override
     public Page<DataItem> pageDataItems(Page<DataItem> page, DataItemQueryRequest request) {
-        LambdaQueryWrapper<DataItem> wrapper = Wrappers.lambdaQuery(DataItem.class);
-
-        if (Objects.nonNull(request)) {
-            wrapper.eq(DataItem::getDataSetId, request.getDataSetId())
-                    .like(StrUtil.isNotBlank(request.getKeyword()), DataItem::getName, request.getKeyword())
-                    .like(StrUtil.isNotBlank(request.getName()), DataItem::getName, request.getName());
-
-            if (Objects.nonNull(request.getHasImage())) {
-                if (request.getHasImage()) {
-                    wrapper.isNotNull(DataItem::getImagePath)
-                            .ne(DataItem::getImagePath, "");
-                } else {
-                    wrapper.and(w -> w.isNull(DataItem::getImagePath).or().eq(DataItem::getImagePath, ""));
-                }
-            }
-        }
-
-        wrapper.orderByDesc(DataItem::getCreateTime);
+        LambdaQueryWrapper<DataItem> wrapper = buildDataItemQueryWrapper(request);
         return this.page(page, wrapper);
     }
 
@@ -212,6 +200,66 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
     public Long countByDataSetId(Long dataSetId) {
         return this.count(Wrappers.lambdaQuery(DataItem.class)
                 .eq(DataItem::getDataSetId, dataSetId));
+    }
+
+    /**
+     * 构建数据项查询条件
+     * 统一封装查询条件构建逻辑，供分页查询和导出功能复用
+     *
+     * @param request 查询请求参数
+     * @return 构建好的查询条件包装器
+     */
+    private LambdaQueryWrapper<DataItem> buildDataItemQueryWrapper(DataItemQueryRequest request) {
+        LambdaQueryWrapper<DataItem> wrapper = Wrappers.lambdaQuery(DataItem.class);
+
+        if (Objects.nonNull(request)) {
+            wrapper.eq(DataItem::getDataSetId, request.getDataSetId());
+
+            // 1. 关键词搜索：仅搜索动态字段值
+            if (StrUtil.isNotBlank(request.getKeyword())) {
+                String keyword = request.getKeyword();
+
+                // 查询动态字段值中包含关键词的所有数据项ID
+                List<Long> matchedDataItemIds = dataItemFieldValueService.list(
+                                Wrappers.lambdaQuery(DataItemFieldValue.class)
+                                        .select(DataItemFieldValue::getDataItemId)
+                                        .like(DataItemFieldValue::getValue, keyword)
+                        ).stream()
+                        .map(DataItemFieldValue::getDataItemId)
+                        .distinct()
+                        .collect(Collectors.toList());
+
+                // 如果有匹配结果，过滤出这些数据项
+                if (CollUtil.isNotEmpty(matchedDataItemIds)) {
+                    wrapper.in(DataItem::getId, matchedDataItemIds);
+                    log.debug("动态字段值关键词[{}]搜索：匹配到{}个数据项", keyword, matchedDataItemIds.size());
+                } else {
+                    // 没有匹配结果，使用不存在的ID确保返回空集合
+                    wrapper.eq(DataItem::getId, SystemConstants.MINUS_ONE_LONG);
+                    log.debug("动态字段值关键词[{}]搜索：无匹配结果", keyword);
+                }
+            }
+
+            // 2. 名称模糊搜索
+            wrapper.like(StrUtil.isNotBlank(request.getName()), DataItem::getName, request.getName());
+
+            // 3. 备注模糊搜索
+            wrapper.like(StrUtil.isNotBlank(request.getRemark()), DataItem::getRemark, request.getRemark());
+
+            // 4. 是否有图片过滤
+            if (Objects.nonNull(request.getHasImage())) {
+                if (request.getHasImage()) {
+                    wrapper.isNotNull(DataItem::getImagePath)
+                            .ne(DataItem::getImagePath, "");
+                } else {
+                    wrapper.and(w -> w.isNull(DataItem::getImagePath).or().eq(DataItem::getImagePath, ""));
+                }
+            }
+        }
+
+        // 统一按创建时间倒序排序
+        wrapper.orderByDesc(DataItem::getCreateTime);
+        return wrapper;
     }
 
     /**
@@ -514,20 +562,7 @@ public class DataItemServiceImpl extends BaseServiceImpl<DataItemMapper, DataIte
                     .collect(Collectors.toMap(DataField::getId, DataField::getCode));
 
             // 3. 查询数据项（使用与page接口相同的查询条件）
-            LambdaQueryWrapper<DataItem> wrapper = Wrappers.lambdaQuery(DataItem.class);
-            wrapper.eq(DataItem::getDataSetId, request.getDataSetId())
-                    .like(StrUtil.isNotBlank(request.getKeyword()), DataItem::getName, request.getKeyword())
-                    .like(StrUtil.isNotBlank(request.getName()), DataItem::getName, request.getName());
-
-            if (Objects.nonNull(request.getHasImage())) {
-                if (request.getHasImage()) {
-                    wrapper.isNotNull(DataItem::getImagePath).ne(DataItem::getImagePath, "");
-                } else {
-                    wrapper.and(w -> w.isNull(DataItem::getImagePath).or().eq(DataItem::getImagePath, ""));
-                }
-            }
-
-            wrapper.orderByDesc(DataItem::getCreateTime);
+            LambdaQueryWrapper<DataItem> wrapper = buildDataItemQueryWrapper(request);
             List<DataItem> dataItems = this.list(wrapper);
             ServiceAssert.notEmpty(dataItems, "没有可导出的数据");
 

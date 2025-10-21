@@ -13,9 +13,11 @@ public interface SystemConstants {
      */
     String CACHE_PREFIX = "qrxa:cache:";
     /**
-     * 系统用户ID
+     * 负一（-1）的Long类型值
+     * 通常用于表示：不存在、未指定、无效等语义
      */
-    Long LONG_DEFAULT = -1L;
+    Long MINUS_ONE_LONG = -1L;
+    
     /**
      * 逗号分隔符
      */
@@ -47,7 +49,7 @@ public interface SystemConstants {
     /**
      * 超级管理员角色ID
      */
-    Long ROLE_ADMIN_ID = Long.valueOf(1);
+    Long ROLE_ADMIN_ID = 1L;
 
     /**
      * 用户角色编码
