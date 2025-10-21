@@ -106,7 +106,7 @@ public class DataFieldServiceImpl extends BaseServiceImpl<DataFieldMapper, DataF
         if (Objects.nonNull(request)) {
             wrapper.like(StrUtil.isNotBlank(request.getName()), DataField::getName, request.getName())
                     .like(StrUtil.isNotBlank(request.getCode()), DataField::getCode, request.getCode())
-                    .eq(StrUtil.isNotBlank(request.getComponent()), DataField::getComponent, request.getComponent())
+                    .eq(Objects.nonNull(request.getComponent()), DataField::getComponent, request.getComponent())
                     .eq(Objects.nonNull(request.getRequired()), DataField::getRequired, request.getRequired());
         }
 
