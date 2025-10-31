@@ -25,9 +25,8 @@
         <druid.version>1.2.23</druid.version>
         <ip2region.version>2.7.0</ip2region.version>
 
-        <!-- Phase 3: 高风险升级 - 保留旧版本（需代码重构后再升级） -->
-        <!-- WARNING: JJWT 0.12.x has breaking API changes, requires code refactoring -->
-        <jwt.version>0.9.1</jwt.version>
+        <!-- JJWT dependency removed: Project uses Hutool JWT (cn.hutool.jwt) instead -->
+        <!-- The io.jsonwebtoken library was not actually used in the codebase -->
 
         <!-- Phase 1: 工具库升级 -->
         <commons-lang3.version>3.14.0</commons-lang3.version>
@@ -129,13 +128,9 @@
             <artifactId>lombok</artifactId>
             <optional>true</optional>
         </dependency>
-        
-        <!-- JWT -->
-        <dependency>
-            <groupId>io.jsonwebtoken</groupId>
-            <artifactId>jjwt</artifactId>
-            <version>${jwt.version}</version>
-        </dependency>
+
+        <!-- JWT: Using Hutool JWT (cn.hutool.jwt) instead of io.jsonwebtoken -->
+        <!-- JJWT dependency removed as it was not actually used in codebase -->
         
         <!-- Commons Lang3 -->
         <dependency>

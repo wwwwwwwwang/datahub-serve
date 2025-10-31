@@ -2,7 +2,6 @@ package net.qrxa.framework.common.security.filter;
 
 import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.jsonwebtoken.ExpiredJwtException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.security.service.JwtBlacklistService;
@@ -85,27 +84,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     sendErrorResponse(response, "Token已失效，请重新登录");
                     return;
                 }
-                
-                // 验证token是否存在且有效
+
+                // 验证token是否存在且有效（包括签名验证和过期时间检查）
                 if (!tokenUtil.validateToken(token)) {
                     log.warn("Token无效或已过期");
-                    sendErrorResponse(response, "Token无效或已过期");
+                    sendErrorResponse(response, "Token无效或已过期，请重新登录");
                     return;
                 }
 
+                // 从有效的token中提取用户名
                 try {
                     username = tokenUtil.getUsernameFromToken(token);
-                } catch (ExpiredJwtException e) {
-                    log.warn("Token已过期");
-                    // 清除过期的token
-                    if (Objects.nonNull(username)) {
-                        tokenUtil.removeToken(username, token);
-                    }
-                    sendErrorResponse(response, "Token已过期");
-                    return;
                 } catch (Exception e) {
-                    log.error("Token解析失败", e);
-                    sendErrorResponse(response, "Token解析失败");
+                    log.error("Token解析失败: {}", e.getMessage());
+                    sendErrorResponse(response, "Token格式错误");
                     return;
                 }
             }
