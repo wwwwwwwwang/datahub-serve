@@ -11,7 +11,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>2.7.0</version>
+        <version>2.7.18</version>
     </parent>
 
     <!-- 统一版本管理 -->
@@ -19,21 +19,35 @@
         <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- 依赖版本管理 -->
-        <mybatis-plus.version>3.5.2</mybatis-plus.version>
-        <mysql.version>8.0.33</mysql.version>
-        <druid.version>1.2.20</druid.version>
+        <!-- Phase 1: 低风险升级 - 已完成 -->
+        <mybatis-plus.version>3.5.5</mybatis-plus.version>
+        <mysql.version>8.0.33</mysql.version> <!-- Keep 8.0.33: 8.0.35 not available in Aliyun Maven -->
+        <druid.version>1.2.23</druid.version>
         <ip2region.version>2.7.0</ip2region.version>
+
+        <!-- Phase 3: 高风险升级 - 保留旧版本（需代码重构后再升级） -->
+        <!-- WARNING: JJWT 0.12.x has breaking API changes, requires code refactoring -->
         <jwt.version>0.9.1</jwt.version>
-        <commons-lang3.version>3.12.0</commons-lang3.version>
-        <knife4j.version>4.3.0</knife4j.version>
-        <hutool.version>5.8.37</hutool.version>
-        <ognl.version>3.2.21</ognl.version>
-        <beetl.version>3.9.3.RELEASE</beetl.version>
-        <fastjson2.version>2.0.45</fastjson2.version>
-        <onnxruntime.version>1.16.0</onnxruntime.version>
+
+        <!-- Phase 1: 工具库升级 -->
+        <commons-lang3.version>3.14.0</commons-lang3.version>
+        <hutool.version>5.8.34</hutool.version> <!-- Fixed: 5.8.37 does not exist -->
+        <fastjson2.version>2.0.53</fastjson2.version> <!-- Security fixes -->
+        <easyexcel.version>3.3.4</easyexcel.version>
+        <beetl.version>3.15.10.RELEASE</beetl.version>
+
+        <!-- Phase 2: 中风险升级 -->
+        <knife4j.version>4.5.0</knife4j.version>
+        <ognl.version>3.4.3</ognl.version>
+
+        <!-- Phase 2: AI/ML组件升级 -->
+        <onnxruntime.version>1.19.2</onnxruntime.version>
+        <volcengine-java-sdk-ark-runtime.version>0.2.31
+        </volcengine-java-sdk-ark-runtime.version> <!-- Keep 0.2.31: newer versions not widely available -->
+
+        <!-- Phase 4: 高风险升级 - 保留旧版本（需充分测试） -->
+        <!-- WARNING: OpenCV 4.9.x may have breaking changes in image processing APIs -->
         <opencv.version>4.0.1-1.5</opencv.version>
-        <volcengine-java-sdk-ark-runtime.version>0.2.31</volcengine-java-sdk-ark-runtime.version>
-        <easyexcel.version>3.3.2</easyexcel.version>
     </properties>
 
     <dependencies>
