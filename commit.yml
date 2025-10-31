@@ -3,9 +3,39 @@ branches: {
   }
 fileChange:
   /pom.xml:
-    newFile: !uuid '51a13bcaf90ee782b84461d9533183815734eb57'
-    oldFile: !uuid 'f8b86129957c05bb1e52cc98511e491aeb47adac'
-gitCommitId: !uuid '0cc38966a092d09e1b9bc47611a01b1ed22b68b7'
+    newFile: !uuid '33248218bbcf2ba0df24f32cf18a16cba5af56cd'
+    oldFile: !uuid '51a13bcaf90ee782b84461d9533183815734eb57'
+  /src:
+    newFile: !uuid 'efc0081f72d7caa74069ef5a54f1ebfce895721d'
+    oldFile: !uuid '5894184ed2beee88a7daeec8d1df58c3f7fcc081'
+  /src/main:
+    newFile: !uuid 'c4002d26303700f1e08338cb1bfcabd304ed2fe4'
+    oldFile: !uuid '7133f00bf9c3b00f6d8624ac4a03b76b1b4f4c5c'
+  /src/main/java:
+    newFile: !uuid 'e195734e219e9f5fb50ab67d9432670ecd7523d2'
+    oldFile: !uuid 'd37f41dd64830c26983cbd4f102ee202a230218e'
+  /src/main/java/net:
+    newFile: !uuid 'd8b9e34edf4af20d7e8161f798bac9b470e14e2e'
+    oldFile: !uuid 'e7eea5d196d2def9865665a375398e9313e6a3a1'
+  /src/main/java/net/qrxa:
+    newFile: !uuid '0ebdcf0b3d1e6dad28343b86e22db0bc443c1af7'
+    oldFile: !uuid '410566f9f6e7fb219edebf2b272bdf3729c3a712'
+  /src/main/java/net/qrxa/framework:
+    newFile: !uuid '93eabc938ebbfe773383fc102964db42a0b54c3d'
+    oldFile: !uuid 'cce6d01fc7fa740e1131ea4762f071df3890d52e'
+  /src/main/java/net/qrxa/framework/common:
+    newFile: !uuid '2c35f7c3501a21137e65ad29b06c8f34ea85822e'
+    oldFile: !uuid '791f7a853a42ac95bf4c49b1376f46ee245a829f'
+  /src/main/java/net/qrxa/framework/common/security:
+    newFile: !uuid 'eedff7d63031396c565d898e5210a2846e0806c9'
+    oldFile: !uuid 'fdfbbf18109ec46b2b9265194d762901a0034432'
+  /src/main/java/net/qrxa/framework/common/security/filter:
+    newFile: !uuid 'accf059688b14253c6248a7122aa56b9064e04cc'
+    oldFile: !uuid '8f93c5c2b39cbb096652a24bfd91b4f04b4c899c'
+  /src/main/java/net/qrxa/framework/common/security/filter/JwtAuthenticationFilter.java:
+    newFile: !uuid 'f2d18030de531765e8a11a9015a98065aad9379c'
+    oldFile: !uuid '24d972951b494a778c51152eeb0f4f19ff009cef'
+gitCommitId: !uuid 'a6fe5ebf7bc734aba28dd26c9926b5b97f2dd9b7'
 renames: {
   }
-revisionId: 166
+revisionId: 167
