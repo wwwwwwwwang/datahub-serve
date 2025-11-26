@@ -45,6 +45,12 @@ public interface UserService extends BaseService<User> {
      */
     Map<Long,String> nameByIds(Collection<Long> ids);
 
+    /**
+     * 根据用户ID列表查询用户昵称
+     *
+     * @param ids
+     * @return
+     */
     Map<Long, String> nicknameByIds(Collection<Long> ids);
 
     /**
