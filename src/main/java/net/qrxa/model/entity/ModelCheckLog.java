@@ -1,5 +1,6 @@
 package net.qrxa.model.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -36,12 +37,14 @@ public class ModelCheckLog extends BaseEntity {
      * 输入
      */
     @Schema(description = "输入", example = "{\"image\": \"base64_data\"}")
+    @TableField("`input`")
     private String input;
 
     /**
      * 输出
      */
     @Schema(description = "输出", example = "{\"detections\": [{\"class\": \"person\", \"confidence\": 0.95}]}")
+    @TableField("`output`")
     private String output;
 
     /**
