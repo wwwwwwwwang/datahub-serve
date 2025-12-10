@@ -75,19 +75,20 @@ qrxa:
     url: http://datahub.foolcoder.com
     fileMaxSize: 20
     code:
-      default: default
+      #      头像
       avatar: avatar
+      #      APP
       app: app
+      #      检测模型文件
       model: model
+      #      检测图片
       detect: detect
+      #      用户反馈图片
       userFeedback: userFeedback
+      #      数据项图片
       dateItem: dateItem
     directorys:
       - code: ${qrxa.storage.code.avatar}
-        directory: user/${date,'yyyyMM'}
-        cover: false
-        fileSuffix: bmp,jpg,png,tif,gif,pcx,tga,exif,fpx,svg,psd,cdr,pcd,dxf,ufo,eps,ai,raw,WMF,webp,jpeg
-      - code: ${qrxa.storage.code.default}
         directory: user/${date,'yyyyMM'}
         cover: false
         fileSuffix: bmp,jpg,png,tif,gif,pcx,tga,exif,fpx,svg,psd,cdr,pcd,dxf,ufo,eps,ai,raw,WMF,webp,jpeg
@@ -121,7 +122,6 @@ qrxa:
       # 基础静态资源 - 浏览器自动请求的资源和错误页面
       - /favicon.ico
       - /error
-
       # 认证相关接口 - 登录、注册、密码重置等需要在未登录状态下访问的接口
       - /auth/login
       #  注册
@@ -134,7 +134,6 @@ qrxa:
       - /verification/sendCode
       # 图形验证码
       - /verification/captcha
-
       # API文档路径 - Swagger和OpenAPI相关资源，仅在开发/测试环境中开放，生产环境应关闭
       - /doc.html
       - /v3/api-docs/**
