@@ -397,8 +397,9 @@ public class DetectionServiceImpl implements DetectionService {
                 long[] shape = outputTensor.getInfo().getShape();
                 log.info("模型输出维度: {}", Arrays.toString(shape));
                 float[][][] output = (float[][][]) result.get(0).getValue();
-                log.info("模型输出维度: [1,{},{}]", output[0].length, output[0][0].length);
-
+                log.info("原始模型输出示例 - 第一个检测: {}", output[0][0]);
+                log.info("输出形状验证: batch={}, detections={}, features={}",
+                        output.length, output[0].length, output[0][0].length);
                 // 6. 后处理
                 List<float[]> detections = postprocessOptimized(output[0], imgWidth, imgHeight,
                         properties.getDefaultInputSize(), confThreshold, iouThreshold);
