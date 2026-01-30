@@ -141,16 +141,4 @@ public class ModelController extends BaseController {
         modelService.saveDetectLog(saveRequest);
         return success("检测记录保存成功");
     }
-
-    /**
-     * 比对推理结果
-     * 同时使用 ONNX（旧版）和 DJL（新版）进行推理并对比结果
-     */
-    @Log(title = "比对推理结果", businessType = BusinessType.OTHER)
-    @Operation(summary = "比对推理结果", description = "同时使用 ONNX 和 DJL 进行推理，返回对比结果和性能差异")
-    @PostMapping("/compare-detect")
-    public Result<net.qrxa.model.response.InferenceCompareResponse> compareDetect(
-            @Valid @RequestBody DetectRequest request) {
-        return success(modelService.compareDetect(request.getModelId(), request.getImgPath()));
-    }
 }

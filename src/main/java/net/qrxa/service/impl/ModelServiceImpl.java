@@ -10,9 +10,6 @@ import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.enums.ErrorCode;
 import net.qrxa.framework.common.inference.entity.InferenceResult;
 import net.qrxa.framework.common.inference.service.ModelInferenceService;
-import net.qrxa.framework.common.onnx.entity.ModelResult;
-import net.qrxa.framework.common.onnx.service.ClassificationService;
-import net.qrxa.framework.common.onnx.service.DetectionService;
 import net.qrxa.framework.common.openai.entity.Message;
 import net.qrxa.framework.common.openai.service.OpenAiService;
 import net.qrxa.framework.common.storage.properties.StorageProperties;
@@ -39,6 +36,8 @@ import java.util.Objects;
 /**
  * 模型服务实现类
  * 提供模型管理相关的业务逻辑实现
+ * 
+ * 使用 DJL (Deep Java Library) 作为统一的模型推理引擎
  *
  * @date 2024/01/01
  */
@@ -48,25 +47,9 @@ import java.util.Objects;
 public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implements ModelService {
 
     /**
-     * 新版 DJL 推理服务 (推荐)
+     * DJL 推理服务
      */
     private final ModelInferenceService modelInferenceService;
-
-    /**
-     * 目标检测服务 (已废弃，保留用于向后兼容)
-     * 
-     * @deprecated 请使用 {@link ModelInferenceService}
-     */
-    @Deprecated
-    private final DetectionService detectionService;
-
-    /**
-     * 分类检测服务 (已废弃，保留用于向后兼容)
-     * 
-     * @deprecated 请使用 {@link ModelInferenceService}
-     */
-    @Deprecated
-    private final ClassificationService classificationService;
 
     /**
      * 模型检测记录服务
@@ -109,8 +92,8 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
     }
 
     /**
-     * 模型检测 (新版 DJL 推理)
-     * 优先使用 translatorType 进行路由，如果未配置则回退到 outputType 判断
+     * 模型检测 (DJL 推理)
+     * 如果未配置 translatorType，根据 outputType 自动推断
      *
      * @param modelId   模型ID
      * @param imagePath 图片路径
@@ -123,41 +106,42 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
         ServiceAssert.notNull(model, "模型不存在");
         ServiceAssert.state(Objects.equals(model.getStatus(), ModelStatus.ONLINE), "模型未上线");
 
-        // 判断是否使用新版 DJL 推理
-        // 如果配置了 translatorType，使用新版推理服务
-        if (model.getTranslatorType() != null && model.getTranslatorType() != TranslatorType.RAW) {
-            log.info("使用 DJL 推理服务: model={}, translatorType={}", model.getName(), model.getTranslatorType());
-            InferenceResult<?> result = modelInferenceService.predict(model, imagePath);
-
-            if (!result.isSuccess()) {
-                log.error("DJL 推理失败: {}", result.getErrorMessage());
-                throw new RuntimeException("模型推理失败: " + result.getErrorMessage());
-            }
-
-            return result;
+        // 如果未配置 translatorType，根据 outputType 自动推断
+        if (model.getTranslatorType() == null) {
+            TranslatorType inferredType = inferTranslatorType(model);
+            model.setTranslatorType(inferredType);
+            log.info("自动推断 translatorType: model={}, outputType={} -> translatorType={}",
+                    model.getName(), model.getOutputType(), inferredType);
         }
 
-        // 回退到旧版推理逻辑 (向后兼容)
-        log.info("使用旧版推理服务 (fallback): model={}, outputType={}", model.getName(), model.getOutputType());
-        return detectLegacy(model, imagePath);
+        log.info("使用 DJL 推理服务: model={}, translatorType={}", model.getName(), model.getTranslatorType());
+        InferenceResult<?> result = modelInferenceService.predict(model, imagePath);
+
+        if (!result.isSuccess()) {
+            log.error("DJL 推理失败: {}", result.getErrorMessage());
+            throw new RuntimeException("模型推理失败: " + result.getErrorMessage());
+        }
+
+        return result;
     }
 
     /**
-     * 旧版检测逻辑 (向后兼容)
+     * 根据 outputType 推断 translatorType
      * 
-     * @deprecated 请配置 translatorType 使用新版推理
+     * @param model 模型实体
+     * @return 推断的 translatorType
      */
-    @Deprecated
-    private ModelResult<?> detectLegacy(Model model, String imagePath) {
-        ModelResult<?> result = null;
+    private TranslatorType inferTranslatorType(Model model) {
         if (Objects.equals(model.getOutputType(), DataType.STRING)) {
-            // 执行分类检测
-            result = classificationService.classify(model.getPath(), imagePath);
+            // 字符串输出 -> 分类任务
+            return TranslatorType.CLASSIFICATION;
         } else if (Objects.equals(model.getOutputType(), DataType.IMAGE)) {
-            // 执行目标检测
-            result = detectionService.detect(model.getPath(), imagePath);
+            // 图像输出 -> 目标检测任务 (默认使用 YOLO_V8)
+            return TranslatorType.YOLO_V8;
+        } else {
+            // 其他情况使用原始输出
+            return TranslatorType.RAW;
         }
-        return result;
     }
 
     /**
@@ -368,73 +352,5 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
             log.error("保存检测记录失败 - 模型[{}], 图片[{}]", model.getName(), saveRequest.getImgPath(), e);
             throw new RuntimeException("保存检测记录失败", e);
         }
-    }
-
-    /**
-     * 比对推理结果
-     * 同时使用 ONNX（旧版）和 DJL（新版）进行推理并对比结果
-     *
-     * @param modelId   模型ID
-     * @param imagePath 图片路径
-     * @return 比对结果
-     */
-    @Override
-    public net.qrxa.model.response.InferenceCompareResponse compareDetect(Long modelId, String imagePath) {
-        // 校验模型是否存在
-        Model model = getById(modelId);
-        ServiceAssert.notNull(model, "模型不存在");
-        ServiceAssert.state(Objects.equals(model.getStatus(), ModelStatus.ONLINE), "模型未上线");
-
-        net.qrxa.model.response.InferenceCompareResponse response = new net.qrxa.model.response.InferenceCompareResponse();
-
-        // 1. 执行 ONNX 推理 (旧版)
-        long onnxStart = System.currentTimeMillis();
-        try {
-            ModelResult<?> onnxResult = detectLegacy(model, imagePath);
-            response.setOnnxTimeMs(System.currentTimeMillis() - onnxStart);
-            response.setOnnxResult(onnxResult);
-            response.setOnnxSuccess(true);
-            log.info("ONNX 推理完成: 耗时 {}ms", response.getOnnxTimeMs());
-        } catch (Exception e) {
-            response.setOnnxTimeMs(System.currentTimeMillis() - onnxStart);
-            response.setOnnxSuccess(false);
-            response.setOnnxError(e.getMessage());
-            log.error("ONNX 推理失败: {}", e.getMessage(), e);
-        }
-
-        // 2. 执行 DJL 推理 (新版)
-        long djlStart = System.currentTimeMillis();
-        try {
-            InferenceResult<?> djlResult = modelInferenceService.predict(model, imagePath);
-            response.setDjlTimeMs(System.currentTimeMillis() - djlStart);
-            response.setDjlResult(djlResult);
-            response.setDjlSuccess(djlResult.isSuccess());
-            if (!djlResult.isSuccess()) {
-                response.setDjlError(djlResult.getErrorMessage());
-            }
-            log.info("DJL 推理完成: 耗时 {}ms, 成功={}", response.getDjlTimeMs(), djlResult.isSuccess());
-        } catch (Exception e) {
-            response.setDjlTimeMs(System.currentTimeMillis() - djlStart);
-            response.setDjlSuccess(false);
-            response.setDjlError(e.getMessage());
-            log.error("DJL 推理失败: {}", e.getMessage(), e);
-        }
-
-        // 3. 计算性能差异
-        if (response.getOnnxTimeMs() != null && response.getDjlTimeMs() != null) {
-            long diff = response.getOnnxTimeMs() - response.getDjlTimeMs();
-            response.setPerformanceDiffMs(diff);
-
-            if (response.getOnnxTimeMs() > 0) {
-                double improvement = (double) diff / response.getOnnxTimeMs() * 100;
-                if (improvement > 0) {
-                    response.setPerformanceImprovement(String.format("DJL 快 %.1f%%", improvement));
-                } else {
-                    response.setPerformanceImprovement(String.format("ONNX 快 %.1f%%", -improvement));
-                }
-            }
-        }
-
-        return response;
     }
 }
