@@ -7,7 +7,6 @@ import ai.djl.modality.cv.output.BoundingBox;
 import ai.djl.ndarray.NDArray;
 import ai.djl.ndarray.NDList;
 import ai.djl.ndarray.NDManager;
-import ai.djl.ndarray.types.DataType;
 import ai.djl.translate.Batchifier;
 import ai.djl.translate.Translator;
 import ai.djl.translate.TranslatorContext;
@@ -59,63 +58,81 @@ public class YoloV8Translator implements Translator<Image, DetectedObjects> {
             resized = input.resize(inputWidth, inputHeight, false);
         }
 
-        // 转换为 NDArray (HWC 格式, RGB 通道)
-        NDArray array = resized.toNDArray(manager, Image.Flag.COLOR);
+        // 获取图像的 BufferedImage 用于纯 Java 处理
+        java.awt.image.BufferedImage bufferedImage = (java.awt.image.BufferedImage) resized.getWrappedImage();
 
-        // 归一化到 [0, 1]
-        array = array.div(255.0f);
+        // 使用纯 Java 创建 NCHW 格式的浮点数组
+        int channels = 3;
+        float[] data = new float[1 * channels * inputHeight * inputWidth];
 
-        // 调整维度 HWC -> CHW
-        array = array.transpose(2, 0, 1);
+        for (int y = 0; y < inputHeight; y++) {
+            for (int x = 0; x < inputWidth; x++) {
+                int rgb = bufferedImage.getRGB(x, y);
+                int r = (rgb >> 16) & 0xFF;
+                int g = (rgb >> 8) & 0xFF;
+                int b = rgb & 0xFF;
 
-        // 添加 batch 维度: CHW -> NCHW
-        array = array.expandDims(0);
+                // 归一化到 [0, 1] 并按 NCHW 格式存储
+                // batch=0, channel=0 (R), y, x
+                data[0 * channels * inputHeight * inputWidth + 0 * inputHeight * inputWidth + y * inputWidth + x] = r
+                        / 255.0f;
+                data[0 * channels * inputHeight * inputWidth + 1 * inputHeight * inputWidth + y * inputWidth + x] = g
+                        / 255.0f;
+                data[0 * channels * inputHeight * inputWidth + 2 * inputHeight * inputWidth + y * inputWidth + x] = b
+                        / 255.0f;
+            }
+        }
 
-        // 转换为 float32
-        array = array.toType(DataType.FLOAT32, false);
+        // 直接创建正确 shape 的 NDArray，避免任何转换操作
+        NDArray array = manager.create(data, new ai.djl.ndarray.types.Shape(1, channels, inputHeight, inputWidth));
 
         return new NDList(array);
     }
 
     @Override
     public DetectedObjects processOutput(TranslatorContext ctx, NDList list) {
-        // YOLOv8 输出格式: [1, 84, 8400] 或 [1, numClasses+4, numAnchors]
+        // YOLOv8 输出格式: [1, 84, 8400] 或 [84, 8400] (numClasses+4, numAnchors)
         NDArray output = list.singletonOrThrow();
 
-        // 移除 batch 维度如果存在
-        if (output.getShape().dimension() == 3) {
-            output = output.squeeze(0);
+        // 直接获取原始数据，避免使用 squeeze/transpose 等不兼容操作
+        float[] rawData = output.toFloatArray();
+        long[] shape = output.getShape().getShape();
+
+        // 解析形状
+        int numChannels, numAnchors;
+        boolean hasBatchDim = shape.length == 3;
+        if (hasBatchDim) {
+            // [1, 84, 8400]
+            numChannels = (int) shape[1];
+            numAnchors = (int) shape[2];
+        } else {
+            // [84, 8400]
+            numChannels = (int) shape[0];
+            numAnchors = (int) shape[1];
         }
 
-        // 转置: [84, 8400] -> [8400, 84]
-        output = output.transpose();
-
-        long numDetections = output.getShape().get(0);
-        int numClasses = classLabels.isEmpty() ? (int) (output.getShape().get(1) - 4) : classLabels.size();
+        int numClasses = classLabels.isEmpty() ? numChannels - 4 : classLabels.size();
 
         List<String> classNames = new ArrayList<>();
         List<Double> probabilities = new ArrayList<>();
         List<BoundingBox> boundingBoxes = new ArrayList<>();
 
-        float[] outputData = output.toFloatArray();
-        int stride = (int) output.getShape().get(1);
-
-        // 解析每个检测框
+        // 解析每个检测框 - 使用纯 Java 手动转置访问
+        // 原始数据布局: [channel][anchor] -> 需要按列访问实现转置
         List<float[]> detections = new ArrayList<>();
-        for (int i = 0; i < numDetections; i++) {
-            int offset = i * stride;
-
-            // 前 4 个值是边界框 (cx, cy, w, h)
-            float cx = outputData[offset];
-            float cy = outputData[offset + 1];
-            float w = outputData[offset + 2];
-            float h = outputData[offset + 3];
+        for (int a = 0; a < numAnchors; a++) {
+            // 手动转置: 访问 rawData[channel * numAnchors + a] 获取 [a, channel] 的值
+            // 前 4 个通道是边界框 (cx, cy, w, h)
+            float cx = rawData[0 * numAnchors + a];
+            float cy = rawData[1 * numAnchors + a];
+            float w = rawData[2 * numAnchors + a];
+            float h = rawData[3 * numAnchors + a];
 
             // 找到最大类别置信度
             float maxConf = 0;
             int maxClassIdx = 0;
             for (int c = 0; c < numClasses; c++) {
-                float conf = outputData[offset + 4 + c];
+                float conf = rawData[(4 + c) * numAnchors + a];
                 if (conf > maxConf) {
                     maxConf = conf;
                     maxClassIdx = c;

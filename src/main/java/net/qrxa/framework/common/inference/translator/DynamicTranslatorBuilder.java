@@ -4,7 +4,6 @@ import ai.djl.modality.cv.Image;
 import ai.djl.modality.cv.transform.Normalize;
 import ai.djl.modality.cv.transform.Resize;
 import ai.djl.modality.cv.transform.ToTensor;
-import ai.djl.modality.cv.translator.ImageClassificationTranslator;
 import ai.djl.translate.Pipeline;
 import ai.djl.translate.Translator;
 import lombok.extern.slf4j.Slf4j;
@@ -57,24 +56,20 @@ public class DynamicTranslatorBuilder {
     private static Translator<Image, ?> buildClassificationTranslator(Model model) {
         int width = model.getInputWidthOrDefault();
         int height = model.getInputHeightOrDefault();
-
-        // 构建预处理管道
-        Pipeline pipeline = buildPreprocessPipeline(model, width, height);
-
-        // 获取类别标签
         List<String> classLabels = model.parseClassLabels();
-
-        ImageClassificationTranslator.Builder builder = ImageClassificationTranslator.builder()
-                .setPipeline(pipeline)
-                .optApplySoftmax(true);
-
-        // 如果有类别标签，设置同义词映射
-        if (!classLabels.isEmpty()) {
-            builder.optSynset(classLabels);
-        }
+        float[] mean = model.parseMeanArray();
+        float[] std = model.parseStdArray();
 
         log.info("构建分类翻译器: inputSize={}x{}, classes={}", width, height, classLabels.size());
-        return builder.build();
+
+        // 使用自定义分类翻译器，避免 ONNX Runtime 不兼容的操作
+        return new ClassificationTranslator(
+                width,
+                height,
+                classLabels,
+                mean,
+                std,
+                true); // applySoftmax
     }
 
     /**

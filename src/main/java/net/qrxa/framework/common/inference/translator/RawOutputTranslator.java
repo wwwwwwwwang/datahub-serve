@@ -4,7 +4,6 @@ import ai.djl.modality.cv.Image;
 import ai.djl.ndarray.NDArray;
 import ai.djl.ndarray.NDList;
 import ai.djl.ndarray.NDManager;
-import ai.djl.ndarray.types.DataType;
 import ai.djl.translate.Batchifier;
 import ai.djl.translate.Translator;
 import ai.djl.translate.TranslatorContext;
@@ -32,20 +31,35 @@ public class RawOutputTranslator implements Translator<Image, float[]> {
     public NDList processInput(TranslatorContext ctx, Image input) {
         NDManager manager = ctx.getNDManager();
 
-        // 转换为 NDArray
-        NDArray array = input.toNDArray(manager, Image.Flag.COLOR);
+        // 使用 DJL 图像工具进行 Resize
+        Image resized = input;
+        if (input.getWidth() != inputWidth || input.getHeight() != inputHeight) {
+            resized = input.resize(inputWidth, inputHeight, false);
+        }
 
-        // 归一化到 [0, 1]
-        array = array.div(255.0f);
+        // 获取图像的 BufferedImage 用于纯 Java 处理
+        java.awt.image.BufferedImage bufferedImage = (java.awt.image.BufferedImage) resized.getWrappedImage();
 
-        // 调整维度 HWC -> CHW
-        array = array.transpose(2, 0, 1);
+        // 使用纯 Java 创建 NCHW 格式的浮点数组
+        int channels = 3;
+        float[] data = new float[1 * channels * inputHeight * inputWidth];
 
-        // 添加 batch 维度
-        array = array.expandDims(0);
+        for (int y = 0; y < inputHeight; y++) {
+            for (int x = 0; x < inputWidth; x++) {
+                int rgb = bufferedImage.getRGB(x, y);
+                int r = (rgb >> 16) & 0xFF;
+                int g = (rgb >> 8) & 0xFF;
+                int b = rgb & 0xFF;
 
-        // 转换为 float32
-        array = array.toType(DataType.FLOAT32, false);
+                // 归一化到 [0, 1] 并按 NCHW 格式存储
+                data[0 * inputHeight * inputWidth + y * inputWidth + x] = r / 255.0f;
+                data[1 * inputHeight * inputWidth + y * inputWidth + x] = g / 255.0f;
+                data[2 * inputHeight * inputWidth + y * inputWidth + x] = b / 255.0f;
+            }
+        }
+
+        // 直接创建正确 shape 的 NDArray，避免任何转换操作
+        NDArray array = manager.create(data, new ai.djl.ndarray.types.Shape(1, channels, inputHeight, inputWidth));
 
         return new NDList(array);
     }
