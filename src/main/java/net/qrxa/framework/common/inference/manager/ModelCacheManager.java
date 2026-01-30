@@ -13,7 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 import net.qrxa.framework.common.inference.config.InferenceProperties;
 import net.qrxa.framework.common.inference.translator.DynamicTranslatorBuilder;
 import net.qrxa.model.entity.Model;
-import org.springframework.stereotype.Component;
 
 import javax.annotation.PreDestroy;
 import java.io.IOException;
@@ -29,12 +28,12 @@ import java.util.concurrent.TimeUnit;
 /**
  * 模型缓存管理器
  * 负责模型的懒加载、缓存和资源管理
+ * 由 InferenceAutoConfiguration 注册为 Bean
  *
  * @author wangjian
  * @date 2026/01/30
  */
 @Slf4j
-@Component
 @RequiredArgsConstructor
 public class ModelCacheManager {
 

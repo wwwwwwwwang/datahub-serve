@@ -33,12 +33,12 @@ import java.util.Map;
 
 /**
  * DJL 模型推理服务实现
+ * 由 InferenceAutoConfiguration 注册为 Bean
  *
  * @author wangjian
  * @date 2026/01/30
  */
 @Slf4j
-@Service
 @RequiredArgsConstructor
 public class DjlModelInferenceServiceImpl implements ModelInferenceService {
 
