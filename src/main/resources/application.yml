@@ -35,6 +35,7 @@ spring:
       - knife4j
       - mybatis-plus
       - springdoc
+      - inference
   # 添加启动信息配置 - 确保显示端口号等关键信息
   main:
     # 显示启动信息，包括端口号、应用名称等

@@ -22,7 +22,6 @@ import java.util.List;
  */
 public interface ModelService extends BaseService<Model> {
 
-
     /**
      * AI检测
      *
@@ -34,12 +33,13 @@ public interface ModelService extends BaseService<Model> {
 
     /**
      * 模型检测
+     * 支持新版 DJL 推理 (返回 InferenceResult) 和旧版推理 (返回 ModelResult)
      *
      * @param modelId   模型ID
      * @param imagePath 图片路径
-     * @return 检测结果
+     * @return 检测结果 (InferenceResult 或 ModelResult)
      */
-    ModelResult<?> detect(Long modelId, String imagePath);
+    Object detect(Long modelId, String imagePath);
 
     /**
      * 分页查询模型列表
@@ -103,4 +103,14 @@ public interface ModelService extends BaseService<Model> {
      * @param saveRequest 保存检测记录请求
      */
     void saveDetectLog(SaveDetectLogRequest saveRequest);
+
+    /**
+     * 比对推理结果
+     * 同时使用 ONNX（旧版）和 DJL（新版）进行推理并对比结果
+     *
+     * @param modelId   模型ID
+     * @param imagePath 图片路径
+     * @return 比对结果
+     */
+    net.qrxa.model.response.InferenceCompareResponse compareDetect(Long modelId, String imagePath);
 }

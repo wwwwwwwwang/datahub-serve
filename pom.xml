@@ -47,6 +47,9 @@
         <!-- Phase 4: 高风险升级 - 保留旧版本（需充分测试） -->
         <!-- WARNING: OpenCV 4.9.x may have breaking changes in image processing APIs -->
         <opencv.version>4.0.1-1.5</opencv.version>
+
+        <!-- DJL (Deep Java Library) 版本 -->
+        <djl.version>0.31.0</djl.version>
     </properties>
 
     <dependencies>
@@ -85,6 +88,30 @@
             <version>${opencv.version}</version>
             <classifier>linux-x86_64</classifier>
         </dependency>
+
+        <!-- ==================== DJL (Deep Java Library) ==================== -->
+        <!-- DJL 核心 API -->
+        <dependency>
+            <groupId>ai.djl</groupId>
+            <artifactId>api</artifactId>
+            <version>${djl.version}</version>
+        </dependency>
+
+        <!-- DJL ONNX Runtime 引擎 -->
+        <dependency>
+            <groupId>ai.djl.onnxruntime</groupId>
+            <artifactId>onnxruntime-engine</artifactId>
+            <version>${djl.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- DJL 基础数据集 (图像处理) -->
+        <dependency>
+            <groupId>ai.djl</groupId>
+            <artifactId>basicdataset</artifactId>
+            <version>${djl.version}</version>
+        </dependency>
+        <!-- ==================== DJL END ==================== -->
 
         <!--OGNL 表达式引擎-->
         <dependency>
