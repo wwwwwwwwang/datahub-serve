@@ -16,7 +16,6 @@ import net.qrxa.framework.common.inference.service.ModelInferenceService;
 import net.qrxa.framework.common.storage.properties.StorageProperties;
 import net.qrxa.model.entity.Model;
 import net.qrxa.model.enums.TranslatorType;
-import org.springframework.stereotype.Service;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -198,16 +197,13 @@ public class DjlModelInferenceServiceImpl implements ModelInferenceService {
     // ==================== 私有辅助方法 ====================
 
     /**
-     * 构建完整路径
+     * 构建完整路径 (与 ONNX 服务保持一致)
      */
     private String buildFullPath(String relativePath) {
         if (relativePath == null) {
             throw new IllegalArgumentException("路径不能为空");
         }
-        // 如果已经是绝对路径，直接返回
-        if (Paths.get(relativePath).isAbsolute()) {
-            return relativePath;
-        }
+        // 与 ONNX 服务保持一致的路径拼接方式
         return storageProperties.getLocation() + relativePath;
     }
 
