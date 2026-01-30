@@ -6,7 +6,6 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import net.qrxa.framework.common.annotation.Log;
-import net.qrxa.framework.common.onnx.entity.ModelResult;
 import net.qrxa.framework.config.web.controller.BaseController;
 import net.qrxa.framework.config.web.protocol.Result;
 import net.qrxa.model.entity.Model;

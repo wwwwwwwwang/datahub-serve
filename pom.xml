@@ -40,13 +40,10 @@
         <ognl.version>3.4.3</ognl.version>
 
         <!-- Phase 2: AI/ML组件升级 -->
-        <onnxruntime.version>1.19.2</onnxruntime.version>
         <volcengine-java-sdk-ark-runtime.version>0.2.31
         </volcengine-java-sdk-ark-runtime.version> <!-- Keep 0.2.31: newer versions not widely available -->
 
         <!-- Phase 4: 高风险升级 - 保留旧版本（需充分测试） -->
-        <!-- WARNING: OpenCV 4.9.x may have breaking changes in image processing APIs -->
-        <opencv.version>4.0.1-1.5</opencv.version>
 
         <!-- DJL (Deep Java Library) 版本 -->
         <djl.version>0.31.0</djl.version>
@@ -65,28 +62,6 @@
                     <groupId>io.swagger.core.v3</groupId>
                 </exclusion>
             </exclusions>
-        </dependency>
-
-        <!-- 微软的 ONNX Runtime Java API -->
-        <dependency>
-            <groupId>com.microsoft.onnxruntime</groupId>
-            <artifactId>onnxruntime</artifactId>
-            <version>${onnxruntime.version}</version>
-        </dependency>
-
-        <!-- JavaCPP 提供的 OpenCV 封装 -->
-        <dependency>
-            <groupId>org.bytedeco</groupId>
-            <artifactId>opencv</artifactId>
-            <version>${opencv.version}</version>
-        </dependency>
-
-        <!-- OpenCV Linux x64 平台依赖 -->
-        <dependency>
-            <groupId>org.bytedeco</groupId>
-            <artifactId>opencv</artifactId>
-            <version>${opencv.version}</version>
-            <classifier>linux-x86_64</classifier>
         </dependency>
 
         <!-- ==================== DJL (Deep Java Library) ==================== -->
