@@ -1,9 +1,9 @@
 package net.qrxa.framework.common.inference.translator;
 
 import ai.djl.modality.cv.Image;
-import ai.djl.modality.cv.output.BoundingBox;
 import ai.djl.modality.cv.output.DetectedObjects;
 import ai.djl.modality.cv.output.Rectangle;
+import ai.djl.modality.cv.output.BoundingBox;
 import ai.djl.ndarray.NDArray;
 import ai.djl.ndarray.NDList;
 import ai.djl.ndarray.NDManager;
@@ -53,18 +53,14 @@ public class YoloV8Translator implements Translator<Image, DetectedObjects> {
         originalWidth = input.getWidth();
         originalHeight = input.getHeight();
 
-        // 转换为 NDArray
-        NDArray array = input.toNDArray(manager);
+        // 使用 DJL 图像工具进行 Resize
+        Image resized = input;
+        if (input.getWidth() != inputWidth || input.getHeight() != inputHeight) {
+            resized = input.resize(inputWidth, inputHeight, false);
+        }
 
-        // Resize 到模型输入尺寸
-        array = ai.djl.ndarray.NDArrays.stack(
-                new NDList(
-                        array.get(":, :, 0"),
-                        array.get(":, :, 1"),
-                        array.get(":, :, 2")));
-
-        // 实际使用 resize 方法
-        array = input.toNDArray(manager, Image.Flag.COLOR);
+        // 转换为 NDArray (HWC 格式, RGB 通道)
+        NDArray array = resized.toNDArray(manager, Image.Flag.COLOR);
 
         // 归一化到 [0, 1]
         array = array.div(255.0f);
@@ -72,7 +68,7 @@ public class YoloV8Translator implements Translator<Image, DetectedObjects> {
         // 调整维度 HWC -> CHW
         array = array.transpose(2, 0, 1);
 
-        // 添加 batch 维度
+        // 添加 batch 维度: CHW -> NCHW
         array = array.expandDims(0);
 
         // 转换为 float32
