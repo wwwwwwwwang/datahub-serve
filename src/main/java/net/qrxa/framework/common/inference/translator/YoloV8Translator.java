@@ -261,7 +261,7 @@ public class YoloV8Translator implements Translator<Image, DetectedObjects> {
                 float x2 = cx + w / 2;
                 float y2 = cy + h / 2;
 
-                detections.add(new float[] { x1, y1, x2, y2, maxConf, maxClassIdx });
+                detections.add(new float[] { x1, y1, x2, y2, finalConf, maxClassIdx });
             }
 
             // 执行 NMS
