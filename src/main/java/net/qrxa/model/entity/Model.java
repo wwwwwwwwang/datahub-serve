@@ -1,6 +1,7 @@
 package net.qrxa.model.entity;
 
 import com.alibaba.fastjson2.JSON;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -180,7 +181,7 @@ public class Model extends BaseEntity {
      * @return 归一化均值数组，如果解析失败返回 null
      */
     public float[] parseMeanArray() {
-        if (inputMean == null || inputMean.isBlank()) {
+        if (StrUtil.isBlank(inputMean)) {
             return null;
         }
         try {
@@ -201,7 +202,7 @@ public class Model extends BaseEntity {
      * @return 归一化标准差数组，如果解析失败返回 null
      */
     public float[] parseStdArray() {
-        if (inputStd == null || inputStd.isBlank()) {
+        if (StrUtil.isBlank(inputStd)) {
             return null;
         }
         try {
@@ -222,7 +223,7 @@ public class Model extends BaseEntity {
      * @return 类别标签列表，如果解析失败返回空列表
      */
     public List<String> parseClassLabels() {
-        if (classLabels == null || classLabels.isBlank()) {
+        if (StrUtil.isBlank(classLabels)) {
             return Collections.emptyList();
         }
         try {

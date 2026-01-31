@@ -20,10 +20,12 @@ import net.qrxa.model.entity.Model;
 import net.qrxa.model.enums.DataType;
 import net.qrxa.model.enums.ModelStatus;
 import net.qrxa.model.enums.TranslatorType;
+import net.qrxa.framework.common.inference.utils.ModelInspector;
 import net.qrxa.model.request.ModelCreateRequest;
 import net.qrxa.model.request.ModelQueryRequest;
 import net.qrxa.model.request.ModelUpdateRequest;
 import net.qrxa.model.request.SaveDetectLogRequest;
+import net.qrxa.model.response.ModelParseResponse;
 import net.qrxa.model.response.ModelResponse;
 import net.qrxa.service.ModelCheckLogService;
 import net.qrxa.service.ModelService;
@@ -321,7 +323,6 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
      * @param saveRequest 保存检测记录请求
      */
     @Override
-    @Transactional
     public void saveDetectLog(SaveDetectLogRequest saveRequest) {
         ServiceAssert.notNull(saveRequest, "保存请求不能为空");
         ServiceAssert.notNull(saveRequest.getModelId(), "模型ID不能为空");
@@ -345,5 +346,30 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
             log.error("保存检测记录失败 - 模型[{}], 图片[{}]", model.getName(), saveRequest.getImgPath(), e);
             throw new RuntimeException("保存检测记录失败", e);
         }
+    }
+
+    /**
+     * 解析模型文件
+     *
+     * @param modelPath 模型文件路径 (相对路径)
+     * @return 模型解析结果
+     */
+    @Override
+    public ModelParseResponse parseModel(String modelPath) {
+        // 构建绝对路径
+        String fullPath = storageProperties.getLocation() + modelPath;
+        
+        // 调用 Inspector 解析
+        ModelInspector.InspectionResult result = ModelInspector.inspect(fullPath);
+        
+        // 构建响应
+        return new ModelParseResponse()
+                .setInputWidth(result.getWidth())
+                .setInputHeight(result.getHeight())
+                .setClassCount(result.getClassCount())
+                .setRecommendedTranslatorType(result.getType())
+                .setWarningMessages(result.getWarnings())
+                .setInputShapeDesc(result.getInputShape())
+                .setOutputShapeDesc(result.getOutputShape());
     }
 }

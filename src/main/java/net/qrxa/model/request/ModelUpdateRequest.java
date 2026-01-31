@@ -56,7 +56,7 @@ public class ModelUpdateRequest {
     private String features;
 
     @Schema(description = "翻译器类型", example = "YOLO_V8")
-    private net.qrxa.model.enums.TranslatorType translatorType;
+    private TranslatorType translatorType;
 
     @Schema(description = "模型输入宽度", example = "640")
     private Integer inputWidth;

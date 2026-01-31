@@ -91,95 +91,129 @@ public class YoloV8Translator implements Translator<Image, DetectedObjects> {
 
     @Override
     public DetectedObjects processOutput(TranslatorContext ctx, NDList list) {
-        // YOLOv8 输出格式: [1, 84, 8400] 或 [84, 8400] (numClasses+4, numAnchors)
-        NDArray output = list.singletonOrThrow();
+        try {
+            // YOLOv8 输出格式: [1, 84, 8400] 或 [84, 8400] (numClasses+4, numAnchors)
+            NDArray output = list.singletonOrThrow();
 
-        // 直接获取原始数据，避免使用 squeeze/transpose 等不兼容操作
-        float[] rawData = output.toFloatArray();
-        long[] shape = output.getShape().getShape();
+            // 直接获取原始数据，避免使用 squeeze/transpose 等不兼容操作
+            float[] rawData = output.toFloatArray();
+            long[] shape = output.getShape().getShape();
 
-        // 解析形状
-        int numChannels, numAnchors;
-        boolean hasBatchDim = shape.length == 3;
-        if (hasBatchDim) {
-            // [1, 84, 8400]
-            numChannels = (int) shape[1];
-            numAnchors = (int) shape[2];
-        } else {
-            // [84, 8400]
-            numChannels = (int) shape[0];
-            numAnchors = (int) shape[1];
-        }
+            // 解析形状
+            int numChannels, numAnchors;
+            boolean hasBatchDim = shape.length == 3;
+            if (hasBatchDim) {
+                // [1, 84, 8400]
+                numChannels = (int) shape[1];
+                numAnchors = (int) shape[2];
+            } else {
+                // [84, 8400]
+                numChannels = (int) shape[0];
+                numAnchors = (int) shape[1];
+            }
 
-        int numClasses = classLabels.isEmpty() ? numChannels - 4 : classLabels.size();
+            int numClasses = classLabels.isEmpty() ? numChannels - 4 : classLabels.size();
+            
+            // 记录调试信息 (仅在出错时或 debug 模式)
+            if (log.isDebugEnabled()) {
+                log.debug("YOLOv8 Output Shape: {}, Channels: {}, Anchors: {}, ConfigClasses: {}", 
+                        java.util.Arrays.toString(shape), numChannels, numAnchors, classLabels.size());
+            }
 
-        List<String> classNames = new ArrayList<>();
-        List<Double> probabilities = new ArrayList<>();
-        List<BoundingBox> boundingBoxes = new ArrayList<>();
+            List<String> classNames = new ArrayList<>();
+            List<Double> probabilities = new ArrayList<>();
+            List<BoundingBox> boundingBoxes = new ArrayList<>();
 
-        // 解析每个检测框 - 使用纯 Java 手动转置访问
-        // 原始数据布局: [channel][anchor] -> 需要按列访问实现转置
-        List<float[]> detections = new ArrayList<>();
-        for (int a = 0; a < numAnchors; a++) {
-            // 手动转置: 访问 rawData[channel * numAnchors + a] 获取 [a, channel] 的值
-            // 前 4 个通道是边界框 (cx, cy, w, h)
-            float cx = rawData[0 * numAnchors + a];
-            float cy = rawData[1 * numAnchors + a];
-            float w = rawData[2 * numAnchors + a];
-            float h = rawData[3 * numAnchors + a];
+            // 解析每个检测框 - 使用纯 Java 手动转置访问
+            List<float[]> detections = new ArrayList<>();
+            
+            // 预计算偏移量
+            int stride = numAnchors;
+            
+            for (int a = 0; a < numAnchors; a++) {
+                // 找到最大类别置信度
+                float maxConf = 0;
+                int maxClassIdx = 0;
+                
+                // 遍历所有类别
+                // 注意：这里必须限制 c < numChannels - 4，防止 rawData 越界
+                // 如果模型实际输出类别数(numChannels-4)比配置的类别数(numClasses)少，以模型输出为准
+                int actualModelClasses = numChannels - 4;
+                int loopClasses = Math.min(numClasses, actualModelClasses);
 
-            // 找到最大类别置信度
-            float maxConf = 0;
-            int maxClassIdx = 0;
-            for (int c = 0; c < numClasses; c++) {
-                float conf = rawData[(4 + c) * numAnchors + a];
-                if (conf > maxConf) {
-                    maxConf = conf;
-                    maxClassIdx = c;
+                for (int c = 0; c < loopClasses; c++) {
+                    // rawData 索引计算: (4 + c) * stride + a
+                    int index = (4 + c) * stride + a;
+                    if (index >= rawData.length) break; // 防御性检查
+                    
+                    float conf = rawData[index];
+                    if (conf > maxConf) {
+                        maxConf = conf;
+                        maxClassIdx = c;
+                    }
                 }
+
+                // 过滤低置信度检测
+                if (maxConf < confThreshold) {
+                    continue;
+                }
+
+                // 手动转置获取坐标
+                float cx = rawData[0 * stride + a];
+                float cy = rawData[1 * stride + a];
+                float w = rawData[2 * stride + a];
+                float h = rawData[3 * stride + a];
+
+                // 转换为 (x1, y1, x2, y2) 格式
+                float x1 = cx - w / 2;
+                float y1 = cy - h / 2;
+                float x2 = cx + w / 2;
+                float y2 = cy + h / 2;
+
+                detections.add(new float[] { x1, y1, x2, y2, maxConf, maxClassIdx });
             }
 
-            // 过滤低置信度检测
-            if (maxConf < confThreshold) {
-                continue;
+            // 执行 NMS
+            List<float[]> nmsResults = applyNMS(detections, nmsThreshold);
+
+            // 转换为 DetectedObjects
+            for (float[] det : nmsResults) {
+                // 归一化坐标
+                double x = det[0] / inputWidth;
+                double y = det[1] / inputHeight;
+                double width = (det[2] - det[0]) / inputWidth;
+                double height = (det[3] - det[1]) / inputHeight;
+
+                // 限制在 [0, 1] 范围内
+                x = Math.max(0, Math.min(1, x));
+                y = Math.max(0, Math.min(1, y));
+                width = Math.max(0, Math.min(1 - x, width));
+                height = Math.max(0, Math.min(1 - y, height));
+
+                int classIdx = (int) det[5];
+                String className;
+                
+                // 安全获取各类别名称
+                if (classIdx >= 0 && classIdx < classLabels.size()) {
+                    className = classLabels.get(classIdx);
+                } else {
+                    // 记录一次警告
+                    log.warn("检测到越界类别索引: {} (Labels Size: {}). 使用默认名称。", classIdx, classLabels.size());
+                    className = "class_" + classIdx;
+                }
+
+                classNames.add(className);
+                probabilities.add((double) det[4]);
+                boundingBoxes.add(new Rectangle(x, y, width, height));
             }
 
-            // 转换为 (x1, y1, x2, y2) 格式
-            float x1 = cx - w / 2;
-            float y1 = cy - h / 2;
-            float x2 = cx + w / 2;
-            float y2 = cy + h / 2;
-
-            detections.add(new float[] { x1, y1, x2, y2, maxConf, maxClassIdx });
+            return new DetectedObjects(classNames, probabilities, boundingBoxes);
+            
+        } catch (Exception e) {
+            log.error("YOLOv8 后处理发生异常: {}", e.getMessage(), e);
+            // 返回空结果而不是抛出异常，避免整个服务崩溃
+            return new DetectedObjects(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
         }
-
-        // 执行 NMS
-        List<float[]> nmsResults = applyNMS(detections, nmsThreshold);
-
-        // 转换为 DetectedObjects
-        for (float[] det : nmsResults) {
-            // 归一化坐标
-            double x = det[0] / inputWidth;
-            double y = det[1] / inputHeight;
-            double width = (det[2] - det[0]) / inputWidth;
-            double height = (det[3] - det[1]) / inputHeight;
-
-            // 限制在 [0, 1] 范围内
-            x = Math.max(0, Math.min(1, x));
-            y = Math.max(0, Math.min(1, y));
-            width = Math.max(0, Math.min(1 - x, width));
-            height = Math.max(0, Math.min(1 - y, height));
-
-            int classIdx = (int) det[5];
-            String className = classIdx < classLabels.size() ? classLabels.get(classIdx) : "class_" + classIdx;
-
-            classNames.add(className);
-            probabilities.add((double) det[4]);
-            boundingBoxes.add(new Rectangle(x, y, width, height));
-        }
-
-        log.debug("检测到 {} 个目标 (NMS后)", nmsResults.size());
-        return new DetectedObjects(classNames, probabilities, boundingBoxes);
     }
 
     /**

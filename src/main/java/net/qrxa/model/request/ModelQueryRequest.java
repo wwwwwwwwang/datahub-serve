@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import net.qrxa.model.enums.DataType;
 import net.qrxa.model.enums.ModelStatus;
+import net.qrxa.model.enums.TranslatorType;
 
 /**
  * 模型查询请求
@@ -31,5 +32,5 @@ public class ModelQueryRequest {
     private String features;
 
     @Schema(description = "翻译器类型", example = "YOLO_V8")
-    private net.qrxa.model.enums.TranslatorType translatorType;
+    private TranslatorType translatorType;
 }

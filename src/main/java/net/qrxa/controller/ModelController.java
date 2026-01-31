@@ -11,6 +11,7 @@ import net.qrxa.framework.config.web.protocol.Result;
 import net.qrxa.model.entity.Model;
 import net.qrxa.model.enums.BusinessType;
 import net.qrxa.model.request.*;
+import net.qrxa.model.response.ModelParseResponse;
 import net.qrxa.model.response.ModelResponse;
 import net.qrxa.service.ModelService;
 import org.springframework.validation.annotation.Validated;
@@ -139,5 +140,15 @@ public class ModelController extends BaseController {
     public Result<Void> saveDetectLog(@Valid @RequestBody SaveDetectLogRequest saveRequest) {
         modelService.saveDetectLog(saveRequest);
         return success("检测记录保存成功");
+    }
+    /**
+     * 解析模型文件
+     */
+    @Log(title = "解析模型文件", businessType = BusinessType.OTHER)
+    @Operation(summary = "解析模型文件", description = "解析 ONNX 模型文件，提取输入输出形状和标签数量")
+    @PostMapping("/parse")
+    public Result<ModelParseResponse> parseModel(
+            @Parameter(description = "模型解析请求") @Validated @RequestBody ModelParseRequest request) {
+        return success(modelService.parseModel(request.getModelPath()));
     }
 }

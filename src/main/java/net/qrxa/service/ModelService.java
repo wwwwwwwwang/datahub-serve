@@ -8,6 +8,7 @@ import net.qrxa.model.request.ModelCreateRequest;
 import net.qrxa.model.request.ModelQueryRequest;
 import net.qrxa.model.request.ModelUpdateRequest;
 import net.qrxa.model.request.SaveDetectLogRequest;
+import net.qrxa.model.response.ModelParseResponse;
 import net.qrxa.model.response.ModelResponse;
 
 import java.util.List;
@@ -101,4 +102,12 @@ public interface ModelService extends BaseService<Model> {
      * @param saveRequest 保存检测记录请求
      */
     void saveDetectLog(SaveDetectLogRequest saveRequest);
+
+    /**
+     * 解析模型文件
+     *
+     * @param modelPath 模型文件路径
+     * @return 模型解析结果
+     */
+    ModelParseResponse parseModel(String modelPath);
 }
