@@ -43,8 +43,9 @@ public class YoloV8Translator implements Translator<Image, DetectedObjects> {
         this.inputHeight = inputHeight;
         this.confThreshold = confThreshold;
         this.nmsThreshold = nmsThreshold;
-        this.classLabels = classLabels != null ? classLabels : new ArrayList<>();
-        this.translatorType = translatorType;
+        // 确保列表可变，防止 UnsupportOperationException
+        this.classLabels = classLabels != null ? new ArrayList<>(classLabels) : new ArrayList<>();
+        this.translatorType = translatorType != null ? translatorType : TranslatorType.YOLO_V8;
     }
 
     @Override
