@@ -137,7 +137,43 @@ public class ModelInspector {
                 
                 // 执行预测
                 try (ai.djl.inference.Predictor<NDList, NDList> predictor = model.newPredictor()) {
-                     NDList outputList = predictor.predict(inputList);
+                     NDList outputList = null;
+                     
+                     try {
+                        outputList = predictor.predict(inputList);
+                     } catch (Exception e) {
+                         // 捕获输入尺寸不匹配异常，例如: "Got: 640 Expected: 224"
+                         String msg = e.getMessage();
+                         if (msg != null && msg.contains("Expected:")) {
+                             log.warn("Dry Run 尺寸不匹配，尝试自动调整尝试: {}", msg);
+                             // 提取期望尺寸 (简单的正则表达式或字符串解析)
+                             // 假设格式中有 "Expected: 224"
+                             try {
+                                 String[] parts = msg.split("Expected:");
+                                 if (parts.length > 1) {
+                                     String numStr = parts[1].trim().split("[^0-9]")[0];
+                                     int expectedSize = Integer.parseInt(numStr);
+                                     
+                                     log.info("检测到期望输入尺寸: {}", expectedSize);
+                                     if (expectedSize > 0 && expectedSize < 4096) {
+                                         // 更新 width/height 以便返回正确结果
+                                         width = expectedSize;
+                                         height = expectedSize; // 假设方形输入
+                                         
+                                         // 重试 Dry Run
+                                         ai.djl.ndarray.NDArray retryInput = manager.zeros(new Shape(1, 3, height, width));
+                                         outputList = predictor.predict(new NDList(retryInput));
+                                     }
+                                 }
+                             } catch (Exception parseEx) {
+                                 log.warn("解析期望尺寸失败", parseEx);
+                             }
+                         }
+                         
+                         if (outputList == null) {
+                             throw e; // 如果没恢复成功，抛出原始异常
+                         }
+                     }
                 
                      if (outputList != null && !outputList.isEmpty()) {
                      ai.djl.ndarray.NDArray output = outputList.get(0);
