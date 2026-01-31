@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import net.qrxa.model.enums.DataType;
 import net.qrxa.model.enums.ModelStatus;
+import net.qrxa.model.enums.TranslatorType;
 
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
