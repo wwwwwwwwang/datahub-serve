@@ -50,117 +50,124 @@ public class ModelInspector {
 
         log.info("开始解析模型: {}", modelPath);
 
-        // 使用通用 Criteria 加载模型结构，使用 NDList 作为输入输出，避免寻找具体的 Translator
+        // 使用通用 Criteria 加载模型结构
         Criteria<NDList, NDList> criteria = Criteria.builder()
                 .setTypes(NDList.class, NDList.class)
                 .optModelPath(path)
-                .optEngine("OnnxRuntime") // 强制使用 OnnxRuntime
+                .optEngine("OnnxRuntime")
                 .build();
 
         try (ZooModel<NDList, NDList> model = criteria.loadModel()) {
-            Model underlyingModel = model.getWrappedModel(); // 获取底层 NDList 模型
+            Model underlyingModel = model.getWrappedModel();
             log.info("模型加载成功: Class={}, Name={}", underlyingModel.getClass().getName(), underlyingModel.getName());
 
+            // 尝试强转为 OrtModel (如果类名包含 OrtModel)
+            // 注意：DJL 的 OrtModel 可能没有暴露直接获取 NodeInfo 的方法，
+            // 但我们可以尝试再次调用 describeInput/Output，或者解析 toString()
+            // 如果底层是 SymbolBlock，describeOutput 不支持。
+            
+            // 针对 OrtModel 的特殊处理 (通过反射或已知结构)
+            // 在 DJL 0.28+ 中，ONNX 模型通常包含输入输出的各种元数据。
+            // 但日志显示 `describeOutput` 抛出 `UnsupportedOperationException`，说明可能是 SymbolBlock。
+            
+            // 备选方案: 直接创建一个 dummy 输入进行一次 dry run (空跑) 来获取输出形状? 
+            // 不行，不知道输入大小。
+            
+            // 让我们尝试获取 artifact 中的 metadata
+            // 或者直接打印 model 属性
+            
             // 1. 分析输入层
-            // YOLOv8 通常输入: images [1, 3, 640, 640]
             Shape inputShape = null;
             int width = 640;
             int height = 640;
-
-            try {
-                // 尝试获取输入 Schema
+            
+            // 即使 inputShapes.get(0).getValue() 为 null，我们也尝试从 key (通常是 name) 推断
+            // 或者看 properties
+            
+             try {
                 PairList<String, Shape> inputShapes = underlyingModel.describeInput();
-                if (inputShapes == null) {
-                    log.warn("model.describeInput() 返回 null");
-                    warnings.add("无法获取输入信息: describeInput returned null");
-                } else if (inputShapes.isEmpty()) {
-                    log.warn("model.describeInput() 返回空列表");
-                    warnings.add("无法获取输入信息: describeInput returned empty list");
-                } else {
-                    log.info("Input Shapes: {}", inputShapes);
+                if (inputShapes != null && !inputShapes.isEmpty()) {
+                    log.info("Input Metadata: {}", inputShapes);
+                    // OnnxRuntime 加载时，有时 shape 信息不完整 (null)，此时需要查看 Artifact 属性或 Model 属性
+                    // 如果 value 为 null, 可能是动态 shape。
+                    
                     Shape shape = inputShapes.get(0).getValue();
-                    if (shape == null) {
-                         log.warn("输入形状为 null (Key={})", inputShapes.get(0).getKey());
-                         warnings.add("输入形状未定义 (null)");
-                    } else {
+                    if (shape != null) {
                         inputShape = shape;
-                        // Shape: [batch, channel, height, width]
-                        if (inputShape.dimension() == 4) {
-                            height = (int) inputShape.get(2);
-                            width = (int) inputShape.get(3);
-                            log.info("解析到输入尺寸: {}x{}", width, height);
-                        } else {
-                            log.warn("输入形状维度不是4: {}", inputShape);
-                        }
                     }
                 }
             } catch (Exception e) {
-                log.error("获取输入层形状异常", e);
-                warnings.add("无法获取输入层形状，使用默认值 640x640: " + e.getMessage());
+                log.warn("无法获取输入层形状: {}", e.getMessage());
+            }
+
+            // 如果 describeInput 失败或 shape 为 null，尝试从 model property 获取 (OpenCV/DJL 有时会把 info 放在 properties)
+            if (inputShape == null) {
+                 String inputInfo = underlyingModel.getProperty("input_info"); 
+                 log.info("Model Properties: {}", underlyingModel.getProperties());
+                 if (inputInfo == null) {
+                     warnings.add("无法获取输入形状 (null)且无额外属性，默认使用 640x640");
+                 }
+            } else if (inputShape.dimension() == 4) {
+                 height = (int) inputShape.get(2);
+                 width = (int) inputShape.get(3);
+                 log.info("解析到输入尺寸: {}x{}", width, height);
             }
 
             // 2. 分析输出层
-            // YOLOv8 通常输出: output0 [1, 84, 8400]
             Shape outputShape = null;
             int classCount = 0;
             TranslatorType type = TranslatorType.RAW;
-
+            
+            // 由于 describeOutput 抛异常 (not supported by SymbolBlock)
+            // 我们尝试一种更底层的方法：如果它是 OrtModel，它应该包装了 OnnxRuntime 的 Session。
+            // 但由于访问受限，我们只能尝试 "dry run" 或者 忽略输出解析，仅提示用户。
+            
+            // 尝试: 让用户知道目前只能解析到这里。
+            // 或者: 创建一个默认的 dummy input (1,3,640,640) 跑一次推理?
+            // 这是一个比较重的操作，但能拿到准确的 output shape。
+            
+            log.info("尝试通过 Dry Run (空跑) 获取输出形状...");
             try {
-                PairList<String, Shape> outputShapes = underlyingModel.describeOutput();
+                // 构造 Dummy Input
+                ai.djl.ndarray.NDManager manager = model.getNDManager();
+                // 假设输入是 [1, 3, width, height] (YOLO 标准)
+                // 如果上面没拿到 width/height，就用默认 640
+                ai.djl.ndarray.NDArray dummyInput = manager.zeros(new Shape(1, 3, height, width));
+                NDList inputList = new NDList(dummyInput);
                 
-                if (outputShapes == null) {
-                    log.warn("model.describeOutput() 返回 null");
-                     warnings.add("无法获取输出信息: describeOutput returned null");
-                } else if (outputShapes.isEmpty()) {
-                     log.warn("model.describeOutput() 返回空列表");
-                     warnings.add("无法获取输出信息: describeOutput returned empty list");
-                } else {
-                    log.info("Output Shapes: {}", outputShapes);
-                    Shape shape = outputShapes.get(0).getValue();
-                    if (shape == null) {
-                        log.warn("输出形状为 null (Key={})", outputShapes.get(0).getKey());
-                        warnings.add("输出形状未定义 (null)");
-                    } else {
-                        outputShape = shape;
-                        long[] shapeArr = outputShape.getShape();
-                        
-                        // 判断是否为 YOLOv8 格式: [batch, channels, anchors] -> [1, 84, 8400]
-                        
-                        if (shapeArr.length == 3) {
-                            int dim1 = (int) shapeArr[1];
-                            int dim2 = (int) shapeArr[2];
-                            
-                            // 启发式判断: 
-                            // YOLOv8 输出通常 channels 是 (4 + classes)，anchors 很大 (比如 8400)
-                            // COCO (80类) -> channels = 84
-                            
-                            if (dim2 > dim1) {
-                                // 格式: [1, 84, 8400]
-                                int channels = dim1;
-                                classCount = channels - 4;
-                                type = TranslatorType.YOLO_V8;
-                            } else {
-                                // 可能是 [1, 8400, 84] ? 较少见，先按标准 YOLOv8 处理
-                                 int channels = dim2;
-                                classCount = channels - 4;
-                                type = TranslatorType.YOLO_V8;
-                            }
-                            log.info("解析到输出: ClassCount={}, Type={}", classCount, type);
-                            
-                            if (classCount <= 0) {
-                               type = TranslatorType.RAW;
-                               warnings.add("推断类别数量异常: " + classCount + ", 降级为 RAW 类型");
-                               classCount = 0;
-                            }
+                // 执行预测
+                NDList outputList = underlyingModel.blockPredict(inputList);
+                
+                if (outputList != null && !outputList.isEmpty()) {
+                     ai.djl.ndarray.NDArray output = outputList.get(0);
+                     outputShape = output.getShape();
+                     log.info("Dry Run 成功，输出形状: {}", outputShape);
+                     
+                     // 分析输出
+                     long[] shapeArr = outputShape.getShape();
+                      if (shapeArr.length == 3) {
+                        int dim1 = (int) shapeArr[1];
+                        int dim2 = (int) shapeArr[2];
+                        if (dim2 > dim1) {
+                            int channels = dim1;
+                            classCount = channels - 4;
+                            type = TranslatorType.YOLO_V8;
                         } else {
-                            type = TranslatorType.RAW;
-                            warnings.add("无法识别的输出形状，无法自动推断类型: " + outputShape);
+                             int channels = dim2;
+                            classCount = channels - 4;
+                            type = TranslatorType.YOLO_V8;
                         }
+                        if (classCount <= 0) {
+                           type = TranslatorType.RAW;
+                           warnings.add("推断类别数量异常: " + classCount);
+                        }
+                    } else {
+                        warnings.add("Dry Run 输出形状不符合 YOLO 特征: " + outputShape);
                     }
                 }
             } catch (Exception e) {
-                log.error("获取输出层形状异常", e);
-                warnings.add("获取输出层形状失败: " + e.getMessage());
+                log.error("Dry Run 失败", e);
+                warnings.add("尝试空跑推断失败，无法获取输出形状: " + e.getMessage());
             }
 
             return new InspectionResult(
@@ -175,7 +182,7 @@ public class ModelInspector {
 
         } catch (Exception e) {
             log.error("模型解析失败: {}", modelPath, e);
-            throw new RuntimeException("模型文件解析失败，请确认文件格式是否正确: " + e.getMessage());
+            throw new RuntimeException("模型文件解析失败: " + e.getMessage());
         }
     }
 }
