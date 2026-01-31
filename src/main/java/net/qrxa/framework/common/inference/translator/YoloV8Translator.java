@@ -172,6 +172,13 @@ public class YoloV8Translator implements Translator<Image, DetectedObjects> {
                         java.util.Arrays.toString(shape), numChannels, numAnchors, isTransposed, translatorType);
             }
 
+            // 确保有可用的类别标签
+            if (classLabels.isEmpty()) {
+                 for (int i = 0; i < numClasses; i++) {
+                     classLabels.add("class_" + i);
+                 }
+            }
+
             List<String> classNames = new ArrayList<>();
             List<Double> probabilities = new ArrayList<>();
             List<BoundingBox> boundingBoxes = new ArrayList<>();
@@ -262,15 +269,12 @@ public class YoloV8Translator implements Translator<Image, DetectedObjects> {
                 float y2 = cy + h / 2;
 
                 detections.add(new float[] { x1, y1, x2, y2, finalConf, maxClassIdx });
-
-                if (a < 5) {
-                   log.info("Debug Anchor[{}]: conf={}, classIdx={}, rawObj={}, rawClass={}, box=[{},{},{},{}]", 
-                       a, finalConf, maxClassIdx, isV5 ? objConf : "N/A", maxClassScore, cx, cy, w, h);
-                }
             }
 
             // 执行 NMS
             List<float[]> nmsResults = applyNMS(detections, nmsThreshold);
+
+            boolean hasLoggedWarning = false;
 
             // 转换为 DetectedObjects
             for (float[] det : nmsResults) {
@@ -293,8 +297,11 @@ public class YoloV8Translator implements Translator<Image, DetectedObjects> {
                 if (classIdx >= 0 && classIdx < classLabels.size()) {
                     className = classLabels.get(classIdx);
                 } else {
-                    // 记录一次警告
-                    log.warn("检测到越界类别索引: {} (Labels Size: {}). 使用默认名称。", classIdx, classLabels.size());
+                    // 仅记录一次警告
+                    if (!hasLoggedWarning) {
+                        log.warn("检测到越界类别索引: {} (Labels Size: {}). 使用默认名称。", classIdx, classLabels.size());
+                        hasLoggedWarning = true;
+                    }
                     className = "class_" + classIdx;
                 }
 

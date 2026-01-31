@@ -229,8 +229,6 @@ public class Model extends BaseEntity {
         try {
             return JSON.parseArray(classLabels, String.class);
         } catch (Exception e) {
-            // 临时调试日志
-            System.err.println("解析标签失败: " + classLabels + " Error: " + e.getMessage());
             return Collections.emptyList();
         }
     }
