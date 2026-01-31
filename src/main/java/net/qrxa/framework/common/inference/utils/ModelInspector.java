@@ -198,8 +198,14 @@ public class ModelInspector {
                            type = TranslatorType.RAW;
                            warnings.add("推断类别数量异常: " + classCount);
                         }
+                    } else if (shapeArr.length == 2) {
+                        // 2D 输出通常是分类模型: [batch, classes]
+                        // 例如: (1, 12) -> 12 类
+                        classCount = (int) shapeArr[1];
+                        type = TranslatorType.CLASSIFICATION;
+                        log.info("识别为分类模型, 类别数: {}", classCount);
                     } else {
-                        warnings.add("Dry Run 输出形状不符合 YOLO 特征: " + outputShape);
+                        warnings.add("Dry Run 输出形状不符合 YOLO/Classification 特征: " + outputShape);
                     }
                 }
                 } // End try predictor
