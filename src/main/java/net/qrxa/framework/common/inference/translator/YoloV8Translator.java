@@ -262,6 +262,11 @@ public class YoloV8Translator implements Translator<Image, DetectedObjects> {
                 float y2 = cy + h / 2;
 
                 detections.add(new float[] { x1, y1, x2, y2, finalConf, maxClassIdx });
+
+                if (a < 5) {
+                   log.info("Debug Anchor[{}]: conf={}, classIdx={}, rawObj={}, rawClass={}, box=[{},{},{},{}]", 
+                       a, finalConf, maxClassIdx, isV5 ? objConf : "N/A", maxClassScore, cx, cy, w, h);
+                }
             }
 
             // 执行 NMS
