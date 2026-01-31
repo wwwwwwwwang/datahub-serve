@@ -38,4 +38,7 @@ public class ModelParseResponse {
 
     @Schema(description = "输出张量形状描述")
     private String outputShapeDesc;
+
+    @Schema(description = "类别标签列表")
+    private List<String> labels;
 }

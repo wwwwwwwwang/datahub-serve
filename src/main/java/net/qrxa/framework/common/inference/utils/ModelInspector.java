@@ -35,6 +35,7 @@ public class ModelInspector {
         private TranslatorType type;
         private String inputShape;
         private String outputShape;
+        private List<String> labels;
         private List<String> warnings;
     }
 
@@ -214,13 +215,56 @@ public class ModelInspector {
                 warnings.add("尝试空跑推断失败，无法获取输出形状: " + e.getMessage());
             }
 
+            // 3. 尝试提取类别标签 (YOLO/Classification)
+            List<String> labels = new ArrayList<>();
+            try {
+                // 常见元数据 key: names, labels, class_names
+                // YOLOv5/v8 导出时通常在 metadata_props 中包含 "names"
+                String namesJson = underlyingModel.getProperty("names");
+                if (namesJson == null) {
+                    namesJson = underlyingModel.getProperty("labels");
+                }
+                if (namesJson == null) {
+                    namesJson = underlyingModel.getProperty("class_names");
+                }
+
+                if (namesJson != null) {
+                    log.info("发现标签元数据: {}", namesJson);
+                    // 简单解析: {0: "person", 1: "bicycle"} 或 ["person", "bicycle"]
+                    // 移除首尾括号
+                    String content = namesJson.trim();
+                    if (content.startsWith("{") && content.endsWith("}")) {
+                        // Map 格式 {0: 'a', 1: 'b'}
+                        content = content.substring(1, content.length() - 1);
+                        String[] pairs = content.split(",");
+                        for (String pair : pairs) {
+                            String[] kv = pair.split(":");
+                            if (kv.length == 2) {
+                                String val = kv[1].trim().replace("'", "").replace("\"", "");
+                                labels.add(val);
+                            }
+                        }
+                    } else if (content.startsWith("[") && content.endsWith("]")) {
+                        // Array 格式 ['a', 'b']
+                        content = content.substring(1, content.length() - 1);
+                        String[] items = content.split(",");
+                        for (String item : items) {
+                            labels.add(item.trim().replace("'", "").replace("\"", ""));
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                log.warn("解析标签失败", e);
+            }
+
             return new InspectionResult(
                     width, 
                     height, 
                     classCount, 
                     type, 
                     String.valueOf(inputShape), 
-                    String.valueOf(outputShape), 
+                    String.valueOf(outputShape),
+                    labels,
                     warnings
             );
 

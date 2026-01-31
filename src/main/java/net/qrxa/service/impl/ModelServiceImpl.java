@@ -370,6 +370,7 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
                 .setRecommendedTranslatorType(result.getType())
                 .setWarningMessages(result.getWarnings())
                 .setInputShapeDesc(result.getInputShape())
-                .setOutputShapeDesc(result.getOutputShape());
+                .setOutputShapeDesc(result.getOutputShape())
+                .setLabels(result.getLabels());
     }
 }
