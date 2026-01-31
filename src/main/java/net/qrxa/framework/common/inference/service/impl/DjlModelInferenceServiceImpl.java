@@ -19,6 +19,7 @@ import net.qrxa.model.enums.TranslatorType;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
+import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -227,10 +228,12 @@ public class DjlModelInferenceServiceImpl implements ModelInferenceService {
             BufferedImage bufferedImage = (BufferedImage) image.getWrappedImage();
             Graphics2D g2d = bufferedImage.createGraphics();
 
-            // 设置绘制样式
-            // 设置绘制样式 (加粗线条)
-            g2d.setStroke(new BasicStroke(3));
+            // 1. 开启抗锯齿
+            g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+            // 设置字体
             g2d.setFont(new Font("Arial", Font.BOLD, 14));
+            FontMetrics fm = g2d.getFontMetrics();
 
             int imgWidth = bufferedImage.getWidth();
             int imgHeight = bufferedImage.getHeight();
@@ -248,21 +251,33 @@ public class DjlModelInferenceServiceImpl implements ModelInferenceService {
                 int w = (int) (rect.getWidth() * imgWidth);
                 int h = (int) (rect.getHeight() * imgHeight);
 
-                // 基于类别名称生成固定颜色 (HSB模式，色彩更鲜艳)
+                // 2. 基于类名的确定性着色 (修复 Integer.MIN_VALUE 溢出问题)
                 String className = obj.getClassName();
-                // 使用 hash 生成色相 (0.0 - 1.0)
-                float hue = Math.abs(className.hashCode() % 360) / 360f;
-                // 饱和度固定 0.9 (鲜艳)，亮度固定 0.95 (明亮)
+                // 使用 & 0x7fffffff 确保结果永远为正数
+                float hue = ((className.hashCode() & 0x7fffffff) % 360) / 360f;
+                // 高饱和度与亮度
                 Color color = Color.getHSBColor(hue, 0.9f, 0.95f);
-                
-                g2d.setColor(color);
 
-                // 绘制矩形框
+                // 3. 设置绘制样式 (加粗线条)
+                g2d.setColor(color);
+                g2d.setStroke(new BasicStroke(3.0f)); 
                 g2d.drawRect(x, y, w, h);
 
-                // 绘制标签
-                String label = String.format("%s: %.2f", obj.getClassName(), obj.getProbability());
-                g2d.drawString(label, x, y - 5);
+                // 4. 准备标签文字
+                String label = String.format("%s: %.2f", className, obj.getProbability());
+                Rectangle2D textRect = fm.getStringBounds(label, g2d);
+
+                // 5. 绘制标签背景矩形 (增强对比度)
+                int labelHeight = (int) textRect.getHeight();
+                int labelWidth = (int) textRect.getWidth();
+                
+                // 绘制实心背景块
+                g2d.fillRect(x, y - labelHeight - 4, labelWidth + 10, labelHeight + 4);
+
+                // 6. 绘制标签文字
+                // 自动计算对比色（高亮背景配黑字）
+                g2d.setColor(Color.BLACK); 
+                g2d.drawString(label, x + 5, y - 4);
             }
 
             g2d.dispose();
