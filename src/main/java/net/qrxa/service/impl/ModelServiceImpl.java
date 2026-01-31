@@ -248,8 +248,13 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
         BeanUtil.copyProperties(updateRequest, model);
         model.setVersion(existModel.getVersion());
 
-        ServiceAssert.state(updateById(model), ErrorCode.OPERATION_FAILURE.code(), "数据已被他人修改，请刷新后重试");
-        log.info("模型[{}]更新成功", model.getName());
+        if (updateById(model)) {
+            // 更新成功后，清除模型缓存，确保下次推理时使用新的配置 (如 translator类型、labels等)
+            modelInferenceService.evictModelCache(model);
+            log.info("模型[{}]更新成功，已清除推理缓存", model.getName());
+        } else {
+            throw new RuntimeException("数据已被他人修改，请刷新后重试");
+        }
     }
 
     /**
@@ -265,8 +270,13 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
         Model model = getById(id);
         ServiceAssert.notNull(model, "模型不存在");
 
-        ServiceAssert.state(removeById(id), ErrorCode.OPERATION_FAILURE.code(), "删除失败");
-        log.info("模型[{}]删除成功", model.getName());
+        if (removeById(id)) {
+            // 删除成功后，清除模型缓存
+            modelInferenceService.evictModelCache(model);
+            log.info("模型[{}]删除成功，已清除推理缓存", model.getName());
+        } else {
+            throw new RuntimeException("删除失败");
+        }
     }
 
     /**
