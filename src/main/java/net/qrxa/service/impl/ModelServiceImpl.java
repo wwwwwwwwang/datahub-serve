@@ -241,16 +241,7 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
         }
 
         Model model = new Model();
-        model.setId(updateRequest.getId());
-        model.setName(updateRequest.getName());
-        model.setPath(updateRequest.getPath());
-        model.setDescription(updateRequest.getDescription());
-        model.setInputType(updateRequest.getInputType());
-        model.setOutputType(updateRequest.getOutputType());
-        model.setSystemPrompt(updateRequest.getSystemPrompt());
-        model.setImagePrompt(updateRequest.getImagePrompt());
-        model.setStatus(updateRequest.getStatus());
-        model.setFeatures(updateRequest.getFeatures());
+        BeanUtil.copyProperties(updateRequest, model);
         model.setVersion(existModel.getVersion());
 
         ServiceAssert.state(updateById(model), ErrorCode.OPERATION_FAILURE.code(), "数据已被他人修改，请刷新后重试");

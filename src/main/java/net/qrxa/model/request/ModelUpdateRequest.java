@@ -54,4 +54,28 @@ public class ModelUpdateRequest {
     @Size(max = 500, message = "模型标签长度不能超过{max}个字符")
     @Schema(description = "模型标签特征", example = "目标检测,YOLOv8,高精度")
     private String features;
+
+    @Schema(description = "翻译器类型", example = "YOLO_V8")
+    private net.qrxa.model.enums.TranslatorType translatorType;
+
+    @Schema(description = "模型输入宽度", example = "640")
+    private Integer inputWidth;
+
+    @Schema(description = "模型输入高度", example = "640")
+    private Integer inputHeight;
+
+    @Schema(description = "归一化均值JSON", example = "[0.485, 0.456, 0.406]")
+    private String inputMean;
+
+    @Schema(description = "归一化标准差JSON", example = "[0.229, 0.224, 0.225]")
+    private String inputStd;
+
+    @Schema(description = "置信度阈值", example = "0.4")
+    private Float confThreshold;
+
+    @Schema(description = "NMS阈值", example = "0.45")
+    private Float nmsThreshold;
+
+    @Schema(description = "类别标签JSON", example = "[\"health\", \"disease\"]")
+    private String classLabels;
 }
