@@ -247,11 +247,24 @@ public class DjlModelInferenceServiceImpl implements ModelInferenceService {
                 int w = (int) (rect.getWidth() * imgWidth);
                 int h = (int) (rect.getHeight() * imgHeight);
 
-                // 随机颜色
-                Color color = new Color(
-                        (int) (Math.random() * 156) + 100,
-                        (int) (Math.random() * 156) + 100,
-                        (int) (Math.random() * 156) + 100);
+                // 基于类别名称生成固定颜色 (Hash)
+                String className = obj.getClassName();
+                int hash = className.hashCode();
+                int r = (hash & 0xFF0000) >> 16;
+                int g = (hash & 0x00FF00) >> 8;
+                int b = hash & 0x0000FF;
+
+                // 确保颜色足够亮，避免太暗
+                if (r < 100) r += 100;
+                if (g < 100) g += 100;
+                if (b < 100) b += 100;
+                
+                // 限制在 255 以内
+                r = Math.min(255, r);
+                g = Math.min(255, g);
+                b = Math.min(255, b);
+
+                Color color = new Color(r, g, b);
                 g2d.setColor(color);
 
                 // 绘制矩形框
