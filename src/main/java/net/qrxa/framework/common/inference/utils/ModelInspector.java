@@ -1,8 +1,7 @@
 package net.qrxa.framework.common.inference.utils;
 
 import ai.djl.Model;
-import ai.djl.modality.cv.Image;
-import ai.djl.modality.cv.output.DetectedObjects;
+import ai.djl.ndarray.NDList;
 import ai.djl.ndarray.types.Shape;
 import ai.djl.repository.zoo.Criteria;
 import ai.djl.repository.zoo.ZooModel;
@@ -49,14 +48,14 @@ public class ModelInspector {
         Path path = Paths.get(modelPath);
         List<String> warnings = new ArrayList<>();
 
-        // 使用通用 Criteria 加载模型结构，不加载具体 Translator
-        Criteria<Image, DetectedObjects> criteria = Criteria.builder()
-                .setTypes(Image.class, DetectedObjects.class)
+        // 使用通用 Criteria 加载模型结构，使用 NDList 作为输入输出，避免寻找具体的 Translator
+        Criteria<NDList, NDList> criteria = Criteria.builder()
+                .setTypes(NDList.class, NDList.class)
                 .optModelPath(path)
                 .optEngine("OnnxRuntime") // 强制使用 OnnxRuntime
                 .build();
 
-        try (ZooModel<Image, DetectedObjects> model = criteria.loadModel()) {
+        try (ZooModel<NDList, NDList> model = criteria.loadModel()) {
             Model underlyingModel = model.getWrappedModel(); // 获取底层 NDList 模型
 
             // 1. 分析输入层
