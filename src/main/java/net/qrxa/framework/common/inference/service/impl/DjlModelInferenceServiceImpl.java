@@ -228,7 +228,8 @@ public class DjlModelInferenceServiceImpl implements ModelInferenceService {
             Graphics2D g2d = bufferedImage.createGraphics();
 
             // 设置绘制样式
-            g2d.setStroke(new BasicStroke(2));
+            // 设置绘制样式 (加粗线条)
+            g2d.setStroke(new BasicStroke(3));
             g2d.setFont(new Font("Arial", Font.BOLD, 14));
 
             int imgWidth = bufferedImage.getWidth();
@@ -247,24 +248,13 @@ public class DjlModelInferenceServiceImpl implements ModelInferenceService {
                 int w = (int) (rect.getWidth() * imgWidth);
                 int h = (int) (rect.getHeight() * imgHeight);
 
-                // 基于类别名称生成固定颜色 (Hash)
+                // 基于类别名称生成固定颜色 (HSB模式，色彩更鲜艳)
                 String className = obj.getClassName();
-                int hash = className.hashCode();
-                int r = (hash & 0xFF0000) >> 16;
-                int g = (hash & 0x00FF00) >> 8;
-                int b = hash & 0x0000FF;
-
-                // 确保颜色足够亮，避免太暗
-                if (r < 100) r += 100;
-                if (g < 100) g += 100;
-                if (b < 100) b += 100;
+                // 使用 hash 生成色相 (0.0 - 1.0)
+                float hue = Math.abs(className.hashCode() % 360) / 360f;
+                // 饱和度固定 0.9 (鲜艳)，亮度固定 0.95 (明亮)
+                Color color = Color.getHSBColor(hue, 0.9f, 0.95f);
                 
-                // 限制在 255 以内
-                r = Math.min(255, r);
-                g = Math.min(255, g);
-                b = Math.min(255, b);
-
-                Color color = new Color(r, g, b);
                 g2d.setColor(color);
 
                 // 绘制矩形框
