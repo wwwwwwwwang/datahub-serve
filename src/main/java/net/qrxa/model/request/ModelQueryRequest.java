@@ -29,4 +29,7 @@ public class ModelQueryRequest {
 
     @Schema(description = "模型标签特征，支持模糊查询", example = "目标检测")
     private String features;
+
+    @Schema(description = "翻译器类型", example = "YOLO_V8")
+    private net.qrxa.model.enums.TranslatorType translatorType;
 }

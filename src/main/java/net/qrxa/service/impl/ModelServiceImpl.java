@@ -162,6 +162,8 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
                     .eq(Objects.nonNull(queryRequest.getStatus()), Model::getStatus, queryRequest.getStatus())
                     .like(StrUtil.isNotBlank(queryRequest.getFeatures()), Model::getFeatures,
                             queryRequest.getFeatures())
+                    .eq(Objects.nonNull(queryRequest.getTranslatorType()), Model::getTranslatorType,
+                            queryRequest.getTranslatorType())
                     .orderByDesc(Model::getId);
         }
         return page(page, wrapper);
