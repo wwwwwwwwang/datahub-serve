@@ -128,6 +128,7 @@ public class ModelInspector {
             // 这是一个比较重的操作，但能拿到准确的 output shape。
             
             log.info("尝试通过 Dry Run (空跑) 获取输出形状...");
+            List<String> labels = new ArrayList<>();
             try {
                 // 构造 Dummy Input
                 ai.djl.ndarray.NDManager manager = model.getNDManager();
@@ -181,20 +182,79 @@ public class ModelInspector {
                      outputShape = output.getShape();
                      log.info("Dry Run 成功，输出形状: {}", outputShape);
                      
-                     // 分析输出
+                     // 1. 优先尝试提取标签
+                     try {
+                         String namesJson = underlyingModel.getProperty("names");
+                         if (namesJson == null) namesJson = underlyingModel.getProperty("labels");
+                         if (namesJson == null) namesJson = underlyingModel.getProperty("class_names");
+ 
+                         if (namesJson != null) {
+                             log.info("发现标签元数据: {}", namesJson);
+                             String content = namesJson.trim();
+                             if (content.startsWith("{") && content.endsWith("}")) {
+                                 content = content.substring(1, content.length() - 1);
+                                 String[] pairs = content.split(",");
+                                 for (String pair : pairs) {
+                                     String[] kv = pair.split(":");
+                                     if (kv.length == 2) {
+                                         labels.add(kv[1].trim().replace("'", "").replace("\"", ""));
+                                     }
+                                 }
+                             } else if (content.startsWith("[") && content.endsWith("]")) {
+                                 content = content.substring(1, content.length() - 1);
+                                 String[] items = content.split(",");
+                                 for (String item : items) {
+                                     labels.add(item.trim().replace("'", "").replace("\"", ""));
+                                 }
+                             }
+                         }
+                     } catch (Exception e) {
+                         log.warn("辅助标签解析失败", e);
+                     }
+
+                     // 2. 分析输出
                      long[] shapeArr = outputShape.getShape();
                       if (shapeArr.length == 3) {
                         int dim1 = (int) shapeArr[1];
                         int dim2 = (int) shapeArr[2];
-                        if (dim2 > dim1) {
-                            int channels = dim1;
-                            classCount = channels - 4;
-                            type = TranslatorType.YOLO_V8;
-                        } else {
-                             int channels = dim2;
-                            classCount = channels - 4;
-                            type = TranslatorType.YOLO_V8;
-                        }
+                         int channels;
+                         if (dim2 > dim1) {
+                             channels = dim1;
+                         } else {
+                             channels = dim2;
+                         }
+
+                         // 核心判别逻辑
+                         if (!labels.isEmpty()) {
+                             int numLabels = labels.size();
+                             if (channels == numLabels + 5) {
+                                 type = TranslatorType.YOLO_V5;
+                                 classCount = numLabels;
+                                 log.info("根据标签数匹配: 判定为 YOLO_V5 (Channels={} = Labels{}+5)", channels, numLabels);
+                             } else if (channels == numLabels + 4) {
+                                 // V8 和 V11 都是 classes + 4
+                                 // 尝试进一步通过描述区分 (如果存在)
+                                 String description = underlyingModel.getProperty("description");
+                                 if (description != null && (description.contains("11.") || description.contains("YOLO11"))) {
+                                     type = TranslatorType.YOLO_V11;
+                                     log.info("根据元数据判定为 YOLO_V11");
+                                 } else {
+                                     type = TranslatorType.YOLO_V8;
+                                     log.info("根据标签数匹配: 判定为 YOLO_V8 (Channels={} = Labels{}+4)", channels, numLabels);
+                                 }
+                                 classCount = numLabels;
+                             } else {
+                                 // 不完全匹配，默认回退到 V8 并给出警告
+                                 type = TranslatorType.YOLO_V8;
+                                 classCount = channels - 4;
+                                 warnings.add("通道数(" + channels + ")与标签数(" + numLabels + ")不符合常规 YOLO 公式，默认为 V8");
+                             }
+                         } else {
+                             // 无标签情况，默认假设 V8
+                             type = TranslatorType.YOLO_V8;
+                             classCount = channels - 4;
+                             warnings.add("未找到标签元数据，无法精确区分 V5/V8/V11，默认按 V8 处理 (ClassCount=" + classCount + ")");
+                         }
                         if (classCount <= 0) {
                            type = TranslatorType.RAW;
                            warnings.add("推断类别数量异常: " + classCount);
@@ -220,47 +280,7 @@ public class ModelInspector {
                 warnings.add("尝试空跑推断失败，无法获取输出形状: " + e.getMessage());
             }
 
-            // 3. 尝试提取类别标签 (YOLO/Classification)
-            List<String> labels = new ArrayList<>();
-            try {
-                // 常见元数据 key: names, labels, class_names
-                // YOLOv5/v8 导出时通常在 metadata_props 中包含 "names"
-                String namesJson = underlyingModel.getProperty("names");
-                if (namesJson == null) {
-                    namesJson = underlyingModel.getProperty("labels");
-                }
-                if (namesJson == null) {
-                    namesJson = underlyingModel.getProperty("class_names");
-                }
-
-                if (namesJson != null) {
-                    log.info("发现标签元数据: {}", namesJson);
-                    // 简单解析: {0: "person", 1: "bicycle"} 或 ["person", "bicycle"]
-                    // 移除首尾括号
-                    String content = namesJson.trim();
-                    if (content.startsWith("{") && content.endsWith("}")) {
-                        // Map 格式 {0: 'a', 1: 'b'}
-                        content = content.substring(1, content.length() - 1);
-                        String[] pairs = content.split(",");
-                        for (String pair : pairs) {
-                            String[] kv = pair.split(":");
-                            if (kv.length == 2) {
-                                String val = kv[1].trim().replace("'", "").replace("\"", "");
-                                labels.add(val);
-                            }
-                        }
-                    } else if (content.startsWith("[") && content.endsWith("]")) {
-                        // Array 格式 ['a', 'b']
-                        content = content.substring(1, content.length() - 1);
-                        String[] items = content.split(",");
-                        for (String item : items) {
-                            labels.add(item.trim().replace("'", "").replace("\"", ""));
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                log.warn("解析标签失败", e);
-            }
+            // 3. 标签已在上方解析
 
             return new InspectionResult(
                     width, 

@@ -33,6 +33,11 @@ public enum TranslatorType {
     YOLO_V8(2, "YOLOv8目标检测"),
 
     /**
+     * YOLOv11 目标检测
+     */
+    YOLO_V11(4, "YOLOv11目标检测"),
+
+    /**
      * 图像分类
      */
     CLASSIFICATION(3, "图像分类");
@@ -72,7 +77,7 @@ public enum TranslatorType {
      * 判断是否为检测类型
      */
     public boolean isDetection() {
-        return this == YOLO_V5 || this == YOLO_V8;
+        return this == YOLO_V5 || this == YOLO_V8 || this == YOLO_V11;
     }
 
     /**

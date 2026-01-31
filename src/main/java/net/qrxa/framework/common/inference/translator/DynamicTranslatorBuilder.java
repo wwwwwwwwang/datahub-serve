@@ -43,6 +43,7 @@ public class DynamicTranslatorBuilder {
                 return (Translator<I, O>) buildClassificationTranslator(model);
             case YOLO_V5:
             case YOLO_V8:
+            case YOLO_V11:
                 return (Translator<I, O>) buildYoloTranslator(model);
             case RAW:
             default:

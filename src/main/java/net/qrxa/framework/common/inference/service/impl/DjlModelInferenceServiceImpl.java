@@ -52,6 +52,7 @@ public class DjlModelInferenceServiceImpl implements ModelInferenceService {
         switch (type) {
             case YOLO_V5:
             case YOLO_V8:
+            case YOLO_V11:
                 return detectObjects(model, imagePath);
             case CLASSIFICATION:
                 return classifyImage(model, imagePath);
