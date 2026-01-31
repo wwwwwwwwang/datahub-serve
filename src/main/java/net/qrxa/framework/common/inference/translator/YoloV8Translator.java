@@ -11,6 +11,7 @@ import ai.djl.translate.Batchifier;
 import ai.djl.translate.Translator;
 import ai.djl.translate.TranslatorContext;
 import lombok.extern.slf4j.Slf4j;
+import net.qrxa.model.enums.TranslatorType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,18 +31,20 @@ public class YoloV8Translator implements Translator<Image, DetectedObjects> {
     private final float confThreshold;
     private final float nmsThreshold;
     private final List<String> classLabels;
+    private final TranslatorType translatorType;
 
     // 原始图像尺寸，用于坐标还原
     private int originalWidth;
     private int originalHeight;
 
     public YoloV8Translator(int inputWidth, int inputHeight, float confThreshold,
-            float nmsThreshold, List<String> classLabels) {
+            float nmsThreshold, List<String> classLabels, TranslatorType translatorType) {
         this.inputWidth = inputWidth;
         this.inputHeight = inputHeight;
         this.confThreshold = confThreshold;
         this.nmsThreshold = nmsThreshold;
         this.classLabels = classLabels != null ? classLabels : new ArrayList<>();
+        this.translatorType = translatorType;
     }
 
     @Override
@@ -99,70 +102,158 @@ public class YoloV8Translator implements Translator<Image, DetectedObjects> {
             float[] rawData = output.toFloatArray();
             long[] shape = output.getShape().getShape();
 
-            // 解析形状
+            // 解析形状: 自动识别 [1, 84, 8400] vs [1, 8400, 84]
             int numChannels, numAnchors;
-            boolean hasBatchDim = shape.length == 3;
-            if (hasBatchDim) {
-                // [1, 84, 8400]
-                numChannels = (int) shape[1];
-                numAnchors = (int) shape[2];
+            boolean isTransposed = false; // 标记是否为 [anchors, channels] 格式
+            
+            long dim1, dim2;
+            if (shape.length == 3) {
+                 dim1 = shape[1];
+                 dim2 = shape[2];
             } else {
-                // [84, 8400]
-                numChannels = (int) shape[0];
-                numAnchors = (int) shape[1];
+                 dim1 = shape[0];
+                 dim2 = shape[1];
             }
 
-            int numClasses = classLabels.isEmpty() ? numChannels - 4 : classLabels.size();
+            // 启发式判断：尝试使用 classLabels 来辅助判断
+            // YOLOv8 输出通道数 = classes + 4
+            // YOLOv5 输出通道数 = classes + 5 (x,y,w,h,obj,classes...)
+            
+            boolean isV5 = translatorType == TranslatorType.YOLO_V5;
+            int offset = isV5 ? 5 : 4;
+            
+            int expectedChannels = !classLabels.isEmpty() ? classLabels.size() + offset : -1;
+            
+            if (expectedChannels > 0) {
+                // 有明确的类别信息，优先匹配
+                if (dim1 == expectedChannels) {
+                    numChannels = (int) dim1;
+                    numAnchors = (int) dim2;
+                    isTransposed = false;
+                    log.debug("基于类别数匹配: 标准格式 [channels={}, anchors={}]", numChannels, numAnchors);
+                } else if (dim2 == expectedChannels) {
+                    numChannels = (int) dim2;
+                    numAnchors = (int) dim1;
+                    isTransposed = true;
+                    log.debug("基于类别数匹配: 转置格式 [buckets={}, channels={}]", numAnchors, numChannels);
+                } else {
+                    // 都不匹配，回退到大小比较
+                    log.warn("输出维度与配置的类别数不匹配 (Expected: {}), 回退到启发式判断: {}", expectedChannels, java.util.Arrays.toString(shape));
+                    if (dim2 > dim1) {
+                        numChannels = (int) dim1;
+                        numAnchors = (int) dim2;
+                        isTransposed = false;
+                    } else {
+                        numChannels = (int) dim2;
+                        numAnchors = (int) dim1;
+                        isTransposed = true;
+                    }
+                }
+            } else {
+                // 无类别信息，仅依靠 buckets vs channels 大小判断 (buckets 通常远大于 channels)
+                if (dim2 > dim1) {
+                    numChannels = (int) dim1;
+                    numAnchors = (int) dim2;
+                    isTransposed = false;
+                } else {
+                    numChannels = (int) dim2;
+                    numAnchors = (int) dim1;
+                    isTransposed = true;
+                }
+            }
+
+            // 再次确认 numChannels
+            // 如果是 V5, expected = numChannels - 5; 如果是 V8, expected = numChannels - 4
+            int numClasses = classLabels.isEmpty() ? numChannels - offset : classLabels.size();
             
             // 记录调试信息 (仅在出错时或 debug 模式)
             if (log.isDebugEnabled()) {
-                log.debug("YOLOv8 Output Shape: {}, Channels: {}, Anchors: {}, ConfigClasses: {}", 
-                        java.util.Arrays.toString(shape), numChannels, numAnchors, classLabels.size());
+                log.debug("YOLO Output Shape: {}, Channels: {}, Anchors: {}, Transposed: {}, Type: {}", 
+                        java.util.Arrays.toString(shape), numChannels, numAnchors, isTransposed, translatorType);
             }
 
             List<String> classNames = new ArrayList<>();
             List<Double> probabilities = new ArrayList<>();
             List<BoundingBox> boundingBoxes = new ArrayList<>();
 
-            // 解析每个检测框 - 使用纯 Java 手动转置访问
+            // 解析每个检测框
             List<float[]> detections = new ArrayList<>();
             
-            // 预计算偏移量
-            int stride = numAnchors;
+            // 预计算 offset
+            int stride = isTransposed ? numChannels : numAnchors;
             
             for (int a = 0; a < numAnchors; a++) {
-                // 找到最大类别置信度
-                float maxConf = 0;
+                // 1. 对于 YOLOv5，先获取 Objectness Score
+                float objConf = 1.0f;
+                if (isV5) {
+                    if (isTransposed) {
+                        // [anchors, channels] -> index 4 is objectness
+                        int idx = a * stride + 4;
+                        if (idx < rawData.length) objConf = rawData[idx];
+                    } else {
+                        // [channels, anchors] -> row 4 is objectness
+                        int idx = 4 * stride + a;
+                        if (idx < rawData.length) objConf = rawData[idx];
+                    }
+                    
+                    if (objConf < confThreshold) continue; // 快速过滤
+                }
+
+                // 2. 查找该 Anchor 的最大类别分数
+                float maxClassScore = 0;
                 int maxClassIdx = 0;
                 
-                // 遍历所有类别
-                // 注意：这里必须限制 c < numChannels - 4，防止 rawData 越界
-                // 如果模型实际输出类别数(numChannels-4)比配置的类别数(numClasses)少，以模型输出为准
-                int actualModelClasses = numChannels - 4;
+                // 限制类别循环，防止越界
+                int actualModelClasses = numChannels - offset;
                 int loopClasses = Math.min(numClasses, actualModelClasses);
 
                 for (int c = 0; c < loopClasses; c++) {
-                    // rawData 索引计算: (4 + c) * stride + a
-                    int index = (4 + c) * stride + a;
-                    if (index >= rawData.length) break; // 防御性检查
+                    float classConf;
+                    // V5 classes start at index 5, V8 at index 4
+                    int classDataIdx = offset + c; 
                     
-                    float conf = rawData[index];
-                    if (conf > maxConf) {
-                        maxConf = conf;
+                    if (isTransposed) {
+                        // [anchors, channels]
+                        int index = a * stride + classDataIdx;
+                         if (index >= rawData.length) break;
+                         classConf = rawData[index];
+                    } else {
+                        // [channels, anchors]
+                        int index = classDataIdx * stride + a;
+                         if (index >= rawData.length) break;
+                         classConf = rawData[index];
+                    }
+
+                    if (classConf > maxClassScore) {
+                        maxClassScore = classConf;
                         maxClassIdx = c;
                     }
                 }
 
+                // 计算最终置信度
+                float finalConf = isV5 ? objConf * maxClassScore : maxClassScore;
+
                 // 过滤低置信度检测
-                if (maxConf < confThreshold) {
+                if (finalConf < confThreshold) {
                     continue;
                 }
 
-                // 手动转置获取坐标
-                float cx = rawData[0 * stride + a];
-                float cy = rawData[1 * stride + a];
-                float w = rawData[2 * stride + a];
-                float h = rawData[3 * stride + a];
+                // 2. 获取坐标 (CX, CY, W, H)
+                float cx, cy, w, h;
+                if (isTransposed) {
+                     // [anchors, channels] -> 连续读取前4个值
+                     int boxBase = a * stride;
+                     cx = rawData[boxBase + 0];
+                     cy = rawData[boxBase + 1];
+                     w = rawData[boxBase + 2];
+                     h = rawData[boxBase + 3];
+                } else {
+                     // [channels, anchors] -> 跨行读取
+                     cx = rawData[0 * stride + a];
+                     cy = rawData[1 * stride + a];
+                     w = rawData[2 * stride + a];
+                     h = rawData[3 * stride + a];
+                }
 
                 // 转换为 (x1, y1, x2, y2) 格式
                 float x1 = cx - w / 2;

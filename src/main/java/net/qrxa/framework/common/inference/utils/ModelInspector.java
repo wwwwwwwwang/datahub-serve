@@ -204,7 +204,12 @@ public class ModelInspector {
                         // 例如: (1, 12) -> 12 类
                         classCount = (int) shapeArr[1];
                         type = TranslatorType.CLASSIFICATION;
-                        log.info("识别为分类模型, 类别数: {}", classCount);
+                        log.info("识别为分类模型 (2D), 类别数: {}", classCount);
+                    } else if (shapeArr.length == 4 && shapeArr[2] == 1 && shapeArr[3] == 1) {
+                        // 4D 输出但空间维度为 1x1: [batch, classes, 1, 1]
+                        classCount = (int) shapeArr[1];
+                        type = TranslatorType.CLASSIFICATION;
+                        log.info("识别为分类模型 (4D Squeeze), 类别数: {}", classCount);
                     } else {
                         warnings.add("Dry Run 输出形状不符合 YOLO/Classification 特征: " + outputShape);
                     }

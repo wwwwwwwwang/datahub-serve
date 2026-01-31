@@ -91,7 +91,8 @@ public class DynamicTranslatorBuilder {
                 height,
                 confThreshold,
                 nmsThreshold,
-                classLabels);
+                classLabels,
+                model.getTranslatorTypeOrDefault());
     }
 
     /**
