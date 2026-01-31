@@ -136,9 +136,10 @@ public class ModelInspector {
                 NDList inputList = new NDList(dummyInput);
                 
                 // 执行预测
-                NDList outputList = underlyingModel.blockPredict(inputList);
+                try (ai.djl.inference.Predictor<NDList, NDList> predictor = model.newPredictor()) {
+                     NDList outputList = predictor.predict(inputList);
                 
-                if (outputList != null && !outputList.isEmpty()) {
+                     if (outputList != null && !outputList.isEmpty()) {
                      ai.djl.ndarray.NDArray output = outputList.get(0);
                      outputShape = output.getShape();
                      log.info("Dry Run 成功，输出形状: {}", outputShape);
@@ -165,6 +166,7 @@ public class ModelInspector {
                         warnings.add("Dry Run 输出形状不符合 YOLO 特征: " + outputShape);
                     }
                 }
+                } // End try predictor
             } catch (Exception e) {
                 log.error("Dry Run 失败", e);
                 warnings.add("尝试空跑推断失败，无法获取输出形状: " + e.getMessage());
