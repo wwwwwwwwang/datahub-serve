@@ -251,12 +251,16 @@ public class DjlModelInferenceServiceImpl implements ModelInferenceService {
                 int w = (int) (rect.getWidth() * imgWidth);
                 int h = (int) (rect.getHeight() * imgHeight);
 
-                // 2. 基于类名的确定性着色 (修复 Integer.MIN_VALUE 溢出问题)
+                // 2. 基于类名的确定性着色 (限制在暖色调/红色系)
                 String className = obj.getClassName();
-                // 使用 & 0x7fffffff 确保结果永远为正数
-                float hue = ((className.hashCode() & 0x7fffffff) % 360) / 360f;
-                // 高饱和度与亮度
-                Color color = Color.getHSBColor(hue, 0.9f, 0.95f);
+                // 限制色相范围: 330°(紫红) -> 0°(红) -> 60°(黄)
+                // 跨度 90度，确保整体偏红但仍有区分度
+                int distinctBuckets = 90; 
+                int angleOffset = (className.hashCode() & 0x7fffffff) % distinctBuckets;
+                float hue = ((330 + angleOffset) % 360) / 360f;
+                
+                // 极高饱和度与亮度，确保醒目
+                Color color = Color.getHSBColor(hue, 0.95f, 1.0f);
 
                 // 3. 设置绘制样式 (加粗线条)
                 g2d.setColor(color);
