@@ -180,7 +180,27 @@ public class ModelCacheManager {
      * 获取缓存 Key
      */
     private String getCacheKey(Model model) {
-        return model.getId() != null ? String.valueOf(model.getId()) : model.getPath();
+        // 基础Key: ID 或 路径
+        String baseKey = model.getId() != null ? String.valueOf(model.getId()) : model.getPath();
+        
+        // 如果有动态参数，追加到Key中，确保不同参数的模型使用不同的Translator
+        StringBuilder keyBuilder = new StringBuilder(baseKey);
+        
+        if (model.getConfThreshold() != null) {
+            keyBuilder.append("_conf:").append(model.getConfThreshold());
+        }
+        if (model.getNmsThreshold() != null) {
+            keyBuilder.append("_nms:").append(model.getNmsThreshold());
+        }
+        // 使用哈希值缩短Key长度，同时保证唯一性
+        if (model.getInputMean() != null) {
+            keyBuilder.append("_mean:").append(model.getInputMean().hashCode());
+        }
+        if (model.getInputStd() != null) {
+            keyBuilder.append("_std:").append(model.getInputStd().hashCode());
+        }
+        
+        return keyBuilder.toString();
     }
 
     /**

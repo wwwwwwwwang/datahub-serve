@@ -12,6 +12,7 @@ import net.qrxa.model.response.ModelParseResponse;
 import net.qrxa.model.response.ModelResponse;
 
 import java.util.List;
+import net.qrxa.model.request.DetectRequest;
 
 /**
  * 模型服务接口
@@ -31,14 +32,15 @@ public interface ModelService extends BaseService<Model> {
      */
     String chat(Long modelId, String imagePath);
 
+
+
     /**
-     * 模型检测 (DJL 推理)
+     * 模型检测 (DJL 推理) - 支持动态参数覆盖
      *
-     * @param modelId   模型ID
-     * @param imagePath 图片路径
+     * @param request 检测请求
      * @return 检测结果 (InferenceResult)
      */
-    Object detect(Long modelId, String imagePath);
+    Object detect(DetectRequest request);
 
     /**
      * 分页查询模型列表

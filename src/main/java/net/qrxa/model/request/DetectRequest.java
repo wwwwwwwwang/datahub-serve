@@ -28,4 +28,16 @@ public class DetectRequest {
     @NotBlank(message = "检测图片路径不能为空")
     @Schema(description = "检测图片路径")
     private String imgPath;
+
+    @Schema(description = "置信度阈值 (选填，覆盖模型默认值)")
+    private Float confThreshold;
+
+    @Schema(description = "NMS阈值 (选填，覆盖模型默认值)")
+    private Float nmsThreshold;
+
+    @Schema(description = "归一化均值 (选填，覆盖模型默认值)")
+    private String inputMean;
+
+    @Schema(description = "归一化标准差 (选填，覆盖模型默认值)")
+    private String inputStd;
 }

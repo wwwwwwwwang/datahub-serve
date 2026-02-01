@@ -46,7 +46,7 @@ public class ModelController extends BaseController {
     @Operation(summary = "模型检测")
     @PostMapping("/detect")
     public Result<Object> detect(@Valid @RequestBody DetectRequest request) {
-        Object result = modelService.detect(request.getModelId(), request.getImgPath());
+        Object result = modelService.detect(request);
         return success(result);
     }
 

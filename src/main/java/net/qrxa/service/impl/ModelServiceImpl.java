@@ -24,6 +24,7 @@ import net.qrxa.framework.common.inference.utils.ModelInspector;
 import net.qrxa.model.request.ModelCreateRequest;
 import net.qrxa.model.request.ModelQueryRequest;
 import net.qrxa.model.request.ModelUpdateRequest;
+import net.qrxa.model.request.DetectRequest;
 import net.qrxa.model.request.SaveDetectLogRequest;
 import net.qrxa.model.response.ModelParseResponse;
 import net.qrxa.model.response.ModelResponse;
@@ -93,22 +94,22 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
         return openAiService.chat(message);
     }
 
+
+
     /**
-     * 模型检测 (DJL 推理)
-     * 如果未配置 translatorType，根据 outputType 自动推断
+     * 模型检测 (DJL 推理) - 支持动态参数覆盖
      *
-     * @param modelId   模型ID
-     * @param imagePath 图片路径
+     * @param request 检测请求
      * @return 检测结果
      */
     @Override
-    public Object detect(Long modelId, String imagePath) {
+    public Object detect(DetectRequest request) {
         // 校验模型是否存在
-        Model model = getById(modelId);
+        Model model = getById(request.getModelId());
         ServiceAssert.notNull(model, "模型不存在");
         ServiceAssert.state(Objects.equals(model.getStatus(), ModelStatus.ONLINE), "模型未上线");
 
-        // 如果未配置 translatorType，根据 outputType 自动推断
+        // 如果未配置 translatorType，根据 outputType 自动推断 (优先于复制)
         if (model.getTranslatorType() == null) {
             TranslatorType inferredType = inferTranslatorType(model);
             model.setTranslatorType(inferredType);
@@ -116,8 +117,41 @@ public class ModelServiceImpl extends BaseServiceImpl<ModelMapper, Model> implem
                     model.getName(), model.getOutputType(), inferredType);
         }
 
-        log.info("使用 DJL 推理服务: model={}, translatorType={}", model.getName(), model.getTranslatorType());
-        InferenceResult<?> result = modelInferenceService.predict(model, imagePath);
+        // 检查是否有动态参数覆盖
+        boolean hasOverrides = request.getConfThreshold() != null
+                || request.getNmsThreshold() != null
+                || StrUtil.isNotBlank(request.getInputMean())
+                || StrUtil.isNotBlank(request.getInputStd());
+
+        if (hasOverrides) {
+            // 创建模型副本以应用覆盖参数
+            Model overrideModel = new Model();
+            BeanUtil.copyProperties(model, overrideModel);
+
+            // 应用参数覆盖
+            if (request.getConfThreshold() != null) {
+                overrideModel.setConfThreshold(request.getConfThreshold());
+            }
+            if (request.getNmsThreshold() != null) {
+                overrideModel.setNmsThreshold(request.getNmsThreshold());
+            }
+            if (StrUtil.isNotBlank(request.getInputMean())) {
+                overrideModel.setInputMean(request.getInputMean());
+                log.debug("覆盖归一化均值: {}", request.getInputMean());
+            }
+            if (StrUtil.isNotBlank(request.getInputStd())) {
+                overrideModel.setInputStd(request.getInputStd());
+                log.debug("覆盖归一化标准差: {}", request.getInputStd());
+            }
+            
+            // 使用覆盖后的模型进行推理
+            model = overrideModel;
+        }
+
+        log.info("使用 DJL 推理服务: model={}, translatorType={}, conf={}, nms={}", 
+                model.getName(), model.getTranslatorType(), model.getConfThreshold(), model.getNmsThreshold());
+        
+        InferenceResult<?> result = modelInferenceService.predict(model, request.getImgPath());
 
         if (!result.isSuccess()) {
             log.error("DJL 推理失败: {}", result.getErrorMessage());
