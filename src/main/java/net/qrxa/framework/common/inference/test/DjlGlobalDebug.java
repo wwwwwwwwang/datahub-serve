@@ -24,25 +24,24 @@ import java.util.stream.IntStream;
 
 /**
  * 全能本地调试工具
- * 支持 RAW, CLASSIFICATION, YOLO_V5, YOLO_V8, YOLO_V11
+ * 覆盖所有 TranslatorType: RAW, YOLO_V5, YOLO_V8, YOLO_V11, CLASSIFICATION
  */
 public class DjlGlobalDebug {
 
     // ================== 🛠️ 配置区域 ==================
 
-    // 基础路径 (注意 Java 中反斜杠需要转义)
+    // 基础路径
     private static final String BASE_PATH = "D:\\King\\Desktop\\APP测试图\\";
 
-    // 文件名
+    // 文件名 (请确保这些文件在 BASE_PATH 下)
     private static final String MODEL_NAME = "dense.onnx";
-    private static final String IMAGE_NAME = "Sheep_Coccidia_Eahsata10.jpg";
+    private static final String IMAGE_NAME = "Sheep_Coccidia_Ebakuensis10.jpg";
 
-    // 🚨 当前测试模式：请在这里切换！
-    // 如果你的 dense.onnx 是分类模型，请保持 CLASSIFICATION
-    // 如果是检测模型，请改为 YOLO_V8 或 YOLO_V5
+    // 🚨 切换测试模式：修改这里！
+    // 选项: RAW, CLASSIFICATION, YOLO_V5, YOLO_V8, YOLO_V11
     private static final TranslatorType CURRENT_TEST = TranslatorType.CLASSIFICATION;
 
-    // 输入尺寸 (分类一般224，YOLO一般640)
+    // 输入尺寸建议: 分类=224, YOLO=640
     private static final int INPUT_SIZE = 224;
 
     // ===============================================
@@ -51,6 +50,7 @@ public class DjlGlobalDebug {
         System.out.println("🚀 开始运行本地测试");
         System.out.println("📂 基础路径: " + BASE_PATH);
         System.out.println("🧪 当前模式: " + CURRENT_TEST);
+        System.out.println("📏 输入尺寸: " + INPUT_SIZE);
 
         // 拼接完整路径
         String modelPath = BASE_PATH + MODEL_NAME;
@@ -61,18 +61,23 @@ public class DjlGlobalDebug {
                 case RAW:
                     testRaw(modelPath, imagePath, INPUT_SIZE);
                     break;
+
                 case CLASSIFICATION:
                     testClassification(modelPath, imagePath, INPUT_SIZE);
                     break;
+
                 case YOLO_V5:
                     testYolo(modelPath, imagePath, 640, TranslatorType.YOLO_V5);
                     break;
+
                 case YOLO_V8:
                     testYolo(modelPath, imagePath, 640, TranslatorType.YOLO_V8);
                     break;
+
                 case YOLO_V11:
                     testYolo(modelPath, imagePath, 640, TranslatorType.YOLO_V11);
                     break;
+
                 default:
                     System.err.println("❌ 未知的测试类型: " + CURRENT_TEST);
             }
@@ -83,18 +88,27 @@ public class DjlGlobalDebug {
         }
     }
 
-    // ================= 1. 图像分类测试 =================
+    // ================= 1. 图像分类测试 (CLASSIFICATION) =================
     public static void testClassification(String modelPath, String imgPath, int size) throws Exception {
         System.out.println("\n--- 正在执行 [图像分类] 测试 ---");
         checkFiles(modelPath, imgPath);
 
         Image img = ImageFactory.getInstance().fromFile(Paths.get(imgPath));
 
-        // 模拟生成 1000 个 ImageNet 标签 (或者 12 个自定义标签)
+        // 模拟生成标签 (建议替换为真实的 labels 读取逻辑)
         List<String> labels = IntStream.range(0, 1000).mapToObj(i -> "Class_" + i).collect(Collectors.toList());
 
+        // ✅ 关键修复：加入 ImageNet 标准归一化参数
+        // 绝大多数分类模型都需要这个，否则概率会乱
+        float[] mean = {0.485f, 0.456f, 0.406f};
+        float[] std = {0.229f, 0.224f, 0.225f};
+
         Translator<Image, Classifications> translator = new ClassificationTranslator(
-                size, size, labels, null, null, true // applySoftmax
+                size, size,
+                labels,
+                mean, // 加入均值
+                std,  // 加入方差
+                true  // applySoftmax: ONNX分类模型输出通常是logits，需要Softmax转概率
         );
 
         Criteria<Image, Classifications> criteria = Criteria.builder()
@@ -107,28 +121,34 @@ public class DjlGlobalDebug {
         try (ZooModel<Image, Classifications> model = criteria.loadModel();
              Predictor<Image, Classifications> predictor = model.newPredictor()) {
 
+            System.out.println("⏳ 模型加载成功: " + model.getName());
             Classifications result = predictor.predict(img);
-            System.out.println("✅ 推理成功! Top 3 结果:");
-            for (Classifications.Classification item : result.topK(3)) {
-                System.out.printf("   👉 %-10s : %.2f%%%n", item.getClassName(), item.getProbability() * 100);
+
+            System.out.println("\n✅ 推理结果 (Top 5):");
+            System.out.println("--------------------------------");
+            for (Classifications.Classification item : result.topK(5)) {
+                System.out.printf("👉 %-10s : %.2f%%%n", item.getClassName(), item.getProbability() * 100);
             }
+            System.out.println("--------------------------------");
         }
     }
 
-    // ================= 2. YOLO (V5/V8/V11) 通用测试 =================
+    // ================= 2. YOLO 通用测试 (V5 / V8 / V11) =================
     public static void testYolo(String modelPath, String imgPath, int size, TranslatorType type) throws Exception {
         System.out.println("\n--- 正在执行 [" + type + "] 测试 ---");
         checkFiles(modelPath, imgPath);
 
         Image img = ImageFactory.getInstance().fromFile(Paths.get(imgPath));
 
+        // YOLO 类别 (如果没有 classes.txt，Translator 会自动生成 class_0, class_1...)
         List<String> labels = new ArrayList<>();
 
         Translator<Image, DetectedObjects> translator = new YoloV8Translator(
                 size, size,
-                0.25f, 0.45f,
+                0.25f, // 置信度阈值
+                0.45f, // NMS 阈值
                 labels,
-                type
+                type   // 传入具体的 YOLO 版本
         );
 
         Criteria<Image, DetectedObjects> criteria = Criteria.builder()
@@ -141,23 +161,34 @@ public class DjlGlobalDebug {
         try (ZooModel<Image, DetectedObjects> model = criteria.loadModel();
              Predictor<Image, DetectedObjects> predictor = model.newPredictor()) {
 
+            System.out.println("⏳ 模型加载成功: " + model.getName());
             DetectedObjects result = predictor.predict(img);
-            System.out.println("✅ 推理成功! 检测到 " + result.getNumberOfObjects() + " 个目标:");
 
-            if (result.getNumberOfObjects() == 0) {
-                System.out.println("   ⚠️ 未检测到目标 (可能是阈值过高、输入尺寸不匹配或预处理变形)");
+            int count = result.getNumberOfObjects();
+            System.out.println("\n✅ 检测到 " + count + " 个目标:");
+            System.out.println("--------------------------------");
+
+            if (count == 0) {
+                System.out.println("⚠️ 未检测到目标。可能原因：");
+                System.out.println("   1. 预处理缩放变形 (需要Letterbox)");
+                System.out.println("   2. 模型输入尺寸不匹配 (当前: " + size + ")");
+                System.out.println("   3. 实际上这是一个分类模型而不是检测模型");
             }
 
             for (DetectedObjects.DetectedObject item : result.<DetectedObjects.DetectedObject>items()) {
-                System.out.printf("   🎯 [%-10s] Conf: %.2f%% Box: %s%n",
+                System.out.printf("🎯 [%-10s] Conf: %.2f%% Box: [x=%.1f, y=%.1f, w=%.1f, h=%.1f]%n",
                         item.getClassName(),
                         item.getProbability() * 100,
-                        item.getBoundingBox().getBounds());
+                        item.getBoundingBox().getBounds().getX(),
+                        item.getBoundingBox().getBounds().getY(),
+                        item.getBoundingBox().getBounds().getWidth(),
+                        item.getBoundingBox().getBounds().getHeight());
             }
+            System.out.println("--------------------------------");
         }
     }
 
-    // ================= 3. 原始输出 (RAW) 测试 =================
+    // ================= 3. 原始输出测试 (RAW) =================
     public static void testRaw(String modelPath, String imgPath, int size) throws Exception {
         System.out.println("\n--- 正在执行 [RAW 原始输出] 测试 ---");
         checkFiles(modelPath, imgPath);
@@ -176,9 +207,13 @@ public class DjlGlobalDebug {
         try (ZooModel<Image, float[]> model = criteria.loadModel();
              Predictor<Image, float[]> predictor = model.newPredictor()) {
 
+            System.out.println("⏳ 模型加载成功: " + model.getName());
             float[] result = predictor.predict(img);
-            System.out.println("✅ 推理成功! 输出数组长度: " + result.length);
-            System.out.println("   前 10 个数值: " + Arrays.toString(Arrays.copyOf(result, Math.min(result.length, 10))));
+
+            System.out.println("\n✅ 推理成功!");
+            System.out.println("--------------------------------");
+            System.out.println("输出数组长度: " + result.length);
+            System.out.println("前 10 个数值: " + Arrays.toString(Arrays.copyOf(result, Math.min(result.length, 10))));
 
             float max = Float.NEGATIVE_INFINITY;
             float min = Float.POSITIVE_INFINITY;
@@ -186,7 +221,8 @@ public class DjlGlobalDebug {
                 if (v > max) max = v;
                 if (v < min) min = v;
             }
-            System.out.printf("   数值范围: Min=%.4f, Max=%.4f%n", min, max);
+            System.out.printf("数值范围: Min=%.4f, Max=%.4f%n", min, max);
+            System.out.println("--------------------------------");
         }
     }
 

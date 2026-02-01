@@ -58,12 +58,24 @@ public class DynamicTranslatorBuilder {
         int width = model.getInputWidthOrDefault();
         int height = model.getInputHeightOrDefault();
         List<String> classLabels = model.parseClassLabels();
+
+        // --- 修改开始 ---
+        // 1. 获取模型配置的参数
         float[] mean = model.parseMeanArray();
         float[] std = model.parseStdArray();
 
-        log.info("构建分类翻译器: inputSize={}x{}, classes={}", width, height, classLabels.size());
+        // 2. 如果数据库未配置均值/方差，强制使用 ImageNet 标准参数 (关键修复！)
+        if (mean == null || mean.length != 3) {
+            mean = IMAGENET_MEAN;
+        }
+        if (std == null || std.length != 3) {
+            std = IMAGENET_STD;
+        }
+        // --- 修改结束 ---
 
-        // 使用自定义分类翻译器，避免 ONNX Runtime 不兼容的操作
+        log.info("构建分类翻译器: inputSize={}x{}, classes={}, mean={}, std={}",
+                width, height, classLabels.size(), java.util.Arrays.toString(mean), java.util.Arrays.toString(std));
+
         return new ClassificationTranslator(
                 width,
                 height,

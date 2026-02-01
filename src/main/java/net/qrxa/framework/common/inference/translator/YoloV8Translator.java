@@ -48,6 +48,51 @@ public class YoloV8Translator implements Translator<Image, DetectedObjects> {
         this.translatorType = translatorType != null ? translatorType : TranslatorType.YOLO_V8;
     }
 
+//    @Override
+//    public NDList processInput(TranslatorContext ctx, Image input) {
+//        NDManager manager = ctx.getNDManager();
+//
+//        // 记录原始图像尺寸
+//        originalWidth = input.getWidth();
+//        originalHeight = input.getHeight();
+//
+//        // 使用 DJL 图像工具进行 Resize
+//        Image resized = input;
+//        if (input.getWidth() != inputWidth || input.getHeight() != inputHeight) {
+//            resized = input.resize(inputWidth, inputHeight, false);
+//        }
+//
+//        // 获取图像的 BufferedImage 用于纯 Java 处理
+//        java.awt.image.BufferedImage bufferedImage = (java.awt.image.BufferedImage) resized.getWrappedImage();
+//
+//        // 使用纯 Java 创建 NCHW 格式的浮点数组
+//        int channels = 3;
+//        float[] data = new float[1 * channels * inputHeight * inputWidth];
+//
+//        for (int y = 0; y < inputHeight; y++) {
+//            for (int x = 0; x < inputWidth; x++) {
+//                int rgb = bufferedImage.getRGB(x, y);
+//                int r = (rgb >> 16) & 0xFF;
+//                int g = (rgb >> 8) & 0xFF;
+//                int b = rgb & 0xFF;
+//
+//                // 归一化到 [0, 1] 并按 NCHW 格式存储
+//                // batch=0, channel=0 (R), y, x
+//                data[0 * channels * inputHeight * inputWidth + 0 * inputHeight * inputWidth + y * inputWidth + x] = r
+//                        / 255.0f;
+//                data[0 * channels * inputHeight * inputWidth + 1 * inputHeight * inputWidth + y * inputWidth + x] = g
+//                        / 255.0f;
+//                data[0 * channels * inputHeight * inputWidth + 2 * inputHeight * inputWidth + y * inputWidth + x] = b
+//                        / 255.0f;
+//            }
+//        }
+//
+//        // 直接创建正确 shape 的 NDArray，避免任何转换操作
+//        NDArray array = manager.create(data, new ai.djl.ndarray.types.Shape(1, channels, inputHeight, inputWidth));
+//
+//        return new NDList(array);
+//    }
+
     @Override
     public NDList processInput(TranslatorContext ctx, Image input) {
         NDManager manager = ctx.getNDManager();
@@ -56,40 +101,53 @@ public class YoloV8Translator implements Translator<Image, DetectedObjects> {
         originalWidth = input.getWidth();
         originalHeight = input.getHeight();
 
-        // 使用 DJL 图像工具进行 Resize
-        Image resized = input;
-        if (input.getWidth() != inputWidth || input.getHeight() != inputHeight) {
-            resized = input.resize(inputWidth, inputHeight, false);
-        }
+        // --- 修改开始：使用 Letterbox 保持比例缩放 ---
+        int w = input.getWidth();
+        int h = input.getHeight();
 
-        // 获取图像的 BufferedImage 用于纯 Java 处理
+        // 1. 计算缩放比例，取最小比率以适应目标尺寸
+        float scale = Math.min((float) inputWidth / w, (float) inputHeight / h);
+        int newW = (int) (w * scale);
+        int newH = (int) (h * scale);
+
+        // 2. 缩放图片
+        Image resized = input.resize(newW, newH, true);
         java.awt.image.BufferedImage bufferedImage = (java.awt.image.BufferedImage) resized.getWrappedImage();
 
-        // 使用纯 Java 创建 NCHW 格式的浮点数组
-        int channels = 3;
-        float[] data = new float[1 * channels * inputHeight * inputWidth];
+        // 3. 创建目标尺寸的灰色画布 (颜色 114 是 YOLO 的标准填充色)
+        // 这里的数组大小是 1 * 3 * H * W
+        float[] data = new float[3 * inputHeight * inputWidth];
+        // 默认填充 114/255.0 (归一化后的灰色)
+        java.util.Arrays.fill(data, 114.0f / 255.0f);
 
-        for (int y = 0; y < inputHeight; y++) {
-            for (int x = 0; x < inputWidth; x++) {
+        // 4. 计算居中偏移量
+        int offsetX = (inputWidth - newW) / 2;
+        int offsetY = (inputHeight - newH) / 2;
+
+        // 5. 将缩放后的图片填入画布中心
+        for (int y = 0; y < newH; y++) {
+            for (int x = 0; x < newW; x++) {
                 int rgb = bufferedImage.getRGB(x, y);
                 int r = (rgb >> 16) & 0xFF;
                 int g = (rgb >> 8) & 0xFF;
                 int b = rgb & 0xFF;
 
-                // 归一化到 [0, 1] 并按 NCHW 格式存储
-                // batch=0, channel=0 (R), y, x
-                data[0 * channels * inputHeight * inputWidth + 0 * inputHeight * inputWidth + y * inputWidth + x] = r
-                        / 255.0f;
-                data[0 * channels * inputHeight * inputWidth + 1 * inputHeight * inputWidth + y * inputWidth + x] = g
-                        / 255.0f;
-                data[0 * channels * inputHeight * inputWidth + 2 * inputHeight * inputWidth + y * inputWidth + x] = b
-                        / 255.0f;
+                // 计算在 data 数组中的位置 (NCHW 格式)
+                // 目标位置 = (y + offsetY), (x + offsetX)
+                int targetY = y + offsetY;
+                int targetX = x + offsetX;
+
+                int index = targetY * inputWidth + targetX;
+
+                // 填充并归一化到 [0, 1]
+                data[0 * inputHeight * inputWidth + index] = r / 255.0f;
+                data[1 * inputHeight * inputWidth + index] = g / 255.0f;
+                data[2 * inputHeight * inputWidth + index] = b / 255.0f;
             }
         }
+        // --- 修改结束 ---
 
-        // 直接创建正确 shape 的 NDArray，避免任何转换操作
-        NDArray array = manager.create(data, new ai.djl.ndarray.types.Shape(1, channels, inputHeight, inputWidth));
-
+        NDArray array = manager.create(data, new ai.djl.ndarray.types.Shape(1, 3, inputHeight, inputWidth));
         return new NDList(array);
     }
 
