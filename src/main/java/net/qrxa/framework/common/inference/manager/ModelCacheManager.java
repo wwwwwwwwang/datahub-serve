@@ -167,6 +167,7 @@ public class ModelCacheManager {
         switch (model.getTranslatorTypeOrDefault()) {
             case YOLO_V5:
             case YOLO_V8:
+            case YOLO_V11:
                 return DetectedObjects.class;
             case CLASSIFICATION:
                 return ai.djl.modality.Classifications.class;
@@ -182,10 +183,10 @@ public class ModelCacheManager {
     private String getCacheKey(Model model) {
         // 基础Key: ID 或 路径
         String baseKey = model.getId() != null ? String.valueOf(model.getId()) : model.getPath();
-        
+
         // 如果有动态参数，追加到Key中，确保不同参数的模型使用不同的Translator
         StringBuilder keyBuilder = new StringBuilder(baseKey);
-        
+
         if (model.getConfThreshold() != null) {
             keyBuilder.append("_conf:").append(model.getConfThreshold());
         }
@@ -199,7 +200,7 @@ public class ModelCacheManager {
         if (model.getInputStd() != null) {
             keyBuilder.append("_std:").append(model.getInputStd().hashCode());
         }
-        
+
         return keyBuilder.toString();
     }
 
