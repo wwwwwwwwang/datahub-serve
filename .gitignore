@@ -76,6 +76,7 @@ desktop.ini
 .claude/
 .cursor/
 .copilot/
+.zencoder/
 
 # --- 临时文件 ---
 tmp/
