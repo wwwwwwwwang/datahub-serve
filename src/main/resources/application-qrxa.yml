@@ -73,7 +73,16 @@ qrxa:
   storage:
     location: /mnt/${qrxa.name}/storage
     url: http://datahub.foolcoder.com
-    fileMaxSize: 20
+    fileMaxSize: 20           # 普通上传单文件最大大小(MB)，建议设置为10-20MB，超过此大小建议使用分片上传
+    # 分片上传配置（前端建议：文件 ≥ 10MB 时使用分片上传，< 10MB 使用普通上传）
+    chunk:
+      enabled: true             # 是否启用分片上传功能（启用后会自动注册相关服务和定时清理任务）
+      chunk-size: 5             # 分片大小(MB)，建议5-10MB之间，过小会增加请求次数，过大会增加单次上传失败风险
+      temp-dir: chunks          # 临时分片存储目录，相对于storage.location路径
+      expire-hours: 24          # 上传任务过期时间(小时)，Redis缓存和定时清理任务都使用此配置
+      max-file-size: 500        # 单文件最大大小(MB)，超过此限制的文件将无法上传
+      cleanup-cron: "0 0 2 * * ?"  # 定时清理任务执行时间（Cron表达式），默认每天凌晨2:00执行
+                                    # 常用配置: "0 0 3 * * ?" 凌晨3点, "0 0 */6 * * ?" 每6小时
     code:
       #      头像
       avatar: avatar

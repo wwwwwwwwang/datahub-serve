@@ -56,6 +56,21 @@ public class CacheConstants {
      */
     public static final String DICT_PREFIX = "dict:";
 
+    /**
+     * 分片上传任务缓存前缀
+     */
+    public static final String CHUNK_UPLOAD_PREFIX = "chunk:upload:";
+
+    /**
+     * 文件MD5到uploadId的映射前缀（用于断点续传）
+     */
+    public static final String CHUNK_FILE_MD5_PREFIX = "chunk:md5:";
+
+    /**
+     * 分片上传任务锁前缀（用于并发控制）
+     */
+    public static final String CHUNK_LOCK_PREFIX = "chunk:lock:";
+
     // ==================== 过期时间(分钟) ====================
 
     /**
@@ -128,6 +143,11 @@ public class CacheConstants {
      * 临时文件缓存过期时间: 24小时
      */
     public static final long TEMP_FILE_EXPIRE_HOURS = 24;
+
+    /**
+     * 分片上传任务过期时间: 24小时
+     */
+    public static final long CHUNK_UPLOAD_EXPIRE_HOURS = 24;
 
     /**
      * 报表数据缓存过期时间: 1小时

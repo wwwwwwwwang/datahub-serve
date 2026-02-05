@@ -1,6 +1,6 @@
 # DataHub 后端服务
 
-DataHub 是一个基于 Spring Boot 的智能数据管理平台，集成了 AI 推理能力（ONNX Runtime、OpenCV）和大语言模型（火山引擎豆包），提供数据集管理、模型管理和智能检测等功能。
+DataHub 是一个基于 Spring Boot 的智能数据管理平台，集成了 AI 推理能力（DJL + ONNX Runtime）和大语言模型（火山引擎豆包），提供数据集管理、模型管理和智能检测等功能。
 
 ## 技术栈
 
@@ -20,39 +20,57 @@ DataHub 是一个基于 Spring Boot 的智能数据管理平台，集成了 AI �
 
 | 组件 | 用途 | 版本 |
 |------|------|------|
-| ONNX Runtime | 模型推理引擎 | 1.19.2 |
-| OpenCV (JavaCPP) | 图像处理 | 4.0.1-1.5 |
+| DJL (Deep Java Library) | 深度学习框架 | 0.31.0 |
+| ONNX Runtime Engine | 模型推理引擎 | 0.31.0 |
 | 火山引擎 Ark SDK | 豆包大模型调用 | 0.2.31 |
 
 ## 项目结构
 
 ```
 src/main/java/net/qrxa/
-├── Application.java          # 启动类
-├── controller/               # 控制器层 (15个)
-│   ├── AuthController        # 认证：登录/注册/密码重置
-│   ├── UserController        # 用户管理
-│   ├── RoleController        # 角色管理
-│   ├── PermissionController  # 权限管理
-│   ├── DataSetController     # 数据集管理
-│   ├── DataItemController    # 数据项管理
-│   ├── ModelController       # 模型管理
-│   ├── ModelCheckLogController # 模型检测日志
-│   └── ...
-├── service/                  # 业务逻辑层
-├── mapper/                   # MyBatis 映射器
-├── model/                    # 数据模型
-│   ├── entity/               # 实体类
-│   ├── dto/                  # 数据传输对象
-│   ├── vo/                   # 视图对象
-│   └── request/response/     # 请求/响应对象
-└── framework/                # 框架组件
-    ├── config/               # 配置类
-    ├── common/               # 通用功能
-    │   ├── annotation/       # 自定义注解
-    │   ├── aspect/           # 切面
-    │   └── exception/        # 异常处理
-    └── security/             # 安全相关
+├── Application.java              # 启动类
+├── controller/                   # 控制器层 (15个)
+│   ├── AuthController            # 认证：登录/注册/密码重置
+│   ├── UserController            # 用户管理
+│   ├── RoleController            # 角色管理
+│   ├── PermissionController      # 权限管理
+│   ├── DataSetController         # 数据集管理
+│   ├── DataItemController        # 数据项管理
+│   ├── DataFieldController       # 数据字段管理
+│   ├── DataSetFieldController    # 数据集字段关联
+│   ├── DataController            # 数据通用接口
+│   ├── ModelCheckLogController   # 模型检测日志
+│   ├── AppVersionController      # APP版本管理
+│   ├── UserFeedbackController    # 用户反馈
+│   ├── OperationLogController    # 操作日志
+│   └── VerificationController    # 验证码服务
+├── service/                      # 业务逻辑层
+├── mapper/                       # MyBatis 映射器
+├── model/                        # 数据模型
+│   ├── entity/                   # 实体类
+│   ├── dto/                      # 数据传输对象
+│   ├── vo/                       # 视图对象
+│   └── request/response/         # 请求/响应对象
+└── framework/                    # 框架组件
+    ├── config/                   # 配置类
+    │   ├── async/                # 异步配置
+    │   ├── email/                # 邮件配置
+    │   └── ...
+    └── common/                   # 通用功能
+        ├── annotation/           # 自定义注解 (@Log, @RateLimiter, @VerifyCode等)
+        ├── aspect/               # AOP切面
+        ├── cache/                # 缓存服务
+        ├── constants/            # 常量定义
+        ├── enums/                # 枚举类
+        ├── excel/                # Excel导入导出
+        ├── exception/            # 全局异常处理
+        ├── filter/               # 过滤器 (TraceId等)
+        ├── openai/               # 大模型集成 (豆包)
+        ├── security/             # 安全相关 (JWT, RBAC)
+        ├── storage/              # 文件存储服务
+        │   └── chunk/            # 分片上传模块（支持断点续传）
+        ├── utils/                # 工具类
+        └── verification/         # 验证码服务
 ```
 
 ## 核心功能
@@ -76,6 +94,23 @@ src/main/java/net/qrxa/
 - APP 版本管理
 - 用户反馈系统
 - 操作日志审计
+
+### 📤 文件存储
+- 普通文件上传/下载
+- **大文件分片上传**（支持断点续传）
+  - 默认分片大小：5MB
+  - Redis 存储上传状态，24小时自动过期
+  - MD5 校验确保文件完整性
+
+#### 分片上传 API
+
+| 接口 | 方法 | 说明 |
+|------|------|------|
+| `/storage/chunk/init` | POST | 初始化分片上传，返回uploadId |
+| `/storage/chunk/upload/{uploadId}/{chunkIndex}` | POST | 上传单个分片 |
+| `/storage/chunk/merge/{uploadId}` | POST | 合并所有分片 |
+| `/storage/chunk/progress/{uploadId}` | GET | 获取上传进度 |
+| `/storage/chunk/cancel/{uploadId}` | DELETE | 取消上传 |
 
 ## 快速开始
 

@@ -312,5 +312,130 @@ public class GenericCacheManager {
     public Boolean hasKey(String key) {
         return exists(key);
     }
+
+    // ==================== 分布式锁支持 ====================
+
+    /**
+     * 尝试获取分布式锁
+     *
+     * <p>使用Redis的SETNX命令实现分布式锁，自动设置过期时间防止死锁。
+     *
+     * <h4>使用场景</h4>
+     * <ul>
+     *   <li>并发控制：防止多个线程同时修改同一资源</li>
+     *   <li>任务调度：确保定时任务只在一个实例上执行</li>
+     *   <li>库存扣减：防止超卖</li>
+     * </ul>
+     *
+     * <h4>使用示例</h4>
+     * <pre>
+     * String lockKey = "lock:order:123";
+     * if (cacheManager.tryLock(lockKey, "1", 5, TimeUnit.SECONDS)) {
+     *     try {
+     *         // 执行需要加锁的业务逻辑
+     *         processOrder(orderId);
+     *     } finally {
+     *         cacheManager.releaseLock(lockKey);
+     *     }
+     * } else {
+     *     // 获取锁失败，可以选择重试或返回错误
+     *     throw new RuntimeException("操作繁忙，请稍后重试");
+     * }
+     * </pre>
+     *
+     * @param key     锁的键（建议使用业务相关的唯一标识，如：lock:order:123）
+     * @param value   锁的值（通常使用"1"或UUID）
+     * @param timeout 锁的超时时间（防止死锁，建议3-10秒）
+     * @param unit    时间单位
+     * @return true=获取锁成功, false=锁已被其他线程持有
+     */
+    public boolean tryLock(String key, String value, long timeout, TimeUnit unit) {
+        try {
+            Boolean result = redisTemplate.opsForValue().setIfAbsent(key, value, timeout, unit);
+            boolean locked = Boolean.TRUE.equals(result);
+            log.debug("尝试获取分布式锁: key={}, result={}", key, locked);
+            return locked;
+        } catch (Exception e) {
+            log.error("获取分布式锁失败: key={}", key, e);
+            return false;
+        }
+    }
+
+    /**
+     * 释放分布式锁
+     *
+     * <p>使用Lua脚本确保只删除当前线程持有的锁，防止误删其他线程的锁。
+     *
+     * <h4>安全机制</h4>
+     * <ul>
+     *   <li>原子性校验：使用Lua脚本确保"检查-删除"操作的原子性</li>
+     *   <li>所有权验证：只有锁的值匹配时才删除</li>
+     *   <li>防止误删：避免删除其他线程在锁超时后重新获取的锁</li>
+     * </ul>
+     *
+     * <h4>使用示例</h4>
+     * <pre>
+     * String lockKey = "lock:order:123";
+     * String lockValue = UUID.randomUUID().toString();
+     * if (cacheManager.tryLock(lockKey, lockValue, 5, TimeUnit.SECONDS)) {
+     *     try {
+     *         // 执行业务逻辑
+     *         processOrder(orderId);
+     *     } finally {
+     *         cacheManager.releaseLock(lockKey, lockValue);  // 传入相同的lockValue
+     *     }
+     * }
+     * </pre>
+     *
+     * <h4>为什么需要校验锁的值？</h4>
+     * <pre>
+     * 场景：防止锁误删
+     *   时刻T1: 线程A获取锁，value="uuid-A"，超时5秒
+     *   时刻T5: 线程A执行超时（6秒），锁自动过期
+     *   时刻T6: 线程B获取同一个锁，value="uuid-B"
+     *   时刻T7: 线程A执行完毕，调用releaseLock()
+     *
+     * 无校验版本（有BUG）:
+     *   → 线程A直接删除锁
+     *   → 线程B的锁被误删！
+     *
+     * 校验版本（安全）:
+     *   → Lua脚本检查: "uuid-A" != "uuid-B"
+     *   → 不删除，返回false
+     *   → 线程B的锁保持完整
+     * </pre>
+     *
+     * @param key   锁的键
+     * @param value 锁的值（必须与tryLock时使用的值一致）
+     * @return true=释放成功, false=锁不存在、已过期或值不匹配
+     */
+    public boolean releaseLock(String key, String value) {
+        try {
+            // Lua脚本：原子性地检查值并删除
+            // KEYS[1] = 锁的键
+            // ARGV[1] = 锁的值
+            // 返回：1=删除成功，0=值不匹配或key不存在
+            String script =
+                "if redis.call('get', KEYS[1]) == ARGV[1] then " +
+                "    return redis.call('del', KEYS[1]) " +
+                "else " +
+                "    return 0 " +
+                "end";
+
+            Long result = redisTemplate.execute(
+                new org.springframework.data.redis.core.script.DefaultRedisScript<>(script, Long.class),
+                java.util.Collections.singletonList(key),
+                value
+            );
+
+            boolean released = result != null && result == 1;
+            log.debug("释放分布式锁: key={}, value={}, result={}", key, value, released);
+            return released;
+
+        } catch (Exception e) {
+            log.error("释放分布式锁失败: key={}, value={}", key, value, e);
+            return false;
+        }
+    }
 }
 
