@@ -106,7 +106,6 @@ qrxa:
         cover: false
         fileSuffix: bmp,jpg,png,tif,gif,pcx,tga,exif,fpx,svg,psd,cdr,pcd,dxf,ufo,eps,ai,raw,WMF,webp,jpeg,apk
       - code: ${qrxa.storage.code.model}
-        fileMaxSize: 200
         directory: user/${date,'yyyyMM'}
         cover: false
         fileSuffix: bin,safetensors,pt,pth,onnx,tflite,h5,pb
